@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa4f3c2574169354483f177a5d300d3c, type: 3}
+  m_Name: _WheatProp
+  m_EditorClassIdentifier: Assembly-CSharp::CropData
+  cropName: WheatHarvest
+  seedItem: {fileID: 11400000, guid: 3442d987c39d1594fb8232cc68861fa6, type: 2}
+  harvestItem: {fileID: 11400000, guid: 008a9c60705c60a46b4ccf66388e3313, type: 2}
+  stageSprites:
+  - {fileID: 8077103068879955849, guid: 232fc45aa3d5eb04d94bf05a5d723b9c, type: 3}
+  - {fileID: -3479434495333906561, guid: 232fc45aa3d5eb04d94bf05a5d723b9c, type: 3}
+  - {fileID: 7340669534262871181, guid: 232fc45aa3d5eb04d94bf05a5d723b9c, type: 3}
+  daysPerStage: 010000000100000001000000
+  harvestYieldMin: 1
+  harvestYieldMax: 3

@@ -1,0 +1,119 @@
+using UnityEngine;
+using System.Collections.Generic;
+using NaughtyAttributes;
+
+public class InventoryManager : MonoBehaviour
+{
+    public static InventoryManager Instance { get; private set; }
+
+    [Header("REFERENCES")]
+    [SerializeField] private ItemDatabase itemDatabase;
+    [SerializeField] private InventoryUI inventoryUI;
+
+    [Header("INVENTORY")]
+    [SerializeField] private List<InventorySaveData> inventoryItems = new List<InventorySaveData>();
+
+    [Header("QUICK DEBUG")]
+    [ReadOnly] public int totalSlots;
+    [ReadOnly] public int usedSlots;
+    [SerializeField] private bool enableDebugTool = true;
+    [ShowIf("enableDebugTool")][SerializeField] private ItemData itemToAdd;
+    [ShowIf("enableDebugTool")][SerializeField] private int itemQuantityToAdd;
+
+    public event System.Action OnInventoryChanged;
+
+    void Awake(){
+        if(Instance == null) Instance = this;
+        else{
+            Destroy(gameObject);
+            return;
+        }
+    }
+
+    #region ADD/REMOVE ITEMS
+    public void AddItem(string itemName, int quantity = 1){
+        ItemData item = itemDatabase.GetItem(itemName);
+        if(item == null){
+            Debug.LogWarning($"Item '{itemName}' not found in database!");
+            return;
+        }
+
+        InventorySaveData existing = inventoryItems.Find(i => i.itemName == itemName);
+
+        if(existing != null && item.isStackable) existing.quantity = Mathf.Min(existing.quantity + quantity, item.maxStackSize);
+        else{
+            inventoryItems.Add(new InventorySaveData{
+                itemName = itemName,
+                quantity = item.isStackable ? Mathf.Min(quantity, item.maxStackSize) : 1
+            });
+        }
+
+        UpdateSlotCount();
+        OnInventoryChanged?.Invoke();
+    }
+
+    public void RemoveItem(string itemName, int quantity = 1){
+        InventorySaveData existing = inventoryItems.Find(i => i.itemName == itemName);
+        if(existing == null) return;
+
+        existing.quantity -= quantity;
+        if(existing.quantity <= 0) inventoryItems.Remove(existing);
+
+        UpdateSlotCount();
+        OnInventoryChanged?.Invoke();
+    }
+
+    [Button("Add Item (Debug)", EButtonEnableMode.Always)]
+    public void DebugAddItem(){
+        if(!enableDebugTool) return;
+        if(itemToAdd == null) return;
+        AddItem(itemToAdd.itemName, itemQuantityToAdd);
+    }
+    [Button("Remove Item (Debug)", EButtonEnableMode.Always)]
+    public void DebugRemoveItem(){
+        if(!enableDebugTool) return;
+        if(itemToAdd == null) return;
+        RemoveItem(itemToAdd.itemName, itemQuantityToAdd);
+    }
+    #endregion
+
+    #region QUERRIES
+    public int GetItemQuantity(string itemName){
+        InventorySaveData existing = inventoryItems.Find(i => i.itemName == itemName);
+        return existing != null ? existing.quantity : 0;
+    }
+
+    public List<InventorySaveData> GetItemsByCategory(ItemCategory category){
+        if(category == ItemCategory.All) return new List<InventorySaveData>(inventoryItems);
+        
+        return inventoryItems.FindAll(slot => {
+            ItemData item = itemDatabase.GetItem(slot.itemName);
+            return item != null && item.category == category;
+        });
+    }
+
+    public bool HasItem(string itemName, int quantity = 1) => GetItemQuantity(itemName) >= quantity;
+    public ItemData GetItemData(string itemName) => itemDatabase.GetItem(itemName);
+    #endregion
+
+    #region HOTBAR
+
+    #endregion
+
+    #region SAVE/LOAD
+    public List<InventorySaveData> GetInventoryForSave(){
+        return new List<InventorySaveData>(inventoryItems);
+    }
+
+    public void LoadFromSave(List<InventorySaveData> savedItems){
+        inventoryItems.Clear();
+        if(savedItems != null) inventoryItems = new List<InventorySaveData>(savedItems);
+        UpdateSlotCount();
+    }
+
+    void UpdateSlotCount(){
+        usedSlots = inventoryItems.Count;
+        inventoryUI.UpdateUI();
+    }
+    #endregion
+}

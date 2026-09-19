@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d267b679568b84792c3a6485f0c83a, type: 3}
+  m_Name: Floor Config
+  m_EditorClassIdentifier: Assembly-CSharp::FloorConfig
+  floorNumber: 0
+  floorSize: {x: 200, y: 200}
+  roomCountMin: 20
+  roomCountMax: 40
+  roomSizeMin: {x: 9, y: 9}
+  roomSizeMax: {x: 17, y: 17}
+  roomPadding: 15
+  corridorWidth: 3
+  mineralVeinCountMin: 10
+  mineralVeinCountMax: 15
+  veinSizeMin: {x: 2, y: 2}
+  veinSizeMax: {x: 4, y: 4}
+  mineralTypes:
+  - mineral: {fileID: 11400000, guid: b49a75c0d16b3b54ebcedf3a5abc07fc, type: 2}
+    weight: 1
+  enemyCountMin: 15
+  enemyCountMax: 20
+  safeZoneRadius: 8
+  enemyTypes:
+  - enemy: {fileID: 11400000, guid: 3e2f0d46b146c0f44912bbda31697d35, type: 2}
+    weight: 4
+  decorCountMin: 10
+  decorCountMax: 20
+  decorPrefabs: []
+  difficultyMultiplier: 1
+  yieldMultiplier: 1

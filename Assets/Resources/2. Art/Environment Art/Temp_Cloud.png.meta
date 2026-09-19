@@ -1,0 +1,598 @@
+fileFormatVersion: 2
+guid: b6fd466266ed0614e9cb9f68174db455
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7640479775819417721
+    second: Temp_Cloud_0
+  - first:
+      213: 4664091553297496219
+    second: Temp_Cloud_1
+  - first:
+      213: -171110031187093297
+    second: Temp_Cloud_2
+  - first:
+      213: 7405476234088506168
+    second: Temp_Cloud_3
+  - first:
+      213: -608608892606243952
+    second: Temp_Cloud_4
+  - first:
+      213: -6463267808320716153
+    second: Temp_Cloud_5
+  - first:
+      213: 8159923898170677652
+    second: Temp_Cloud_6
+  - first:
+      213: 190886738485686936
+    second: Temp_Cloud_7
+  - first:
+      213: 1586247761763030037
+    second: Temp_Cloud_8
+  - first:
+      213: 7801193320483917036
+    second: Temp_Cloud_9
+  - first:
+      213: -1813858868467779093
+    second: Temp_Cloud_10
+  - first:
+      213: 4645010293712531461
+    second: Temp_Cloud_11
+  - first:
+      213: 6850087021942434397
+    second: Temp_Cloud_12
+  - first:
+      213: -4390539024908421866
+    second: Temp_Cloud_13
+  - first:
+      213: 4084619549785061511
+    second: Temp_Cloud_14
+  - first:
+      213: -5733934206425968982
+    second: Temp_Cloud_15
+  - first:
+      213: -4200258015391316420
+    second: Temp_Cloud_16
+  - first:
+      213: 1886437106535360533
+    second: Temp_Cloud_17
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 1920
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Temp_Cloud_0
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 958
+        width: 328
+        height: 94
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7873ab8ff1097f590800000000000000
+      internalID: -7640479775819417721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Temp_Cloud_1
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 890
+        width: 408
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b98723a6e8e2ab040800000000000000
+      internalID: 4664091553297496219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Temp_Cloud_2
+      rect:
+        serializedVersion: 2
+        x: 1298
+        y: 946
+        width: 412
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc8569d455810adf0800000000000000
+      internalID: -171110031187093297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Temp_Cloud_3
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 798
+        width: 360
+        height: 112
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8336175266985c660800000000000000
+      internalID: 7405476234088506168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Temp_Cloud_4
+      rect:
+        serializedVersion: 2
+        x: 606
+        y: 774
+        width: 200
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09b9f0dcf69cd87f0800000000000000
+      internalID: -608608892606243952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Temp_Cloud_5
+      rect:
+        serializedVersion: 2
+        x: 1562
+        y: 826
+        width: 160
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78283d41c2cdd46a0800000000000000
+      internalID: -6463267808320716153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Temp_Cloud_6
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 606
+        width: 500
+        height: 148
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4991fa06d8fdd3170800000000000000
+      internalID: 8159923898170677652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Temp_Cloud_7
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 670
+        width: 356
+        height: 136
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 892b5cf2a7a26a200800000000000000
+      internalID: 190886738485686936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Temp_Cloud_8
+      rect:
+        serializedVersion: 2
+        x: 1302
+        y: 642
+        width: 140
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 514d4ad5feb730610800000000000000
+      internalID: 1586247761763030037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Temp_Cloud_9
+      rect:
+        serializedVersion: 2
+        x: 1330
+        y: 450
+        width: 276
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cec08931ef7634c60800000000000000
+      internalID: 7801193320483917036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Temp_Cloud_10
+      rect:
+        serializedVersion: 2
+        x: 1642
+        y: 562
+        width: 142
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be9394828f0e3d6e0800000000000000
+      internalID: -1813858868467779093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Temp_Cloud_11
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 376
+        width: 250
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 500b4c67044667040800000000000000
+      internalID: 4645010293712531461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Temp_Cloud_12
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 442
+        width: 344
+        height: 92
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5a64676ad5601f50800000000000000
+      internalID: 6850087021942434397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Temp_Cloud_13
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 122
+        width: 486
+        height: 160
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 615f7d7d40ca113c0800000000000000
+      internalID: -4390539024908421866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Temp_Cloud_14
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 278
+        width: 400
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 788fd8bd6db7fa830800000000000000
+      internalID: 4084619549785061511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Temp_Cloud_15
+      rect:
+        serializedVersion: 2
+        x: 1294
+        y: 230
+        width: 324
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aaec48c0839fc60b0800000000000000
+      internalID: -5733934206425968982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Temp_Cloud_16
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 0
+        width: 504
+        height: 98
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c360d93c69fa5b5c0800000000000000
+      internalID: -4200258015391316420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Temp_Cloud_17
+      rect:
+        serializedVersion: 2
+        x: 1694
+        y: 94
+        width: 188
+        height: 104
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 518e72abd88fd2a10800000000000000
+      internalID: 1886437106535360533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Temp_Cloud_0: -7640479775819417721
+      Temp_Cloud_1: 4664091553297496219
+      Temp_Cloud_10: -1813858868467779093
+      Temp_Cloud_11: 4645010293712531461
+      Temp_Cloud_12: 6850087021942434397
+      Temp_Cloud_13: -4390539024908421866
+      Temp_Cloud_14: 4084619549785061511
+      Temp_Cloud_15: -5733934206425968982
+      Temp_Cloud_16: -4200258015391316420
+      Temp_Cloud_17: 1886437106535360533
+      Temp_Cloud_2: -171110031187093297
+      Temp_Cloud_3: 7405476234088506168
+      Temp_Cloud_4: -608608892606243952
+      Temp_Cloud_5: -6463267808320716153
+      Temp_Cloud_6: 8159923898170677652
+      Temp_Cloud_7: 190886738485686936
+      Temp_Cloud_8: 1586247761763030037
+      Temp_Cloud_9: 7801193320483917036
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

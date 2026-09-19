@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 620a5b7673d336347a5a6bff8811e44f, type: 3}
+  m_Name: Mbappe Special
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemName: Mbappe Special
+  itemDescription: ts is a red potion
+  itemIcon: {fileID: 0}
+  category: 4
+  isStackable: 1
+  maxStackSize: 999
+  sellPrice: 1
+  buyPrice: 0
+  recipe:
+  - ingredient: {fileID: 11400000, guid: b49a75c0d16b3b54ebcedf3a5abc07fc, type: 2}
+    amount: 2
+  - ingredient: {fileID: 11400000, guid: 654654a0e95974e4cba5df882a8902b7, type: 2}
+    amount: 3
+  itemID: mbappe_special

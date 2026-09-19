@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17d267b679568b84792c3a6485f0c83a, type: 3}
+  m_Name: Enemy Sandbox
+  m_EditorClassIdentifier: Assembly-CSharp::FloorConfig
+  floorNumber: 0
+  floorSize: {x: 22, y: 22}
+  roomCountMin: 1
+  roomCountMax: 1
+  roomSizeMin: {x: 20, y: 20}
+  roomSizeMax: {x: 20, y: 20}
+  roomPadding: 1
+  corridorWidth: 1
+  mineralVeinCountMin: 0
+  mineralVeinCountMax: 0
+  veinSizeMin: {x: 0, y: 0}
+  veinSizeMax: {x: 4, y: 4}
+  mineralTypes: []
+  enemyCountMin: 1
+  enemyCountMax: 1
+  safeZoneRadius: 8
+  enemyTypes:
+  - enemy: {fileID: 11400000, guid: 3e2f0d46b146c0f44912bbda31697d35, type: 2}
+    weight: 4
+  decorCountMin: 0
+  decorCountMax: 0
+  decorPrefabs: []
+  difficultyMultiplier: 1
+  yieldMultiplier: 1
