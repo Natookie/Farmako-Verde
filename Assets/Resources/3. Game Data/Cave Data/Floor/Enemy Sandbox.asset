@@ -9,30 +9,58 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 17d267b679568b84792c3a6485f0c83a, type: 3}
+  m_Script: {fileID: 11500000, guid: 9ba66b3266c202e42b91a1aab63f3ed2, type: 3}
   m_Name: Enemy Sandbox
   m_EditorClassIdentifier: Assembly-CSharp::FloorConfig
   floorNumber: 0
   floorSize: {x: 22, y: 22}
-  roomCountMin: 1
-  roomCountMax: 1
-  roomSizeMin: {x: 20, y: 20}
-  roomSizeMax: {x: 20, y: 20}
+  roomCount:
+    min: 1
+    max: 1
+  roomWidth:
+    min: 20
+    max: 20
+  roomHeight:
+    min: 20
+    max: 20
   roomPadding: 1
+  specialRoomCount:
+    min: 0
+    max: 2
+  specialRoomPool: []
   corridorWidth: 1
-  mineralVeinCountMin: 0
-  mineralVeinCountMax: 0
-  veinSizeMin: {x: 0, y: 0}
-  veinSizeMax: {x: 4, y: 4}
-  mineralTypes: []
-  enemyCountMin: 1
-  enemyCountMax: 1
+  extraCorridorEdges:
+    min: 1
+    max: 2
+  deadEndCount:
+    min: 3
+    max: 6
+  alcoveCount:
+    min: 4
+    max: 8
+  biomeSeedCount:
+    min: 2
+    max: 4
+  biomes: []
+  mineralVeinCount:
+    min: 2
+    max: 3
+  veinSize:
+    min: 4
+    max: 16
+  mineralTypes:
+  - mineral: {fileID: 11400000, guid: 39efa95d6471a9b4592c482337bda66e, type: 2}
+    weight: 1
+  enemyCount:
+    min: 1
+    max: 2
   safeZoneRadius: 8
   enemyTypes:
   - enemy: {fileID: 11400000, guid: 3e2f0d46b146c0f44912bbda31697d35, type: 2}
     weight: 4
-  decorCountMin: 0
-  decorCountMax: 0
+  decorCount:
+    min: 10
+    max: 20
   decorPrefabs: []
   difficultyMultiplier: 1
   yieldMultiplier: 1

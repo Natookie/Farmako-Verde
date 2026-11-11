@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using NaughtyAttributes;
+using System.Collections;
 
 public class PlayerCombat : MonoBehaviour, IDamageable
 {
@@ -30,6 +31,9 @@ public class PlayerCombat : MonoBehaviour, IDamageable
     [Header("REFERENCES")]
     [SerializeField] private PlayerLogic playerLogic;
 
+    private bool iframe;
+    public event System.Action<float, float> OnHealthChanged;
+
     [Button("Reset Value", EButtonEnableMode.Always)]
     public void ResetValue(){
         maxHealth = 100f;
@@ -51,6 +55,7 @@ public class PlayerCombat : MonoBehaviour, IDamageable
 
     void Start(){
         health = maxHealth;
+        OnHealthChanged?.Invoke(health, maxHealth);
     }
 
     void Update(){
@@ -107,15 +112,23 @@ public class PlayerCombat : MonoBehaviour, IDamageable
 
     #region HEALTH
     public void TakeDamage(float amount){
+        OnHealthChanged?.Invoke(health, maxHealth);
         if(isDead) return;
-        if(playerLogic != null && playerLogic.IsInvincible()) return;
+        if(playerLogic != null && isInvincible) return;
 
+        StartCoroutine(IFrame(.75f));
         amount *= 1 - (defend / 100);
         health -= amount;
         health = Mathf.Max(0f, health);
 
         if(health <= 0f) Die();
     }
+    IEnumerator IFrame(float s){
+        iframe = true;
+        yield return new WaitForSeconds(s);
+        iframe = false;
+    }
+    bool isInvincible => playerLogic.IsInvincible() || iframe;
 
     public void Heal(float amount){
         if(isDead) return;

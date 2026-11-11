@@ -14,14 +14,17 @@ public class PlayerLogic : MonoBehaviour
     private PlayerMovement movement;
     private PlayerStamina stamina;
     private PlayerInteractor interactor;
+    private PlayerCombat combat;
 
     void Awake(){
         input = GetComponent<PlayerInputHandler>();
         movement = GetComponent<PlayerMovement>();
         stamina = GetComponent<PlayerStamina>();
         interactor = GetComponent<PlayerInteractor>();
+        combat = GetComponent<PlayerCombat>();
 
         stamina.OnStaminaChanged += (s, m) => playerUI.UpdateStamina(s, m);
+        combat.OnHealthChanged += (s, m) => playerUI.UpdateHealth(s, m);
     }
 
     void Update(){

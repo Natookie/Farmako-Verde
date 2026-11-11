@@ -20,7 +20,11 @@ public class SaveData
 
     [Header("BREWING")]
     public BrewingSaveData brewing = new BrewingSaveData();
-    
+
+    [Header("FLOOR")]
+    public int currentDepth;
+    public int currentSeed;
+
     [Header("TIMESTAMP")]
     public string lastSaveTime;
 }

@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections;
 
-[CreateAssetMenu(fileName = "Melee Behavior", menuName = "Enemy/Behaviors/Melee")]
+[CreateAssetMenu(fileName = "Melee Behavior", menuName = "Procedural/Enemy/Melee")]
 public class MeleeBehavior : EnemyBehavior
 {
     public float attackWindup = 0.3f;

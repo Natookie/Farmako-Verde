@@ -32,7 +32,7 @@ public class PlayerProjectile : MonoBehaviour
     void OnTriggerEnter2D(Collider2D other){
         if(other.CompareTag("Player")) return;
 
-        IDamageable target = other.GetComponent<IDamageable>();
+        IEnemy target = other.GetComponent<IEnemy>();
         if(target != null){
             target.TakeDamage(currentDamage);
             ReturnToPool();

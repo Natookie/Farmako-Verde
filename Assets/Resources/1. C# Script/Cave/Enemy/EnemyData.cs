@@ -1,11 +1,10 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-[CreateAssetMenu(fileName = "Enemy Data", menuName = "Procedural/Enemy Data")]
+[CreateAssetMenu(fileName = "Enemy Data", menuName = "Procedural/Enemy/Enemy Data")]
 public class EnemyData : ScriptableObject
 {
     [Header("IDENTITY")]
-    public string enemyName;
     public GameObject enemyPrefab;
 
     [Header("STATS")]

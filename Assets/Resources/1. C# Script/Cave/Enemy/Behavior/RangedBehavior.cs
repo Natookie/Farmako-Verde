@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections;
 
-[CreateAssetMenu(fileName = "Ranged Behavior", menuName = "Enemy/Behaviors/Ranged")]
+[CreateAssetMenu(fileName = "Ranged Behavior", menuName = "Procedural/Enemy/Ranged")]
 public class RangedBehavior : EnemyBehavior
 {
     public GameObject projectilePrefab;

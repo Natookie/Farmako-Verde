@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-[CreateAssetMenu(fileName = "Loot Table", menuName = "Loot/Loot Table")]
+[CreateAssetMenu(fileName = "Loot Table", menuName = "Inventory/Loot Table")]
 public class LootTable : ScriptableObject
 {
     [System.Serializable]

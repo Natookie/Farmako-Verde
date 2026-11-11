@@ -3,17 +3,27 @@ using System.Collections.Generic;
 
 public class EnemySpawner
 {
-    public void Spawn(FloorConfig config, List<RectInt> rooms, Vector2Int entrancePos, Transform parent, Vector2 worldOrigin, GameObject player){
+    public void Spawn(
+        FloorConfig config, 
+        List<RoomInfo> rooms, 
+        HashSet<Vector2Int> floorTiles,
+        Vector2Int entrancePos, 
+        Transform parent, 
+        Vector2 worldOrigin, 
+        GameObject player){
+        
         if(config.enemyTypes == null || config.enemyTypes.Count == 0){
             Debug.LogWarning("No enemy types configured!");
             return;
         }
 
-        int enemyCount = Random.Range(config.enemyCountMin, config.enemyCountMax);
+        int enemyCount = config.enemyCount.Roll();
 
         List<Vector2Int> validTiles = new List<Vector2Int>();
-        foreach(RectInt room in rooms){
-            foreach(Vector2Int pos in room.allPositionsWithin){
+        foreach(RoomInfo room in rooms){
+            if(room.IsSpecial && room.specialRoom.blockRandomEnemySpawns) continue;
+            foreach(Vector2Int pos in room.bounds.allPositionsWithin){
+                if(!floorTiles.Contains(pos)) continue;   // ← KEY: skip non-floor tiles
                 if(Vector2Int.Distance(pos, entrancePos) > config.safeZoneRadius)
                     validTiles.Add(pos);
             }
@@ -34,14 +44,15 @@ public class EnemySpawner
             float distFactor = Mathf.InverseLerp(0f, maxDist, Vector2Int.Distance(tile, entrancePos));
 
             EnemyData enemyData = PickWeightedEnemy(config.enemyTypes, distFactor);
-            if(enemyData == null || enemyData.enemyPrefab == null) continue;
+            if(enemyData == null) continue;
 
             Vector3 worldPos = new Vector3(
                 tile.x + 0.5f + worldOrigin.x, 
                 tile.y + 0.5f + worldOrigin.y, 
                 0f);
             
-            GameObject enemyObj = Object.Instantiate(enemyData.enemyPrefab, worldPos, Quaternion.identity, parent);
+            GameObject enemyObj = Object.Instantiate(
+                GameAssets.Instance.enemyPrefab, worldPos, Quaternion.identity, parent);
 
             Enemy enemy = enemyObj.GetComponent<Enemy>();
             if(enemy != null) enemy.Setup(enemyData, config.difficultyMultiplier, player);

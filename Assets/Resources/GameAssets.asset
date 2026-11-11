@@ -13,5 +13,7 @@ MonoBehaviour:
   m_Name: GameAssets
   m_EditorClassIdentifier: Assembly-CSharp::GameAssets
   pickupPrefab: {fileID: 5367811133574613997, guid: 30523ebf3f160274fa4c64b7ea2a057b, type: 3}
+  mineralNodePrefab: {fileID: 854208565076925805, guid: 480c4a072a8481646be7928201e96e29, type: 3}
+  enemyPrefab: {fileID: 3931556508397607295, guid: 4337cf71a2a0b18419b7ca712f1ec471, type: 3}
   damageNumberPrefab: {fileID: 0}
   itemSlotPrefab: {fileID: 4927155651005328149, guid: 9ab2aac90b30e434586bf1e0e6531a87, type: 3}

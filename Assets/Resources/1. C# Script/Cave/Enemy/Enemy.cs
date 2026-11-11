@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using NaughtyAttributes;
 
 [RequireComponent(typeof(Rigidbody2D))]
-public class Enemy : MonoBehaviour, IDamageable
+public class Enemy : MonoBehaviour, IEnemy
 {
     [Header("QUICK DEBUG")]
     [SerializeField] private bool showDebug;

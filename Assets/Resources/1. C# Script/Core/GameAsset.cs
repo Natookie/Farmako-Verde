@@ -12,6 +12,10 @@ public class GameAssets : ScriptableObject
     }
 
     public GameObject pickupPrefab;
+    public GameObject mineralNodePrefab;
+    public GameObject enemyPrefab;
+    public GameObject stairsPrefab;
+
     public GameObject damageNumberPrefab;
     public GameObject itemSlotPrefab;
 }

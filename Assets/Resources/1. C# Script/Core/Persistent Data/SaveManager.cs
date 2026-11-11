@@ -42,6 +42,9 @@ public class SaveManager : MonoBehaviour
         data.inventoryItems = InventoryManager.Instance.GetInventoryForSave();
         data.lastSaveTime = System.DateTime.Now.ToString();
 
+        data.currentDepth = FloorManager.Instance.CurrentDepth;
+        data.currentSeed = FloorManager.Instance.CurrentSeed;
+
         data.brewing = BrewingManager.Instance.GetSaveData();
         data.brewing.isBrewing = BrewingManager.Instance.isBrewing;
         data.brewing.recipeName = BrewingManager.Instance.currentRecipeName;
@@ -79,6 +82,11 @@ public class SaveManager : MonoBehaviour
         InventoryManager.Instance.LoadFromSave(data.inventoryItems);
         //OrderBoard.Instance.LoadFromSave(data.orderBoardUpgradeLevel, data.currentSlots, data.nextSpawnTimer, data.activeOrders);
         //BrewingManager.Instance.LoadFromSave(data.brewing);
+
+        // if(data.currentDepth > 0 && data.currentSeed != 0){
+        //     FloorManager.Instance.SetSeed(data.currentSeed);
+        //     FloorManager.Instance.GenerateFloor();
+        // }
 
         Debug.Log($"Game loaded from: {SavePath}");
         return true;

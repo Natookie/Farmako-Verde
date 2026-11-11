@@ -10,10 +10,6 @@ public class ItemData : ScriptableObject
     public string itemDescription;
     public Sprite itemIcon;
     
-    [Header("PREFABS")]
-    [Tooltip("Placed interactive object")]
-    public GameObject worldPrefab;
-    
     [Header("CATEGORY")]
     public ItemCategory category;
 
