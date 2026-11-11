@@ -60,12 +60,15 @@ public class PlayerLogic : MonoBehaviour
         if(input.flexSlotPressed >= 0) InventoryUI.Instance.SelectFlex(input.flexSlotPressed);
     }
 
-    Vector2 GetDashDirection(){
-        if(input.movementInput != Vector2.zero) return input.movementInput.normalized;
+    Vector3 GetDashDirection(){
+        if(input.movementInput != Vector2.zero)
+            return new Vector3(input.movementInput.x, 0f, input.movementInput.y).normalized;
         Vector3 mp = Mouse.current.position.ReadValue();
         mp.z = 0f;
         Vector3 wp = Camera.main.ScreenToWorldPoint(mp);
-        return ((Vector2)wp - (Vector2)transform.position).normalized;
+        Vector3 dir = wp - transform.position;
+        dir.y = 0f;
+        return dir.normalized;
     }
 
     public bool IsInvincible() => movement.IsInvincible;

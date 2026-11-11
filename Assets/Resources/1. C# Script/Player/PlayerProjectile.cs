@@ -23,13 +23,14 @@ public class PlayerProjectile : MonoBehaviour
     }
 
     void Update(){
-        transform.position += (Vector3)(direction * speed * Time.deltaTime);
+        Vector3 move = new Vector3(direction.x, 0f, direction.y) * speed * Time.deltaTime;
+        transform.position += move;
 
         despawnTimer -= Time.deltaTime;
         if(despawnTimer <= 0f) ReturnToPool();
     }
 
-    void OnTriggerEnter2D(Collider2D other){
+    void OnTriggerEnter(Collider other){
         if(other.CompareTag("Player")) return;
 
         IEnemy target = other.GetComponent<IEnemy>();

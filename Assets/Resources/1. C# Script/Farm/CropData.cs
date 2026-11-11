@@ -10,13 +10,13 @@ public class CropData : ScriptableObject
     public ItemData harvestItem;
 
     [Header("GROWTH")]
-    public Sprite[] stageSprites;
+    public Material[] stageMaterials;
     public int[] daysPerStage;
 
     [Header("HARVEST")]
     public int harvestYieldMin = 1;
     public int harvestYieldMax = 3;
 
-    public int StageCount => stageSprites.Length;
-    public int MaxStage => stageSprites.Length - 1;
+    public int StageCount => stageMaterials.Length;
+    public int MaxStage => stageMaterials.Length - 1;
 }

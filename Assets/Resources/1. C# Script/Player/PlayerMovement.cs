@@ -1,7 +1,7 @@
 using UnityEngine;
 using NaughtyAttributes;
 
-[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(Rigidbody))]
 public class PlayerMovement : MonoBehaviour
 {
     [Header("SPEEDS")]
@@ -22,32 +22,41 @@ public class PlayerMovement : MonoBehaviour
     [ReadOnly] public bool isDecelerating;
     [ReadOnly] public float currentSpeed;
 
-    private Rigidbody2D rb;
-    private Vector2 movementInput;
-    private Vector2 dashDirection;
+    private Rigidbody rb;
+    private Vector3 movementInput;
+    private Vector3 dashDirection;
     private float dashTimer;
     private float sprintTransitionTimer;
     private float dashTransitionTimer;
     private float decelerationTimer;
 
     public bool IsInvincible => isDashing;
+    public bool IsSprinting => isSprinting;
 
     void Awake(){
-        rb = GetComponent<Rigidbody2D>();
+        rb = GetComponent<Rigidbody>();
         currentSpeed = runSpeed;
     }
 
-    public void SetInput(Vector2 input) => movementInput = input;
+    public void SetInput(Vector2 input) => SetInput(new Vector3(input.x, 0f, input.y));
+    public void SetInput(Vector3 input){
+        input.y = 0f;
+        movementInput = input.sqrMagnitude > 0.0001f ? input.normalized : Vector3.zero;
+    }
 
-    public void TryStartDash(Vector2 direction){
+    public void TryStartDash(Vector2 direction) => TryStartDash(new Vector3(direction.x, 0f, direction.y));
+    public void TryStartDash(Vector3 direction){
         if(isDashing) return;
+        direction.y = 0f;
+        if(direction.sqrMagnitude < 0.0001f) return;
+
         isDashing = true;
         isTransitioningFromDash = false;
         isDecelerating = false;
         dashTimer = dashDuration;
         sprintTransitionTimer = sprintTransitionTime;
         isSprinting = false;
-        dashDirection = direction;
+        dashDirection = direction.normalized;
     }
 
     public void Tick(float dt){
@@ -55,7 +64,7 @@ public class PlayerMovement : MonoBehaviour
             dashTimer -= dt;
             if(dashTimer <= 0f){
                 isDashing = false;
-                if(movementInput != Vector2.zero){
+                if(movementInput != Vector3.zero){
                     isSprinting = true;
                     isTransitioningFromDash = true;
                     dashTransitionTimer = dashTransitionTime;
@@ -73,7 +82,7 @@ public class PlayerMovement : MonoBehaviour
         }
 
         if(isSprinting){
-            if(movementInput == Vector2.zero){
+            if(movementInput == Vector3.zero){
                 isSprinting = false;
                 isTransitioningFromDash = false;
                 sprintTransitionTimer = 0f;
@@ -89,7 +98,7 @@ public class PlayerMovement : MonoBehaviour
 
         if(isDecelerating){
             decelerationTimer -= dt;
-            if(decelerationTimer <= 0f || movementInput != Vector2.zero){
+            if(decelerationTimer <= 0f || movementInput != Vector3.zero){
                 isDecelerating = false;
                 decelerationTimer = 0f;
             }
@@ -102,7 +111,7 @@ public class PlayerMovement : MonoBehaviour
             isTransitioningFromDash = false;
             sprintTransitionTimer = 0f;
             dashTransitionTimer = 0f;
-            if(movementInput == Vector2.zero) {
+            if(movementInput == Vector3.zero) {
                 isDecelerating = true;
                 decelerationTimer = decelerationTime;
             }
@@ -111,7 +120,7 @@ public class PlayerMovement : MonoBehaviour
 
     public void ApplyMovement(){
         if(isDashing){
-            rb.linearVelocity = dashDirection * dashSpeed;
+            rb.linearVelocity = new Vector3(dashDirection.x * dashSpeed, rb.linearVelocity.y, dashDirection.z * dashSpeed);
             return;
         }
 
@@ -120,9 +129,12 @@ public class PlayerMovement : MonoBehaviour
         if(isDecelerating){
             float p = decelerationTimer > 0f ? decelerationTimer / decelerationTime : 0f;
             targetSpeed = Mathf.Lerp(0f, currentSpeed, p);
-            Vector2 dir = rb.linearVelocity.normalized;
-            if(rb.linearVelocity.magnitude > 0.1f) rb.linearVelocity = dir * targetSpeed;
-            else rb.linearVelocity = Vector2.zero;
+            Vector3 flatVel = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
+            if(flatVel.magnitude > 0.1f){
+                Vector3 dir = flatVel.normalized;
+                rb.linearVelocity = new Vector3(dir.x * targetSpeed, rb.linearVelocity.y, dir.z * targetSpeed);
+            }
+            else rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
             return;
         }
 
@@ -132,23 +144,21 @@ public class PlayerMovement : MonoBehaviour
         }
         else if(isSprinting) targetSpeed = sprintSpeed;
 
-        if(movementInput != Vector2.zero){
+        if(movementInput != Vector3.zero){
             if(sprintTransitionTimer > 0f && isSprinting && !isTransitioningFromDash){
                 float p = 1f - (sprintTransitionTimer / sprintTransitionTime);
                 targetSpeed = Mathf.Lerp(runSpeed, sprintSpeed, p);
             }
 
-            rb.linearVelocity = movementInput.normalized * targetSpeed;
-            currentSpeed = rb.linearVelocity.magnitude;
+            rb.linearVelocity = new Vector3(movementInput.x * targetSpeed, rb.linearVelocity.y, movementInput.z * targetSpeed);
+            currentSpeed = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z).magnitude;
         }
         else{
-            if(!isDecelerating && rb.linearVelocity.magnitude > 0.1f){
+            if(!isDecelerating && new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z).magnitude > 0.1f){
                 isDecelerating = true;
                 decelerationTimer = decelerationTime;
             }
-            rb.linearVelocity = Vector2.zero;
+            rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
         }
     }
-
-    public bool IsSprinting => isSprinting;
 }

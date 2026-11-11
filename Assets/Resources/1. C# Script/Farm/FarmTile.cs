@@ -3,12 +3,13 @@ using NaughtyAttributes;
 
 public enum FarmTileState { Raw, Tilled, Planted, Growing, Ready }
 
+[RequireComponent(typeof(Collider))]
 public class FarmTile : MonoBehaviour
 {
-    [Header("SPRITES")]
-    [SerializeField] private Sprite rawSprite;
-    [SerializeField] private Sprite tilledSprite;
-    [SerializeField] private Sprite tilledWetSprite;
+    [Header("MATERIALS")]
+    [SerializeField] private Material rawMaterial;
+    [SerializeField] private Material tilledMaterial;
+    [SerializeField] private Material tilledWetMaterial;
 
     [Header("SETTINGS")]
     [SerializeField] private int witherThreshold = 3;
@@ -22,11 +23,11 @@ public class FarmTile : MonoBehaviour
     [ReadOnly] public bool isWatered;
 
     [Header("REFERENCES")]
-    [SerializeField] private SpriteRenderer tileRenderer;
-    [SerializeField] private SpriteRenderer cropRenderer;
+    [SerializeField] private MeshRenderer tileRenderer;
+    [SerializeField] private MeshRenderer cropRenderer;
 
     void Awake(){
-        tileRenderer ??= GetComponent<SpriteRenderer>();
+        tileRenderer ??= GetComponent<MeshRenderer>();
     }
 
     void Start() => RefreshVisual();
@@ -34,11 +35,21 @@ public class FarmTile : MonoBehaviour
     #region INTERACTION
     void OnMouseDown(){
         if(PanelManager.Instance != null && PanelManager.Instance.IsAnyPanelOpen) return;
+        if(!IsMouseOverTile()) return;
 
         ItemData tool = InventoryUI.Instance.ActiveTool;
         ItemData flex = InventoryUI.Instance.ActiveFlexible;
 
         HandleInteraction(tool, flex);
+    }
+
+    bool IsMouseOverTile(){
+        if(UnityEngine.InputSystem.Mouse.current == null || Camera.main == null) return false;
+
+        Ray ray = Camera.main.ScreenPointToRay(UnityEngine.InputSystem.Mouse.current.position.ReadValue());
+        if(!Physics.Raycast(ray, out RaycastHit hit, 100f)) return false;
+
+        return hit.collider != null && hit.collider.gameObject == gameObject;
     }
 
     void HandleInteraction(ItemData tool, ItemData flex){
@@ -72,8 +83,6 @@ public class FarmTile : MonoBehaviour
         if(state != FarmTileState.Raw) return;
         state = FarmTileState.Tilled;
         RefreshVisual();
-
-        Debug.Log("till");
     }
 
     public void Plant(CropData cropData){
@@ -87,8 +96,6 @@ public class FarmTile : MonoBehaviour
         isWatered = false;
         state = FarmTileState.Planted;
         RefreshVisual();
-
-        Debug.Log("plant");
     }
 
     public void Water(){
@@ -98,8 +105,6 @@ public class FarmTile : MonoBehaviour
         isWatered = true;
         daysWithoutWater = 0;
         RefreshVisual();
-
-        Debug.Log("water");
     }
 
     public void Harvest(){
@@ -107,7 +112,6 @@ public class FarmTile : MonoBehaviour
         if(crop == null) return;
 
         int yield = Random.Range(crop.harvestYieldMin, crop.harvestYieldMax + 1);
-        Debug.Log(yield);
         InventoryManager.Instance.AddItem(crop.harvestItem.itemName, yield);
 
         crop = null;
@@ -117,8 +121,6 @@ public class FarmTile : MonoBehaviour
         isWatered = false;
         state = FarmTileState.Tilled;
         RefreshVisual();
-
-        Debug.Log("harvest");
     }
     #endregion
 
@@ -160,8 +162,6 @@ public class FarmTile : MonoBehaviour
             }
             else state = FarmTileState.Growing;
         }
-
-        Debug.Log("Grow");
     }
 
     void Wither(){
@@ -177,16 +177,22 @@ public class FarmTile : MonoBehaviour
     #region VISUALS
     void RefreshVisual(){
         if(tileRenderer != null){
-            tileRenderer.sprite = state switch{
-                FarmTileState.Raw => rawSprite,
-                _ => isWatered ? tilledWetSprite : tilledSprite
+            tileRenderer.sharedMaterial = state switch{
+                FarmTileState.Raw => rawMaterial,
+                _ => isWatered ? tilledWetMaterial : tilledMaterial
             };
         }
 
         if(cropRenderer != null){
-            if(crop != null && state != FarmTileState.Tilled && state != FarmTileState.Raw)
-                cropRenderer.sprite = crop.stageSprites[Mathf.Clamp(currentStage, 0, crop.MaxStage)];
-            else cropRenderer.sprite = null;
+            if(crop != null && state != FarmTileState.Tilled && state != FarmTileState.Raw){
+                var mats = crop.stageMaterials;
+                if(mats != null && mats.Length > 0)
+                    cropRenderer.sharedMaterial = mats[Mathf.Clamp(currentStage, 0, crop.MaxStage)];
+                cropRenderer.enabled = true;
+            }
+            else{
+                cropRenderer.enabled = false;
+            }
         }
     }
     #endregion

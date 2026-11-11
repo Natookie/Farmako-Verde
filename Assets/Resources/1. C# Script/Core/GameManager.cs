@@ -29,7 +29,6 @@ public class GameManager : MonoBehaviour
 
     void Start(){
         farmTiles = FindObjectsByType<FarmTile>(FindObjectsSortMode.None);
-
         SaveManager.Instance.LoadGame();
     }
 

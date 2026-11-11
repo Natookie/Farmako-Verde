@@ -27,7 +27,6 @@ public class PlayerDirectionSprite : MonoBehaviour
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private Transform playerRoot;
 
-    private float lastAngle;
     private float rotateVelocity;
 
     void Awake(){
@@ -36,17 +35,22 @@ public class PlayerDirectionSprite : MonoBehaviour
     }
 
     void Update(){
-        if(Mouse.current == null) return;
+        if(Mouse.current == null || Camera.main == null) return;
+
+        Vector3 origin = playerRoot != null ? playerRoot.position : transform.position;
+        Plane groundPlane = new Plane(Vector3.up, origin);
 
         Vector3 mouseScreen = Mouse.current.position.ReadValue();
-        mouseScreen.z = 0f;
-        Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(mouseScreen);
+        Ray ray = Camera.main.ScreenPointToRay(mouseScreen);
 
-        Vector2 origin = playerRoot != null ? (Vector2)playerRoot.position : (Vector2)transform.position;
-        aimDirection = ((Vector2)mouseWorld - origin);
-        if(aimDirection.sqrMagnitude < 0.0001f) return;
-        aimDirection.Normalize();
+        if(!groundPlane.Raycast(ray, out float distance)) return;
+        Vector3 mouseWorld = ray.GetPoint(distance);
 
+        Vector3 dir = mouseWorld - origin;
+        dir.y = 0f;
+        if(dir.sqrMagnitude < 0.0001f) return;
+
+        aimDirection = new Vector2(dir.x, dir.z).normalized;
         currentAngle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
 
         if(mode == Mode.SpriteSwap) ApplySpriteSwap();
@@ -64,9 +68,8 @@ public class PlayerDirectionSprite : MonoBehaviour
         if(newIndex != currentDirectionIndex){
             float boundary = newIndex * degreesPerSlice;
             float deltaToBoundary = Mathf.Abs(Mathf.DeltaAngle(angle360, boundary));
-            if(deltaToBoundary < flickerBufferDegrees && currentDirectionIndex >= 0){
+            if(deltaToBoundary < flickerBufferDegrees && currentDirectionIndex >= 0)
                 return;
-            }
 
             currentDirectionIndex = newIndex;
             if(spriteRenderer != null && directionSprites[currentDirectionIndex] != null)

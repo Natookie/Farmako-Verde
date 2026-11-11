@@ -70,10 +70,18 @@ public class PlayerCombat : MonoBehaviour, IDamageable
     }
 
     void HandleAim(){
-        Vector3 mousePos = Mouse.current.position.ReadValue();
-        mousePos.z = 0f;
-        Vector3 worldPos = Camera.main.ScreenToWorldPoint(mousePos);
-        aimDirection = ((Vector2)worldPos - (Vector2)transform.position).normalized;
+        if(Mouse.current == null || Camera.main == null) return;
+
+        Plane groundPlane = new Plane(Vector3.up, transform.position);
+        Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
+        if(!groundPlane.Raycast(ray, out float dist)) return;
+
+        Vector3 worldPos = ray.GetPoint(dist);
+        Vector3 dir = worldPos - transform.position;
+        dir.y = 0f;
+        if(dir.sqrMagnitude < 0.0001f) return;
+
+        aimDirection = new Vector2(dir.x, dir.z).normalized;
     }
 
     void HandleAttack(){

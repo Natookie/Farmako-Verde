@@ -48,7 +48,6 @@ public class FloorManager : MonoBehaviour
 
         FloorConfig config = GetConfigForDepth(currentDepth);
 
-        // Seed handling
         if(useFixedSeed) currentSeed = fixedSeed;
         else if(currentSeed == 0) currentSeed = Random.Range(1, int.MaxValue);
 
