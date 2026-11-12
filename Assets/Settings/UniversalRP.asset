@@ -17,8 +17,14 @@ MonoBehaviour:
   m_RendererType: 1
   m_RendererData: {fileID: 0}
   m_RendererDataList:
+<<<<<<< Updated upstream
   - {fileID: 11400000, guid: 7d3e94c638f8a544aaf104d300ad578c, type: 2}
   m_DefaultRendererIndex: 0
+=======
+  - {fileID: 11400000, guid: 424799608f7334c24bf367e4bbfa7f9a, type: 2}
+  - {fileID: 11400000, guid: ae2f7777682a7d7469121c21c7796a6c, type: 2}
+  m_DefaultRendererIndex: 1
+>>>>>>> Stashed changes
   m_RequireDepthTexture: 0
   m_RequireOpaqueTexture: 0
   m_OpaqueDownsampling: 1
@@ -53,7 +59,11 @@ MonoBehaviour:
   m_AdditionalLightsShadowResolutionTierHigh: 2048
   m_ReflectionProbeBlending: 0
   m_ReflectionProbeBoxProjection: 0
+<<<<<<< Updated upstream
   m_ReflectionProbeAtlas: 0
+=======
+  m_ReflectionProbeAtlas: 1
+>>>>>>> Stashed changes
   m_ShadowDistance: 50
   m_ShadowCascadeCount: 1
   m_Cascade2Split: 0.25
