@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a90f4c85a4ef1d4b90d5f889b079e52, type: 3}
+  m_Name: Yellow Biome
+  m_EditorClassIdentifier: Assembly-CSharp::BiomeData
+  biomeName: Green Biome
+  floorTile: {fileID: 11400000, guid: 8e6b29cf9abf8a54292e31b5514e84ed, type: 2}
+  wallTile: {fileID: 11400000, guid: a5cb919235f03ab4aa32dac6dbee30da, type: 2}
+  decorPrefabs: []
+  overrideMinerals: 0
+  mineralTypes: []

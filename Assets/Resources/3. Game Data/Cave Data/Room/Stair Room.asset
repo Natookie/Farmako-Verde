@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93509eb9b3d372c4e84b02e130055ea6, type: 3}
+  m_Name: Stair Room
+  m_EditorClassIdentifier: Assembly-CSharp::RoomData
+  roomName: Upgrade Room
+  width: 15
+  height: 15
+  outlineTile: {fileID: 11400000, guid: 0c860e1baf5a98b4388372eb2efcc931, type: 2}
+  floorTile: {fileID: 11400000, guid: 57518ba5188d04943b1ea5ee3f44dff9, type: 2}
+  doorwayTile: {fileID: 0}
+  prefabPalette:
+  - {fileID: 9163286322609643546, guid: 1eb822c40fe4b344695b9b04048064ba, type: 3}
+  interactables:
+  - x: 7
+    y: 8
+    prefab: {fileID: 9163286322609643546, guid: 1eb822c40fe4b344695b9b04048064ba, type: 3}
+  enemies: []
+  blockRandomEnemySpawns: 1
+  blockMineralSpawns: 1
