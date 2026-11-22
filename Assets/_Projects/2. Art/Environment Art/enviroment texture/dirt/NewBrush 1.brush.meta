@@ -1,12 +1,8 @@
 fileFormatVersion: 2
-<<<<<<<< HEAD:Assets/_Projects/2. Art/Environment Art/enviroment texture/dirt/NewBrush 1.brush.meta
 guid: c8e55e1154021994980f9857bcb30857
-========
-guid: 8baf11112e6a20a41a370398163e1a6c
->>>>>>>> dceab4dd4ba1c2597c17b69778b51532562be162:Assets/_Projects/2. Art/Environment Art/Materials/Cave/Doorway Material.mat.meta
 NativeFormatImporter:
   externalObjects: {}
-  mainObjectFileID: 2100000
+  mainObjectFileID: 11400000
   userData: 
   assetBundleName: 
   assetBundleVariant: 
