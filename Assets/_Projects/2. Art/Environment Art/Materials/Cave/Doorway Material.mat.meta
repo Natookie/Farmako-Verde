@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/_Projects/2. Art/Environment Art/Materials/Cave/Doorway Material.mat.meta
 guid: 8baf11112e6a20a41a370398163e1a6c
+========
+guid: d07ec616f615a804a9e68be80253a9be
+>>>>>>>> dceab4dd4ba1c2597c17b69778b51532562be162:Assets/_Projects/2. Art/Environment Art/Materials/Cave/Outline Material.mat.meta
 NativeFormatImporter:
   externalObjects: {}
   mainObjectFileID: 2100000

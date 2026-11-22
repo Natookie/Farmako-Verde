@@ -7,9 +7,15 @@ TerrainLayer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: NewLayer
+<<<<<<< HEAD
   m_DiffuseTexture: {fileID: 2800000, guid: 0c34dc2ae8990274b90bac3f51fc6321, type: 3}
   m_NormalMapTexture: {fileID: 2800000, guid: 25febc19733b24e428f47d6031d86b5c, type: 3}
   m_MaskMapTexture: {fileID: 2800000, guid: c5e9b81667b212c4c9679e44c4d27935, type: 3}
+=======
+  m_DiffuseTexture: {fileID: 2800000, guid: 7e6cbc5565d50fa4c91bdfe99d9dc45d, type: 3}
+  m_NormalMapTexture: {fileID: 2800000, guid: 695447f41dc451c4c9d1e0b36b82ba7f, type: 3}
+  m_MaskMapTexture: {fileID: 2800000, guid: ffdb2d622636fba4d80b29eb08c1919d, type: 3}
+>>>>>>> dceab4dd4ba1c2597c17b69778b51532562be162
   m_TileSize: {x: 5, y: 5}
   m_TileOffset: {x: 0, y: 0}
   m_Specular: {r: 0, g: 0, b: 0, a: 0}
