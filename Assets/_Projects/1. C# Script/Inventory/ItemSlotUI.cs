@@ -1,7 +1,7 @@
 using UnityEngine;
 using Nova;
 
-public enum SlotType { Inventory, Ingredient, Brewing }
+public enum SlotType { Inventory, Ingredient, Brewing, ShrineOffer }
 
 [RequireComponent(typeof(Nova.Interactable))]
 public class ItemSlotUI : MonoBehaviour
@@ -20,9 +20,11 @@ public class ItemSlotUI : MonoBehaviour
     private InventorySaveData saveData;
     private string overrideCountText;
     private bool needsVisualRefresh;
+    private int shrineIndex = -1;
 
     public ItemData ItemData => itemData;
     public UIBlock2D ClickArea => clickArea;
+    public int ShrineIndex => shrineIndex;
 
     void Awake(){
         if(clickArea == null) clickArea = GetComponent<UIBlock2D>();
@@ -68,8 +70,7 @@ public class ItemSlotUI : MonoBehaviour
         switch(type){
             case SlotType.Inventory:
             case SlotType.Brewing:
-                showItemName = true;
-                break;
+            case SlotType.ShrineOffer:
             case SlotType.Ingredient:
                 showItemName = false;
                 break;
@@ -111,11 +112,14 @@ public class ItemSlotUI : MonoBehaviour
             ItemCategory.MonsterLoots => new Color(0.8f, 0.3f, 0.3f),
             ItemCategory.Potions      => new Color(0.5f, 0.3f, 0.8f),
             ItemCategory.Tools        => new Color(0.7f, 0.5f, 0.3f),
+            ItemCategory.Eggs         => new Color(0.184f, 0.678f, 0.306f, 1.000f),
             ItemCategory.Special      => new Color(0.9f, 0.8f, 0.3f),
             _                         => Color.white
         };
     }
     #endregion
+
+    public void SetShrineIndex(int index) => shrineIndex = index;
 
     #region CLICK
     void OnClick(Gesture.OnClick evt){
@@ -127,6 +131,9 @@ public class ItemSlotUI : MonoBehaviour
                 break;
             case SlotType.Brewing:
                 BrewingUI.Instance.OnRecipeClicked(itemData);
+                break;
+            case SlotType.ShrineOffer:
+                ShrineUI.Instance.OnOfferClicked(this);
                 break;
         }
     }

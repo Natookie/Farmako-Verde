@@ -63,13 +63,13 @@ public class InventoryManager : MonoBehaviour
         OnInventoryChanged?.Invoke();
     }
 
-    [Button("Add Item (Debug)", EButtonEnableMode.Always)]
+    [Button("Add Item (Debug)", EButtonEnableMode.Playmode)]
     public void DebugAddItem(){
         if(!enableDebugTool) return;
         if(itemToAdd == null) return;
         AddItem(itemToAdd.itemName, itemQuantityToAdd);
     }
-    [Button("Remove Item (Debug)", EButtonEnableMode.Always)]
+    [Button("Remove Item (Debug)", EButtonEnableMode.Playmode)]
     public void DebugRemoveItem(){
         if(!enableDebugTool) return;
         if(itemToAdd == null) return;

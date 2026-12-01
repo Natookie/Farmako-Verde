@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d10473e88d95c64fa291f08c984ff12, type: 3}
+  m_Name: Basic Egg Loot
+  m_EditorClassIdentifier: Assembly-CSharp::WeightedLootTable
+  entries:
+  - item: {fileID: 11400000, guid: 87a4eed1101f2cc4bbc298312f008013, type: 2}
+    weight: 3
+    minAmount: 1
+    maxAmount: 1
+  - item: {fileID: 11400000, guid: ea104a8c0f5fd9844af0948da62c3128, type: 2}
+    weight: 1
+    minAmount: 1
+    maxAmount: 1
+  minCurrency: 0
+  maxCurrency: 0

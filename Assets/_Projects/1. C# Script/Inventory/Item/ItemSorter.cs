@@ -5,8 +5,8 @@ using System.Collections.Generic;
 
 public class ItemSorter
 {
-    private const string ITEMS_ROOT = "Assets/Resources/3. Game Data/Material Data/Items";
-    private const string DATABASE_PATH = "Assets/Resources/3. Game Data/Material Data/_Item Database.asset";
+    private const string ITEMS_ROOT = "Assets/_Projects/3. Game Data/Entity Data/Items";
+    private const string DATABASE_PATH = "Assets/_Projects/3. Game Data/Entity Data/_Item Database.asset";
     
     private static readonly Dictionary<string, ItemCategory> FolderToCategory = new Dictionary<string, ItemCategory>
     {
@@ -15,6 +15,7 @@ public class ItemSorter
         { "MonsterLoots", ItemCategory.MonsterLoots },
         { "Potions",      ItemCategory.Potions },
         { "Tools",        ItemCategory.Tools },
+        { "Eggs",         ItemCategory.Eggs },
         { "Special",      ItemCategory.Special },
     };
 

@@ -8,6 +8,7 @@ public class OrderBoard : MonoBehaviour, IInteractable
 
     [Header("REFERENCES")]
     [SerializeField] private ItemDatabase itemDatabase;
+    [SerializeField] private CustomerDatabase customerDatabase;
     [SerializeField] private Transform orderParent;
     [SerializeField] private GameObject orderListPrefab;
 
@@ -34,6 +35,7 @@ public class OrderBoard : MonoBehaviour, IInteractable
 
     private List<OrderList> activeOrders = new List<OrderList>();
     private float spawnRollTimer;
+    private string lastCustomerName;
 
     [Button("Reset Value", EButtonEnableMode.Always)]
     public void ResetValue(){
@@ -107,6 +109,17 @@ public class OrderBoard : MonoBehaviour, IInteractable
         Invoke(nameof(RollForSpawn), spawnRollTimer);
     }
 
+    string PickCustomerName(){
+        if(customerDatabase == null) return "Customer";
+
+        string name = customerDatabase.GetRandomName();
+        if(customerDatabase.Count > 1 && name == lastCustomerName)
+            name = customerDatabase.GetRandomName();
+
+        lastCustomerName = name;
+        return name;
+    }
+
     [Button("Force Create Order", EButtonEnableMode.Playmode)]
     public void CreateOrder(){
         if(orderCount >= currentSlots){
@@ -116,6 +129,11 @@ public class OrderBoard : MonoBehaviour, IInteractable
 
         if(itemDatabase == null){
             Debug.LogWarning("Item database is not assigned!");
+            return;
+        }
+
+        if(customerDatabase == null){
+            Debug.LogWarning("Customer database is not assigned!");
             return;
         }
 
@@ -137,6 +155,7 @@ public class OrderBoard : MonoBehaviour, IInteractable
 
         int randomIndex = Random.Range(0, availableItems.Count);
         ItemData randomItem = availableItems[randomIndex];
+        string customerName = PickCustomerName();
 
         GameObject newOrder = Instantiate(orderListPrefab, orderParent);
         newOrder.name = "OrderList";
@@ -144,11 +163,11 @@ public class OrderBoard : MonoBehaviour, IInteractable
 
         OrderList orderList = newOrder.GetComponent<OrderList>();
         if(orderList != null){
-            orderList.SetOrderItem("Customer Temp", randomItem.itemName, randomItem.sellPrice);
+            orderList.SetOrderItem(customerName, randomItem.itemName, randomItem.sellPrice, randomItem.itemIcon);
             orderList.SetOrderData(randomItem, this);
             activeOrders.Add(orderList);
 
-            if(showDebug) Debug.Log($"Order created: {randomItem.itemName} (${randomItem.sellPrice})");
+            if(showDebug) Debug.Log($"Order created: {randomItem.itemName} for {customerName} (${randomItem.sellPrice})");
         }
         else Debug.LogWarning("OrderList component not found on instantiated prefab!");
     }
@@ -230,7 +249,7 @@ public class OrderBoard : MonoBehaviour, IInteractable
             saveList.Add(new OrderSaveData{
                 orderName = order.OrderName,
                 orderPrice = order.GetPrice(),
-                customerName = "Customer Temp"
+                customerName = order.CustomerName
             });
         }
         return saveList;
@@ -253,13 +272,21 @@ public class OrderBoard : MonoBehaviour, IInteractable
 
             OrderList orderList = newOrder.GetComponent<OrderList>();
             if(orderList != null){
-                orderList.SetOrderItem(orderData.customerName, orderData.orderName, orderData.orderPrice);
+                Sprite icon = ResolveItemIcon(orderData.orderName);
+                orderList.SetOrderItem(orderData.customerName, orderData.orderName, orderData.orderPrice, icon);
                 orderList.SetOrderData(null, this);
                 activeOrders.Add(orderList);
             }
         }
 
         orderCount = activeOrders.Count;
+    }
+
+    Sprite ResolveItemIcon(string itemName){
+        if(itemDatabase == null || string.IsNullOrEmpty(itemName)) return null;
+
+        ItemData item = itemDatabase.GetItem(itemName);
+        return item != null ? item.itemIcon : null;
     }
     #endregion
 

@@ -12,6 +12,7 @@ public class SaveManager : MonoBehaviour
     [SerializeField] private string encryptionKey = "CENtwoD";
     [Space(20)]
     [SerializeField] private string savePath;
+    [SerializeField] private bool showLog = false;
 
     private string SavePath => Path.Combine(Application.persistentDataPath, saveFileName);
 
@@ -21,6 +22,7 @@ public class SaveManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+        DontDestroyOnLoad(gameObject);
     }
 
     [Button("Show Path")]
@@ -29,40 +31,55 @@ public class SaveManager : MonoBehaviour
     [Button("Save Game")]
     public void SaveGame(){
         SaveData data = new SaveData();
-
-        data.bicol = GameManager.Instance.bicol;
-        data.playerPosition = GameManager.Instance.Player.transform.position;
-        data.region = GameManager.Instance.region;
         
-        data.orderBoardUpgradeLevel = OrderBoard.Instance.UpgradeLevel;
-        data.currentSlots = OrderBoard.Instance.CurrentSlots;
-        data.nextSpawnTimer = OrderBoard.Instance.NextSpawnTimer;
-        data.activeOrders = OrderBoard.Instance.GetOrdersForSave();
+        //Game Manager
+        if(GameManager.Instance != null){
+            data.bicol = GameManager.Instance.bicol;
+            data.playerPosition = GameManager.Instance.Player.transform.position;
+            data.region = GameManager.Instance.region;
+        }
         
-        data.inventoryItems = InventoryManager.Instance.GetInventoryForSave();
-        data.lastSaveTime = System.DateTime.Now.ToString();
+        //Order Board
+        if(OrderBoard.Instance != null){
+            data.orderBoardUpgradeLevel = OrderBoard.Instance.UpgradeLevel;
+            data.currentSlots = OrderBoard.Instance.CurrentSlots;
+            data.nextSpawnTimer = OrderBoard.Instance.NextSpawnTimer;
+            data.activeOrders = OrderBoard.Instance.GetOrdersForSave();
+        }
+        
+        //Inventory
+        if(InventoryManager.Instance != null){
+            data.inventoryItems = InventoryManager.Instance.GetInventoryForSave();
+            data.lastSaveTime = System.DateTime.Now.ToString();
+        }
 
-        data.currentDepth = FloorManager.Instance.CurrentDepth;
-        data.currentSeed = FloorManager.Instance.CurrentSeed;
+        //Floor
+        if(FloorManager.Instance != null){
+            data.currentDepth = FloorManager.Instance.CurrentDepth;
+            data.currentSeed = FloorManager.Instance.CurrentSeed;
+        }
 
-        data.brewing = BrewingManager.Instance.GetSaveData();
-        data.brewing.isBrewing = BrewingManager.Instance.isBrewing;
-        data.brewing.recipeName = BrewingManager.Instance.currentRecipeName;
-        data.brewing.remainingBrewingTime = BrewingManager.Instance.remainingBrewingTime;
-        data.brewing.baseBrewingDuration = BrewingManager.Instance.baseBrewingDuration;
-        data.brewing.successfulHits = BrewingManager.Instance.successfulHits;
-        data.brewing.missedHits = BrewingManager.Instance.missedHits;
+        //Brewing
+        if(BrewingManager.Instance != null){
+            data.brewing = BrewingManager.Instance.GetSaveData();
+            data.brewing.isBrewing = BrewingManager.Instance.isBrewing;
+            data.brewing.recipeName = BrewingManager.Instance.currentRecipeName;
+            data.brewing.remainingBrewingTime = BrewingManager.Instance.remainingBrewingTime;
+            data.brewing.baseBrewingDuration = BrewingManager.Instance.baseBrewingDuration;
+            data.brewing.successfulHits = BrewingManager.Instance.successfulHits;
+            data.brewing.missedHits = BrewingManager.Instance.missedHits;
+        }
 
         string json = JsonUtility.ToJson(data, true);
         if(useEncryption) json = EncryptDecrypt(json);
         File.WriteAllText(SavePath, json);
         
-        Debug.Log($"Game saved to: {SavePath}");
+        if(showLog) Debug.Log($"Game saved to: {SavePath}");
     }
 
     public bool LoadGame(){
         if(!File.Exists(SavePath)){
-            Debug.Log("No save file found!");
+            if(showLog) Debug.Log("No save file found!");
             return false;
         }
 
@@ -71,7 +88,7 @@ public class SaveManager : MonoBehaviour
         SaveData data = JsonUtility.FromJson<SaveData>(json);
 
         if(data == null){
-            Debug.LogError("Failed to parse save file!");
+            if(showLog) Debug.LogError("Failed to parse save file!");
             return false;
         }
 
@@ -80,7 +97,7 @@ public class SaveManager : MonoBehaviour
         GameManager.Instance.SetBicol(data.bicol);
         
         InventoryManager.Instance.LoadFromSave(data.inventoryItems);
-        //OrderBoard.Instance.LoadFromSave(data.orderBoardUpgradeLevel, data.currentSlots, data.nextSpawnTimer, data.activeOrders);
+        OrderBoard.Instance.LoadFromSave(data.orderBoardUpgradeLevel, data.currentSlots, data.nextSpawnTimer, data.activeOrders);
         //BrewingManager.Instance.LoadFromSave(data.brewing);
 
         // if(data.currentDepth > 0 && data.currentSeed != 0){
@@ -88,14 +105,15 @@ public class SaveManager : MonoBehaviour
         //     FloorManager.Instance.GenerateFloor();
         // }
 
-        Debug.Log($"Game loaded from: {SavePath}");
+        if(showLog) Debug.Log($"Game loaded from: {SavePath}");
         return true;
     }
 
+    [Button("Delete Save")]
     public void DeleteSave(){
         if(File.Exists(SavePath)){
             File.Delete(SavePath);
-            Debug.Log("Save file deleted!");
+            if(showLog) Debug.Log("Save file deleted!");
         }
     }
 

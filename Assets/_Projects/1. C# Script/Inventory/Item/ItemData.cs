@@ -9,25 +9,34 @@ public class ItemData : ScriptableObject
     public string itemName;
     public string itemDescription;
     public Sprite itemIcon;
-    
+
     [Header("CATEGORY")]
     public ItemCategory category;
 
+    [Header("TOOL")]
     public ToolType toolType = ToolType.None;
+
+    [Header("CROP")]
     public CropData cropData;
+
+    [Header("BREW")]
     public float brewingDuration;
-    
+
+    [Header("EGG")]
+    public float ritualDuration = 300f;
+    public WeightedLootTable eggDropPool;
+
     [Header("STACKING")]
     public bool isStackable;
     public int maxStackSize = 999;
-    
+
     [Header("VALUE")]
     public int sellPrice;
     public int buyPrice;
-    
+
     [Header("RECIPE (Optional)")]
     public List<IngredientRequirement> recipe = new List<IngredientRequirement>();
-    
+
     [Header("QUICK DEBUG")]
     [ReadOnly] public string itemID;
 
@@ -57,6 +66,7 @@ public enum ItemCategory
     MonsterLoots,
     Potions,
     Tools,
+    Eggs,
     Special
 }
 

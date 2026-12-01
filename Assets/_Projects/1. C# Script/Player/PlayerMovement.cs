@@ -4,7 +4,7 @@ using NaughtyAttributes;
 [RequireComponent(typeof(Rigidbody))]
 public class PlayerMovement : MonoBehaviour
 {
-    [Header("SPEEDS")]
+    [Header("RUNTIME STATS")]
     [SerializeField] private float runSpeed = 5f;
     [SerializeField] private float sprintSpeed = 10f;
     [SerializeField] private float dashSpeed = 15f;
@@ -14,6 +14,9 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float sprintTransitionTime = 0.1f;
     [SerializeField] private float dashTransitionTime = 0.15f;
     [SerializeField] private float decelerationTime = 0.2f;
+
+    [Header("REFERENCES")]
+    [SerializeField] private Transform cameraTransform;
 
     [Header("QUICK DEBUG")]
     [ReadOnly] public bool isDashing;
@@ -25,6 +28,8 @@ public class PlayerMovement : MonoBehaviour
     private Rigidbody rb;
     private Vector3 movementInput;
     private Vector3 dashDirection;
+    private Vector3 cameraForward;
+    private Vector3 cameraRight;
     private float dashTimer;
     private float sprintTransitionTimer;
     private float dashTransitionTimer;
@@ -33,15 +38,48 @@ public class PlayerMovement : MonoBehaviour
     public bool IsInvincible => isDashing;
     public bool IsSprinting => isSprinting;
 
+    [Button("Load Base Stats", EButtonEnableMode.Always)]
+    public void LoadBaseStats(){
+        if(GameAssets.Instance == null || GameAssets.Instance.playerStats == null) return;
+
+        PlayerStats s = GameAssets.Instance.playerStats;
+        runSpeed = s.runSpeed;
+        sprintSpeed = s.sprintSpeed;
+        dashSpeed = s.dashSpeed;
+    }
+
     void Awake(){
         rb = GetComponent<Rigidbody>();
+        if(cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
+        LoadBaseStats();
         currentSpeed = runSpeed;
+        CacheCameraBasis();
+    }
+
+    void CacheCameraBasis(){
+        if(cameraTransform == null){
+            cameraForward = Vector3.forward;
+            cameraRight = Vector3.right;
+            return;
+        }
+
+        cameraForward = cameraTransform.forward;
+        cameraForward.y = 0f;
+        if(cameraForward.sqrMagnitude < 0.0001f) cameraForward = Vector3.forward;
+        else cameraForward.Normalize();
+
+        cameraRight = cameraTransform.right;
+        cameraRight.y = 0f;
+        if(cameraRight.sqrMagnitude < 0.0001f) cameraRight = Vector3.right;
+        else cameraRight.Normalize();
     }
 
     public void SetInput(Vector2 input) => SetInput(new Vector3(input.x, 0f, input.y));
     public void SetInput(Vector3 input){
         input.y = 0f;
-        movementInput = input.sqrMagnitude > 0.0001f ? input.normalized : Vector3.zero;
+        CacheCameraBasis();
+        Vector3 world = cameraForward * input.z + cameraRight * input.x;
+        movementInput = world.sqrMagnitude > 0.0001f ? world.normalized : Vector3.zero;
     }
 
     public void TryStartDash(Vector2 direction) => TryStartDash(new Vector3(direction.x, 0f, direction.y));
@@ -50,13 +88,17 @@ public class PlayerMovement : MonoBehaviour
         direction.y = 0f;
         if(direction.sqrMagnitude < 0.0001f) return;
 
+        CacheCameraBasis();
+        Vector3 world = cameraForward * direction.z + cameraRight * direction.x;
+        if(world.sqrMagnitude < 0.0001f) return;
+
         isDashing = true;
         isTransitioningFromDash = false;
         isDecelerating = false;
         dashTimer = dashDuration;
         sprintTransitionTimer = sprintTransitionTime;
         isSprinting = false;
-        dashDirection = direction.normalized;
+        dashDirection = world.normalized;
     }
 
     public void Tick(float dt){

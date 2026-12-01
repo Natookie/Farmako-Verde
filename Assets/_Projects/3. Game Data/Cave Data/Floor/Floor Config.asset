@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Floor Config
   m_EditorClassIdentifier: Assembly-CSharp::FloorConfig
   floorNumber: 0
-  floorSize: {x: 200, y: 200}
-  floorHeight: 1
+  floorSize: {x: 50, y: 50}
+  floorHeight: 0
   roomCount:
     min: 6
     max: 10

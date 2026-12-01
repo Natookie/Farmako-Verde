@@ -14,6 +14,8 @@ public class ItemDataEditor : Editor
             "toolType",
             "cropData",
             "brewingDuration",
+            "ritualDuration",
+            "eggDropPool",
             "itemID"
         );
 
@@ -26,6 +28,10 @@ public class ItemDataEditor : Editor
                 break;
             case ItemCategory.Potions:
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("brewingDuration"));
+                break;
+            case ItemCategory.Eggs:
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("ritualDuration"));
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("eggDropPool"));
                 break;
         }
 

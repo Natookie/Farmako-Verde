@@ -113,4 +113,5 @@ public class PanelManager : MonoBehaviour
     public void ToggleDialogue() => TogglePanel("Dialogue");
     public void ToggleInventory() => TogglePanel("Inventory");
     public void ToggleBrewing() => TogglePanel("Brewing");
+    public void ToggleShrine() => TogglePanel("Shrine");
 }

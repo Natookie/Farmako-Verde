@@ -13,6 +13,11 @@ public class FarmTile : MonoBehaviour
 
     [Header("SETTINGS")]
     [SerializeField] private int witherThreshold = 3;
+    public int WitherThreshold => witherThreshold;
+
+    [Header("HARVEST DROP")]
+    [SerializeField] private float scatterRadius = 0.3f;
+    [SerializeField] private float spawnHeight = 0.5f;
 
     [Header("QUICK DEBUG")]
     [ReadOnly] public FarmTileState state;
@@ -33,6 +38,14 @@ public class FarmTile : MonoBehaviour
     void Start() => RefreshVisual();
 
     #region INTERACTION
+    void OnMouseEnter(){
+        if(FarmTileUI.Instance != null) FarmTileUI.Instance.Show(this);
+    }
+
+    void OnMouseExit(){
+        if(FarmTileUI.Instance != null) FarmTileUI.Instance.Hide();
+    }
+
     void OnMouseDown(){
         if(PanelManager.Instance != null && PanelManager.Instance.IsAnyPanelOpen) return;
         if(!IsMouseOverTile()) return;
@@ -112,15 +125,32 @@ public class FarmTile : MonoBehaviour
         if(crop == null) return;
 
         int yield = Random.Range(crop.harvestYieldMin, crop.harvestYieldMax + 1);
-        InventoryManager.Instance.AddItem(crop.harvestItem.itemName, yield);
+        SpawnPickup(crop.harvestItem, yield, transform.position);
 
         crop = null;
         currentStage = 0;
         daysInCurrentStage = 0;
         daysWithoutWater = 0;
         isWatered = false;
-        state = FarmTileState.Tilled;
+        state = FarmTileState.Raw;
         RefreshVisual();
+    }
+
+    void SpawnPickup(ItemData item, int amount, Vector3 origin){
+        if(item == null) return;
+
+        GameObject prefab = GameAssets.Instance != null ? GameAssets.Instance.pickupPrefab : null;
+
+        if(prefab == null){
+            if(InventoryManager.Instance != null) InventoryManager.Instance.AddItem(item.itemName, amount);
+            return;
+        }
+
+        Vector2 offset = Random.insideUnitCircle * scatterRadius;
+        Vector3 spawnPos = origin + new Vector3(offset.x, spawnHeight, offset.y);
+
+        GameObject obj = Instantiate(prefab, spawnPos, Quaternion.identity);
+        if(obj.TryGetComponent<ItemPickup>(out ItemPickup comp)) comp.Setup(item, amount);
     }
     #endregion
 
@@ -194,6 +224,8 @@ public class FarmTile : MonoBehaviour
                 cropRenderer.enabled = false;
             }
         }
+
+        if(FarmTileUI.Instance != null) FarmTileUI.Instance.RefreshIfShowing(this);
     }
     #endregion
 }

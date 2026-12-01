@@ -10,6 +10,10 @@ public class PlayerInputHandler : MonoBehaviour
     [ReadOnly] public bool interactPressed;
     [ReadOnly] public bool escapePressed;
     [ReadOnly] public bool inventoryPressed;
+    [ReadOnly] public bool tabPressed;
+    [Space(10)]
+    [ReadOnly] public float rawScrollY;
+    [ReadOnly] public int scrollDelta;
     [ReadOnly] public int toolIndexPressed = -1;
     [ReadOnly] public int flexSlotPressed = -1;
 
@@ -18,12 +22,22 @@ public class PlayerInputHandler : MonoBehaviour
         interactPressed = false;
         escapePressed = false;
         inventoryPressed = false;
+        tabPressed = false;
+        scrollDelta = 0;
+        rawScrollY = 0f;
         toolIndexPressed = -1;
         flexSlotPressed = -1;
 
         interactPressed = Keyboard.current.eKey.wasPressedThisFrame;
         inventoryPressed = Keyboard.current.bKey.wasPressedThisFrame;
         escapePressed = Keyboard.current.escapeKey.wasPressedThisFrame;
+        tabPressed = Keyboard.current.tabKey.wasPressedThisFrame;
+
+        if(Mouse.current != null){
+            rawScrollY = Mouse.current.scroll.ReadValue().y;
+            if(rawScrollY > 0.01f) scrollDelta = 1;
+            else if(rawScrollY < -0.01f) scrollDelta = -1;
+        }
 
         if(IsInputRestricted()){
             movementInput = Vector2.zero;

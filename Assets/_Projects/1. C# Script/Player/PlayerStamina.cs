@@ -3,7 +3,7 @@ using NaughtyAttributes;
 
 public class PlayerStamina : MonoBehaviour
 {
-    [Header("SETTINGS")]
+    [Header("RUNTIME STATS")]
     [SerializeField] private float maxStamina = 100f;
     [SerializeField] private float dashCost = 25f;
     [SerializeField] private float sprintDrainRate = 15f;
@@ -18,6 +18,22 @@ public class PlayerStamina : MonoBehaviour
     public float DashCost => dashCost;
 
     public event System.Action<float, float> OnStaminaChanged;
+
+    [Button("Load Base Stats", EButtonEnableMode.Always)]
+    public void LoadBaseStats(){
+        if(GameAssets.Instance == null || GameAssets.Instance.playerStats == null) return;
+
+        PlayerStats s = GameAssets.Instance.playerStats;
+        maxStamina = s.maxStamina;
+        dashCost = s.dashCost;
+        sprintDrainRate = s.sprintDrainRate;
+        regenRate = s.regenRate;
+        regenDelay = s.regenDelay;
+    }
+
+    void Awake(){
+        LoadBaseStats();
+    }
 
     void Start(){
         stamina = maxStamina;

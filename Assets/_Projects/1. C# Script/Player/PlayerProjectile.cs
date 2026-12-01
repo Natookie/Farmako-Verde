@@ -12,11 +12,13 @@ public class PlayerProjectile : MonoBehaviour
     [Header("REFERENCES")]
     [SerializeField] private Rigidbody rb;
 
+    #pragma warning disable CS0414
     [Header("QUICK DEBUG")]
     [SerializeField] private bool enableDebugInfo = true;
     [ShowIf("enableDebugInfo")] public float currentDamage;
     [ShowIf("enableDebugInfo")] public bool isCrit;
     [ShowIf("enableDebugInfo")] public Vector2 direction;
+    #pragma warning restore CS0414
 
     private float despawnTimer;
 
@@ -42,13 +44,6 @@ public class PlayerProjectile : MonoBehaviour
         EnemyHitbox3DProxy proxy = other.GetComponent<EnemyHitbox3DProxy>();
         if(proxy != null){
             proxy.ApplyDamage(currentDamage);
-            ReturnToPool();
-            return;
-        }
-
-        IDamageable target = other.GetComponent<IDamageable>();
-        if(target != null){
-            target.TakeDamage(currentDamage);
             ReturnToPool();
             return;
         }

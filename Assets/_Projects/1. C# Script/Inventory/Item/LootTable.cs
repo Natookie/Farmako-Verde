@@ -25,6 +25,24 @@ public class LootTable : ScriptableObject
     [SerializeField] private float spawnHeight = 0.5f;
 
     public void RollAndSpawn(Vector3 worldPosition){
+        List<(ItemData item, int amount)> rolled = RollDrops();
+        foreach(var (item, amount) in rolled)
+            SpawnPickup(item, amount, worldPosition);
+
+        RollCurrency();
+    }
+
+    public void RollAndCollect(){
+        List<(ItemData item, int amount)> rolled = RollDrops();
+        foreach(var (item, amount) in rolled)
+            InventoryManager.Instance.AddItem(item.itemName, amount);
+
+        RollCurrency();
+    }
+
+    List<(ItemData item, int amount)> RollDrops(){
+        List<(ItemData, int)> result = new List<(ItemData, int)>();
+
         foreach(LootDrop drop in drops){
             if(drop.item == null) continue;
             if(Random.value > drop.dropChance) continue;
@@ -32,13 +50,17 @@ public class LootTable : ScriptableObject
             int amount = Random.Range(drop.minAmount, drop.maxAmount + 1);
             if(amount <= 0) continue;
 
-            SpawnPickup(drop.item, amount, worldPosition);
+            result.Add((drop.item, amount));
         }
 
-        if(minCurrency > 0 || maxCurrency > 0){
-            int currency = Random.Range(minCurrency, maxCurrency + 1);
-            if(currency > 0) GameManager.Instance.AddBicol(currency);
-        }
+        return result;
+    }
+
+    void RollCurrency(){
+        if(minCurrency <= 0 && maxCurrency <= 0) return;
+
+        int currency = Random.Range(minCurrency, maxCurrency + 1);
+        if(currency > 0) GameManager.Instance.AddBicol(currency);
     }
 
     void SpawnPickup(ItemData item, int amount, Vector3 origin){

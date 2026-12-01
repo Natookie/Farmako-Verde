@@ -5,7 +5,7 @@ using System.Collections;
 
 public class PlayerCombat : MonoBehaviour, IDamageable
 {
-    [Header("STATS")]
+    [Header("RUNTIME STATS")]
     [SerializeField] private float health;
     [SerializeField] private float maxHealth;
     [SerializeField] private float defend;
@@ -15,18 +15,19 @@ public class PlayerCombat : MonoBehaviour, IDamageable
     [SerializeField] private float critRate;
     [Space(10)]
     [SerializeField] private float critDamage;
-    [SerializeField] private float movementSpeed;
 
     [Header("RANGED")]
     [SerializeField] private PlayerProjectile projectilePrefab;
     [SerializeField] private Transform firePoint;
     [SerializeField] private float baseFireCooldown;
 
+    #pragma warning disable CS0414
     [Header("QUICK DEBUG")]
     [SerializeField] private bool enableDebugInfo = true;
     [ShowIf("enableDebugInfo")] public bool isDead;
     [ShowIf("enableDebugInfo")] public float fireCooldownTimer;
     [ShowIf("enableDebugInfo")] public Vector2 aimDirection;
+    #pragma warning restore CS0414
 
     [Header("REFERENCES")]
     [SerializeField] private PlayerLogic playerLogic;
@@ -34,23 +35,28 @@ public class PlayerCombat : MonoBehaviour, IDamageable
     private bool iframe;
     public event System.Action<float, float> OnHealthChanged;
 
-    [Button("Reset Value", EButtonEnableMode.Always)]
-    public void ResetValue(){
-        maxHealth = 100f;
-        defend = 10f;
-        critRate = 0.1f;
-        critDamage = 1.5f;
-        movementSpeed = 1f;
-        attackSpeed = 1f;
-        damage = 10f;
+    [Button("Load Base Stats", EButtonEnableMode.Always)]
+    public void LoadBaseStats(){
+        if(GameAssets.Instance == null || GameAssets.Instance.playerStats == null){
+            Debug.LogWarning("PlayerStats not assigned in GameAssets!");
+            return;
+        }
 
-        baseFireCooldown = 0.3f;
+        PlayerStats s = GameAssets.Instance.playerStats;
+        maxHealth = s.maxHealth;
+        defend = s.defend;
+        damage = s.damage;
+        attackSpeed = s.attackSpeed;
+        critRate = s.critRate;
+        critDamage = s.critDamage;
+        baseFireCooldown = s.baseFireCooldown;
     }
 
     void Awake(){
         playerLogic ??= GetComponent<PlayerLogic>();
         isDead = false;
         fireCooldownTimer = 0f;
+        LoadBaseStats();
     }
 
     void Start(){
@@ -154,7 +160,6 @@ public class PlayerCombat : MonoBehaviour, IDamageable
     public float MaxHealth => maxHealth;
     public float CritRate => critRate;
     public float CritDamage => critDamage;
-    public float MovementSpeed => movementSpeed;
     public float AttackSpeed => attackSpeed;
     public float Damage => damage;
     public bool IsDead => isDead;

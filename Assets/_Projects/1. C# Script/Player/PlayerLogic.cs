@@ -58,6 +58,8 @@ public class PlayerLogic : MonoBehaviour
     void HandleHotbar(){
         if(input.toolIndexPressed >= 0) InventoryUI.Instance.SelectTool(input.toolIndexPressed);
         if(input.flexSlotPressed >= 0) InventoryUI.Instance.SelectFlex(input.flexSlotPressed);
+        if(input.tabPressed) InventoryUI.Instance.CycleTool(1);
+        if(input.scrollDelta != 0) InventoryUI.Instance.CycleFlex(input.scrollDelta);
     }
 
     Vector3 GetDashDirection(){

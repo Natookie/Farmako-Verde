@@ -1,10 +1,14 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using NaughtyAttributes;
+using Unity.Cinemachine;
 
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance {get; private set;}
+
+    [Header("CURSOR")]
+    [SerializeField] private bool hideCursorWhenNoPanel = true;
 
     [Header("CURRENCY")]
     [ReadOnly] public int bicol;
@@ -16,8 +20,10 @@ public class GameManager : MonoBehaviour
     [Header("REFERENCES")]
     [SerializeField] private HUDUI hudUI;
     [SerializeField] private GameObject player;
+    [SerializeField] private CinemachineOrbitalFollow camFoll;
 
     private FarmTile[] farmTiles;
+    private bool lastPanelOpenState;
 
     void Awake(){
         if(Instance == null) Instance = this;
@@ -25,15 +31,42 @@ public class GameManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+
+        lastPanelOpenState = false;
+        // ApplyCursorState(false);
     }
 
     void Start(){
         farmTiles = FindObjectsByType<FarmTile>(FindObjectsSortMode.None);
-        SaveManager.Instance.LoadGame();
+        if(SaveManager.Instance != null) SaveManager.Instance.LoadGame();
     }
 
     void Update(){
         if(Keyboard.current.pKey.wasPressedThisFrame) AdvanceDay();
+        // UpdateCursorState();
+        UpdateCameraState();
+    }
+
+    void UpdateCursorState(){
+        bool panelOpen = PanelManager.Instance != null && PanelManager.Instance.IsAnyPanelOpen;
+        if(panelOpen == lastPanelOpenState) return;
+        lastPanelOpenState = panelOpen;
+        ApplyCursorState(panelOpen);
+    }
+
+    void UpdateCameraState(){
+        if(camFoll == null) return;
+
+        bool panelOpen = PanelManager.Instance != null && PanelManager.Instance.IsAnyPanelOpen;
+        camFoll.enabled = !panelOpen;
+    }
+
+    void ApplyCursorState(bool panelOpen){
+        if(!hideCursorWhenNoPanel) return;
+
+        bool locked = !panelOpen;
+        Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
+        Cursor.visible = !locked;
     }
 
     #region DAY
