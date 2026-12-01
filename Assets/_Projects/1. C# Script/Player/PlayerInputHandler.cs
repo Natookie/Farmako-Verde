@@ -11,6 +11,7 @@ public class PlayerInputHandler : MonoBehaviour
     [ReadOnly] public bool escapePressed;
     [ReadOnly] public bool inventoryPressed;
     [ReadOnly] public bool tabPressed;
+    [ReadOnly] public bool altPressed;
     [Space(10)]
     [ReadOnly] public float rawScrollY;
     [ReadOnly] public int scrollDelta;
@@ -23,6 +24,7 @@ public class PlayerInputHandler : MonoBehaviour
         escapePressed = false;
         inventoryPressed = false;
         tabPressed = false;
+        altPressed = false;
         scrollDelta = 0;
         rawScrollY = 0f;
         toolIndexPressed = -1;
@@ -32,6 +34,7 @@ public class PlayerInputHandler : MonoBehaviour
         inventoryPressed = Keyboard.current.bKey.wasPressedThisFrame;
         escapePressed = Keyboard.current.escapeKey.wasPressedThisFrame;
         tabPressed = Keyboard.current.tabKey.wasPressedThisFrame;
+        altPressed = Keyboard.current.leftAltKey.wasPressedThisFrame || Keyboard.current.rightAltKey.wasPressedThisFrame;
 
         if(Mouse.current != null){
             rawScrollY = Mouse.current.scroll.ReadValue().y;

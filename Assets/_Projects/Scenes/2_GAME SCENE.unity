@@ -2556,6 +2556,99 @@ Transform:
   - {fileID: 1395848309}
   m_Father: {fileID: 1087430282}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &203631496
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 203631497}
+  - component: {fileID: 203631499}
+  - component: {fileID: 203631498}
+  m_Layer: 0
+  m_Name: FARMAKO MAP
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 2147483647
+  m_IsActive: 1
+--- !u!4 &203631497
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 203631496}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: -17, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1990048704}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!154 &203631498
+TerrainCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 203631496}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_TerrainData: {fileID: 15600000, guid: 6896df9edf58ae04fa85a7248a3b8710, type: 2}
+  m_EnableTreeColliders: 1
+--- !u!218 &203631499
+Terrain:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 203631496}
+  m_Enabled: 1
+  serializedVersion: 6
+  m_TerrainData: {fileID: 15600000, guid: 6896df9edf58ae04fa85a7248a3b8710, type: 2}
+  m_TreeDistance: 5000
+  m_TreeBillboardDistance: 50
+  m_TreeCrossFadeLength: 5
+  m_TreeMaximumFullLODCount: 50
+  m_DetailObjectDistance: 80
+  m_DetailObjectDensity: 1
+  m_HeightmapPixelError: 5
+  m_SplatMapDistance: 1000
+  m_HeightmapMinimumLODSimplification: 0
+  m_HeightmapMaximumLOD: 0
+  m_ShadowCastingMode: 2
+  m_DrawHeightmap: 1
+  m_DrawInstanced: 0
+  m_DrawTreesAndFoliage: 1
+  m_StaticShadowCaster: 0
+  m_IgnoreQualitySettings: 0
+  m_ReflectionProbeUsage: 1
+  m_MaterialTemplate: {fileID: 2100000, guid: 594ea882c5a793440b60ff72d896021e, type: 2}
+  m_BakeLightProbesForTrees: 1
+  m_PreserveTreePrototypeLayers: 0
+  m_DeringLightProbesForTrees: 1
+  m_ReceiveGI: 1
+  m_ScaleInLightmap: 0.0256
+  m_LightmapParameters: {fileID: 15203, guid: 0000000000000000f000000000000000, type: 0}
+  m_GroupingID: 0
+  m_RenderingLayerMask: 1
+  m_AllowAutoConnect: 1
+  m_EnableHeightmapRayTracing: 1
+  m_EnableTreesAndDetailsRayTracing: 0
+  m_TreeMotionVectorModeOverride: 3
 --- !u!1 &222064578
 GameObject:
   m_ObjectHideFlags: 0
@@ -9344,8 +9437,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 519420028}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.17067236, y: -0.000000011216463, z: 0.0000000019428459, w: 0.98532784}
-  m_LocalPosition: {x: 1.36, y: -0.5, z: -14}
+  m_LocalRotation: {x: 0.13194455, y: 0.0000000073038504, z: -9.722031e-10, w: 0.99125713}
+  m_LocalPosition: {x: 92.5, y: -1.7201804, z: 87.153275}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -22966,7 +23059,7 @@ Transform:
   m_GameObject: {fileID: 1247917324}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.36, y: -5.5, z: 0}
+  m_LocalPosition: {x: 92.5, y: -5.5, z: 101.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -23045,6 +23138,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerLogic
   playerUI: {fileID: 1247917330}
+  cameraControl: {fileID: 1425536782}
 --- !u!114 &1247917330
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23196,6 +23290,7 @@ MonoBehaviour:
   escapePressed: 0
   inventoryPressed: 0
   tabPressed: 0
+  altPressed: 0
   rawScrollY: 0
   scrollDelta: 0
   toolIndexPressed: -1
@@ -26119,8 +26214,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1425536772}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.17067233, y: -0.000000011216462, z: 0.0000000019428448, w: 0.98532784}
-  m_LocalPosition: {x: 1.36, y: -0.5, z: -14}
+  m_LocalRotation: {x: 0.13194455, y: 0.0000000073038504, z: -9.722032e-10, w: 0.99125713}
+  m_LocalPosition: {x: 92.5, y: -1.7201804, z: 87.153275}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -26242,9 +26337,9 @@ MonoBehaviour:
       Time: 2
     Restrictions: 0
   VerticalAxis:
-    Value: 0
-    Center: -1
-    Range: {x: -5, y: 5}
+    Value: -5
+    Center: -5
+    Range: {x: -10, y: -5}
     Wrap: 0
     Recentering:
       Enabled: 0
@@ -26303,7 +26398,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CinemachineMouseDeadZone
   orbitalFollow: {fileID: 1425536780}
-  deadZoneHalfWidthPercent: 0.45
+  deadZoneHalfWidthPercent: 0.25
   deadZoneHalfHeightPercent: 0.45
   maxInputWidthPercent: 0.6
   maxInputHeightPercent: 0.6
@@ -38506,6 +38601,7 @@ Transform:
   - {fileID: 1107736425}
   - {fileID: 2011614565}
   - {fileID: 1803957733}
+  - {fileID: 203631497}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2007611259

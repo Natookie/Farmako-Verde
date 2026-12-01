@@ -9,6 +9,7 @@ public class PlayerLogic : MonoBehaviour
 {
     [Header("REFERENCES")]
     [SerializeField] private PlayerUI playerUI;
+    [SerializeField] private CinemachineMouseDeadZone cameraControl;
 
     private PlayerInputHandler input;
     private PlayerMovement movement;
@@ -31,6 +32,7 @@ public class PlayerLogic : MonoBehaviour
         input.Poll();
         HandlePanels();
         HandleHotbar();
+        HandleCameraFreeze();
 
         movement.SetInput(input.movementInput);
         movement.Tick(Time.deltaTime);
@@ -60,6 +62,12 @@ public class PlayerLogic : MonoBehaviour
         if(input.flexSlotPressed >= 0) InventoryUI.Instance.SelectFlex(input.flexSlotPressed);
         if(input.tabPressed) InventoryUI.Instance.CycleTool(1);
         if(input.scrollDelta != 0) InventoryUI.Instance.CycleFlex(input.scrollDelta);
+    }
+
+    void HandleCameraFreeze(){
+        if(!input.altPressed) return;
+        if(cameraControl == null) return;
+        cameraControl.SetOrbitFrozen(!cameraControl.isFrozen);
     }
 
     Vector3 GetDashDirection(){
