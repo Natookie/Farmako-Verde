@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Collections.Generic;
 using NaughtyAttributes;
 
 public class BrewingManager : MonoBehaviour
@@ -7,7 +6,9 @@ public class BrewingManager : MonoBehaviour
     public static BrewingManager Instance { get; private set; }
 
     [Header("SETTINGS")]
-    [SerializeField] private float speedReductionPerHit = 3f;
+    [SerializeField, Range(0f, 1f)] private float minSpeedReductionPercent = 0.01f;
+    [SerializeField, Range(0f, 1f)] private float maxSpeedReductionPercent = 0.05f;
+    [SerializeField] private float minRemainingTime = 0.5f;
 
     [Header("QUICK DEBUG")]
     [ReadOnly] public bool isBrewing;
@@ -20,9 +21,10 @@ public class BrewingManager : MonoBehaviour
     [ReadOnly] public float lastQuality;
 
     private ItemData currentRecipe;
-    private ItemData pendingResult;
 
-    public float SpeedReductionPerHit => speedReductionPerHit;
+    public float MinSpeedReductionPercent => minSpeedReductionPercent;
+    public float MaxSpeedReductionPercent => maxSpeedReductionPercent;
+    public float MinRemainingTime => minRemainingTime;
     public ItemData CurrentRecipe => currentRecipe;
 
     void Awake(){
@@ -69,17 +71,23 @@ public class BrewingManager : MonoBehaviour
         missedHits = 0;
         isBrewing = true;
 
-        Debug.Log($"[Brewing] Started {recipe.itemName} ({baseBrewingDuration}s)");
         return true;
     }
 
     public void RegisterHit(){
         if(!isBrewing) return;
-        successfulHits++;
-        remainingBrewingTime -= speedReductionPerHit;
-        if(remainingBrewingTime < 0f) remainingBrewingTime = 0f;
 
-        if(remainingBrewingTime <= 0f) CompleteBrewing();
+        successfulHits++;
+
+        float percent = Random.Range(minSpeedReductionPercent, maxSpeedReductionPercent);
+        float reduction = percent * remainingBrewingTime;
+        remainingBrewingTime -= reduction;
+
+        if(remainingBrewingTime < minRemainingTime)
+            remainingBrewingTime = minRemainingTime;
+
+        if(remainingBrewingTime <= 0f)
+            CompleteBrewing();
     }
 
     public void RegisterMiss(){
@@ -96,8 +104,6 @@ public class BrewingManager : MonoBehaviour
         lastQuality = CalculateQuality();
 
         if(currentRecipe != null) InventoryManager.Instance.AddItem(currentRecipe.itemName, 1);
-
-        Debug.Log($"[Brewing] Completed {currentRecipeName} | Purity {lastPurity * 100f:F0}% | Quality {lastQuality * 100f:F0}%");
 
         currentRecipe = null;
         currentRecipeName = "";

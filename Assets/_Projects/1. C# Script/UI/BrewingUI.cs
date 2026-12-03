@@ -8,7 +8,6 @@ public class BrewingUI : MonoBehaviour
     public static BrewingUI Instance { get; private set; }
 
     [Header("RECIPE LIST")]
-    private GameObject cachedSlotPrefab;
     [SerializeField] private Transform recipeListParent;
     [SerializeField] private ItemDatabase itemDatabase;
     [SerializeField] private Color craftableBorderColor = new Color(0.3f, 1f, 0.3f);
@@ -17,25 +16,47 @@ public class BrewingUI : MonoBehaviour
     [Header("POTION PANEL")]
     [SerializeField] private GameObject potionPanel;
     [SerializeField] private TextBlock potionNameText;
+    [SerializeField] private TextBlock potionDescriptionText;
     [SerializeField] private TextBlock potionDurationText;
     [SerializeField] private Transform ingredientParent;
-    [SerializeField] private UIBlock2D brewButton;
-    [SerializeField] private Color brewEnabledColor = new Color(0.3f, 1f, 0.3f);
-    [SerializeField] private Color brewDisabledColor = new Color(0.5f, 0.5f, 0.5f);
     [SerializeField] private Color ingredientOkColor = new Color(0.4f, 0.9f, 0.4f);
     [SerializeField] private Color ingredientMissingColor = new Color(0.9f, 0.4f, 0.4f);
+
+    [Header("BUTTONS")]
+    [SerializeField] private CoreButton brewButton;
+    [SerializeField] private CoreButton speedUpButton;
 
     [Header("DETAIL PANEL")]
     [SerializeField] private GameObject detailPanel;
     [SerializeField] private TextBlock brewingStatusText;
     [SerializeField] private TextBlock remainingTimeText;
 
+    [Header("STATUS TEXT")]
+    [SerializeField] private string[] brewingStatuses = new string[] {
+        "Stirring",
+        "Adding Love",
+        "Crushing Herbs",
+        "Infusing Essence",
+        "Heating the Cauldron",
+        "Measuring Spices",
+        "Whisking",
+        "Blessing the Brew"
+    };
+    [SerializeField] private string brewingStatusFormat = "{0} {1}...";
+    [SerializeField] private string catalyzingFormat = "Catalyzing {0}...";
+    [SerializeField] private float minStatusInterval = 1f;
+    [SerializeField] private float maxStatusInterval = 2f;
+
     [Header("MINIGAME")]
     [SerializeField] private BrewingMinigame minigame;
 
+    private GameObject cachedSlotPrefab;
     private List<ItemSlotUI> spawnedRecipes = new List<ItemSlotUI>();
     private List<ItemSlotUI> spawnedIngredientRows = new List<ItemSlotUI>();
     private ItemData selectedRecipe;
+    private float statusTimer;
+    private int lastStatusIndex = -1;
+    private bool lastBrewingState;
 
     void Awake(){
         if(Instance == null) Instance = this;
@@ -53,7 +74,9 @@ public class BrewingUI : MonoBehaviour
 
         if(PanelManager.Instance != null) PanelManager.Instance.OnPanelToggled += HandlePanelToggled;
         if(InventoryManager.Instance != null) InventoryManager.Instance.OnInventoryChanged += UpdateRecipeBorders;
-        if(brewButton != null) brewButton.AddGestureHandler<Gesture.OnClick>(_ => BrewSelected());
+
+        if(brewButton != null) brewButton.OnClick.AddListener(BrewSelected);
+        if(speedUpButton != null) speedUpButton.OnClick.AddListener(HandleSpeedUpClicked);
     }
 
     void OnDestroy(){
@@ -62,20 +85,39 @@ public class BrewingUI : MonoBehaviour
 
         if(InventoryManager.Instance != null)
             InventoryManager.Instance.OnInventoryChanged -= UpdateRecipeBorders;
+
+        if(brewButton != null) brewButton.OnClick.RemoveListener(BrewSelected);
+        if(speedUpButton != null) speedUpButton.OnClick.RemoveListener(HandleSpeedUpClicked);
     }
 
     void HandlePanelToggled(string panelName, bool isOpen){
         if(panelName != "Brewing" || !isOpen) return;
 
         RefreshRecipeList();
-        selectedRecipe = null;
-        if(potionPanel != null) potionPanel.SetActive(false);
-        UpdateBrewButtonState();
+
+        ItemData autoSelect = null;
+
+        if(BrewingManager.Instance != null && BrewingManager.Instance.isBrewing)
+            autoSelect = BrewingManager.Instance.CurrentRecipe;
+
+        if(autoSelect == null && spawnedRecipes.Count > 0 && spawnedRecipes[0] != null)
+            autoSelect = spawnedRecipes[0].ItemData;
+
+        if(autoSelect != null) OnRecipeClicked(autoSelect);
+        else{
+            selectedRecipe = null;
+            if(potionPanel != null) potionPanel.SetActive(false);
+        }
+
+        UpdateButtonStates();
     }
 
     void Update(){
         if(BrewingManager.Instance == null) return;
+
         UpdateDetailPanel();
+        UpdateButtonStates();
+        UpdateRecipeLock();
     }
 
     #region RECIPE LIST
@@ -103,6 +145,8 @@ public class BrewingUI : MonoBehaviour
 
             spawnedRecipes.Add(slotUI);
         }
+
+        UpdateRecipeLock();
     }
 
     void UpdateRecipeBorders(){
@@ -114,7 +158,23 @@ public class BrewingUI : MonoBehaviour
             }
         }
 
-        UpdateBrewButtonState();
+        UpdateButtonStates();
+    }
+
+    void UpdateRecipeLock(){
+        if(BrewingManager.Instance == null) return;
+
+        bool brewing = BrewingManager.Instance.isBrewing;
+        ItemData current = BrewingManager.Instance.CurrentRecipe;
+
+        for(int i = 0; i < spawnedRecipes.Count; i++){
+            ItemSlotUI slot = spawnedRecipes[i];
+            if(slot == null) continue;
+
+            bool isCurrent = brewing && current != null && slot.ItemData == current;
+            bool enable = !brewing || isCurrent;
+            slot.SetInteractable(enable);
+        }
     }
 
     void ClearRecipeList(){
@@ -124,25 +184,29 @@ public class BrewingUI : MonoBehaviour
     }
 
     public void OnRecipeClicked(ItemData recipe){
+        if(BrewingManager.Instance != null && BrewingManager.Instance.isBrewing){
+            ItemData current = BrewingManager.Instance.CurrentRecipe;
+            if(current != recipe) return;
+        }
+
         selectedRecipe = recipe;
         ShowRecipeDetail(recipe);
-        UpdateBrewButtonState();
+        UpdateButtonStates();
     }
 
     void BrewSelected(){
         if(selectedRecipe == null) return;
+        if(BrewingManager.Instance == null) return;
         if(!BrewingManager.Instance.CanBrew(selectedRecipe)) return;
 
         BrewingManager.Instance.StartBrewing(selectedRecipe);
 
         if(detailPanel != null) detailPanel.SetActive(true);
-        if(minigame != null) minigame.StopMinigame();
-    }
 
-    void UpdateBrewButtonState(){
-        if(brewButton == null) return;
-        bool canBrew = selectedRecipe != null && BrewingManager.Instance.CanBrew(selectedRecipe);
-        brewButton.Border.Color = canBrew ? brewEnabledColor : brewDisabledColor;
+        statusTimer = 0f;
+        lastStatusIndex = -1;
+
+        UpdateButtonStates();
     }
     #endregion
 
@@ -154,6 +218,7 @@ public class BrewingUI : MonoBehaviour
         ClearIngredientRows();
 
         if(potionNameText != null) potionNameText.Text = recipe.itemName;
+        if(potionDescriptionText != null) potionDescriptionText.Text = recipe.itemDescription;
         if(potionDurationText != null)
             potionDurationText.Text = $"Duration: {BrewingManager.Instance.GetBaseDuration(recipe):F0}s";
 
@@ -172,6 +237,10 @@ public class BrewingUI : MonoBehaviour
             slotUI.SetupIngredient(req.ingredient, have, req.amount);
             slotUI.SetBorderColor(ok ? ingredientOkColor : ingredientMissingColor);
 
+            slotUI.BaseArea.Size.X.Value = 100f;
+            string qty = slotUI.QtyTextBlock.Text;
+            slotUI.QtyTextBlock.Text = $"<size=200>{qty}</size>";
+
             spawnedIngredientRows.Add(slotUI);
         }
     }
@@ -186,15 +255,91 @@ public class BrewingUI : MonoBehaviour
     #region BREW PANEL
     void UpdateDetailPanel(){
         if(detailPanel == null) return;
+        if(BrewingManager.Instance == null) return;
 
-        if(BrewingManager.Instance.isBrewing){
+        bool brewing = BrewingManager.Instance.isBrewing;
+
+        if(brewing){
             if(!detailPanel.activeSelf) detailPanel.SetActive(true);
-            if(brewingStatusText != null) brewingStatusText.Text = $"Brewing {BrewingManager.Instance.currentRecipeName}...";
-            if(remainingTimeText != null) remainingTimeText.Text = $"Remaining: {BrewingManager.Instance.remainingBrewingTime:F1}s";
+
+            bool minigameActive = minigame != null && minigame.isActive;
+
+            if(brewingStatusText != null){
+                if(minigameActive){
+                    brewingStatusText.Text = string.Format(catalyzingFormat, BrewingManager.Instance.currentRecipeName);
+                }
+                else{
+                    statusTimer -= Time.deltaTime;
+                    if(statusTimer <= 0f){
+                        statusTimer = Random.Range(minStatusInterval, maxStatusInterval);
+                        lastStatusIndex = PickNextStatusIndex();
+                        string phrase = (brewingStatuses != null && brewingStatuses.Length > 0)
+                            ? brewingStatuses[lastStatusIndex]
+                            : "Brewing";
+                        brewingStatusText.Text = string.Format(brewingStatusFormat, phrase, BrewingManager.Instance.currentRecipeName);
+                    }
+                }
+            }
+
+            if(remainingTimeText != null)
+                remainingTimeText.Text = $"[{BrewingManager.Instance.remainingBrewingTime:F1}s]";
         }
         else{
             if(detailPanel.activeSelf) detailPanel.SetActive(false);
             if(minigame != null) minigame.StopMinigame();
+            statusTimer = 0f;
+            lastStatusIndex = -1;
+        }
+
+        if(lastBrewingState != brewing){
+            lastBrewingState = brewing;
+
+            if(speedUpButton != null){
+                if(brewing){
+                    speedUpButton.Text = "Speed Up";
+                }
+                else{
+                    speedUpButton.Text = "Speed Up";
+                    if(minigame != null) minigame.StopMinigame();
+                }
+            }
+        }
+    }
+
+    int PickNextStatusIndex(){
+        if(brewingStatuses == null || brewingStatuses.Length == 0) return -1;
+        if(brewingStatuses.Length == 1) return 0;
+
+        int pick = Random.Range(0, brewingStatuses.Length);
+        if(pick == lastStatusIndex) pick = (pick + 1) % brewingStatuses.Length;
+        return pick;
+    }
+    #endregion
+
+    #region BUTTONS
+    void HandleSpeedUpClicked(){
+        if(minigame == null) return;
+        if(BrewingManager.Instance == null) return;
+        if(!BrewingManager.Instance.isBrewing) return;
+
+        if(minigame.isActive) minigame.StopMinigame();
+        else                  minigame.StartMinigame();
+    }
+
+    void UpdateButtonStates(){
+        if(BrewingManager.Instance == null) return;
+
+        bool brewing = BrewingManager.Instance.isBrewing;
+        bool minigameActive = minigame != null && minigame.isActive;
+
+        if(brewButton != null){
+            bool canBrew = selectedRecipe != null && BrewingManager.Instance.CanBrew(selectedRecipe);
+            brewButton.SetInteractable(canBrew);
+        }
+
+        if(speedUpButton != null){
+            speedUpButton.SetInteractable(brewing);
+            speedUpButton.Text = minigameActive ? "Stop" : "Speed Up";
         }
     }
     #endregion

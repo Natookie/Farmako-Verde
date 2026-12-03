@@ -32,11 +32,11 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 8016755699026239191}
+  m_Father: {fileID: 8265701209499954924}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 40.375, y: -61.875}
+  m_AnchoredPosition: {x: 0.0000019073486, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!23 &9148660553663858185
@@ -64,7 +64,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: -2883778811093058655, guid: a65ec46acc447a541af906fd03a345ed, type: 2}
+  - {fileID: 1399735262370212710, guid: a517623091f7ac4488edc9a3e749ffcc, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -116,20 +116,20 @@ MonoBehaviour:
   layout:
     Size:
       X:
-        Raw: 65.25
+        Raw: 44.542187
         Type: 0
       Y:
-        Raw: 37.120003
+        Raw: 29.087002
         Type: 0
       Z:
         Raw: 0
         Type: 0
     Position:
       X:
-        Raw: 2
+        Raw: -0
         Type: 0
       Y:
-        Raw: -61.875
+        Raw: 0
         Type: 0
       Z:
         Raw: 0
@@ -297,10 +297,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 333
+  m_text: 200
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a65ec46acc447a541af906fd03a345ed, type: 2}
-  m_sharedMaterial: {fileID: -2883778811093058655, guid: a65ec46acc447a541af906fd03a345ed, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: a517623091f7ac4488edc9a3e749ffcc, type: 2}
+  m_sharedMaterial: {fileID: 1399735262370212710, guid: a517623091f7ac4488edc9a3e749ffcc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -328,13 +328,13 @@ MonoBehaviour:
   m_fontSizeBase: 290
   m_fontWeight: 400
   m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMin: 200
+  m_fontSizeMax: 290
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
+  m_HorizontalAlignment: 4
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
-  m_characterSpacing: 0
+  m_characterSpacing: 15
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
@@ -398,10 +398,11 @@ Transform:
   m_GameObject: {fileID: 2049836596840617288}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 26.25, y: -61.875, z: 0}
+  m_LocalPosition: {x: 42.728905, y: -57.456497, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 6914647244329097770}
   m_Father: {fileID: 8016755699026239191}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &6116750694680257048
@@ -433,11 +434,11 @@ MonoBehaviour:
   layout:
     Size:
       X:
-        Raw: 0.65
-        Type: 1
+        Raw: 64.54219
+        Type: 0
       Y:
-        Raw: 0.175
-        Type: 1
+        Raw: 35.087
+        Type: 0
       Z:
         Raw: 0
         Type: 0
@@ -453,16 +454,16 @@ MonoBehaviour:
         Type: 0
     Padding:
       Left:
-        Raw: 2
+        Raw: 10
         Type: 0
       Right:
-        Raw: 2
+        Raw: 10
         Type: 0
       Bottom:
-        Raw: 0
+        Raw: 3
         Type: 0
       Top:
-        Raw: 0
+        Raw: 3
         Type: 0
       Front:
         Raw: 0
@@ -552,8 +553,8 @@ MonoBehaviour:
       Y: -1
       Z: 0
     AutoSize:
-      X: 0
-      Y: 0
+      X: 2
+      Y: 2
       Z: 0
     RotateSize: 0
     AspectRatio: {x: 0, y: 0, z: 0}
@@ -1067,7 +1068,6 @@ Transform:
   m_Children:
   - {fileID: 2114934413978700691}
   - {fileID: 8265701209499954924}
-  - {fileID: 6914647244329097770}
   - {fileID: 4375423634256623802}
   m_Father: {fileID: 2623546036804487595}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -1714,11 +1714,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fedd2b84d022e1345837ec5d1ea1cdf1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemSlotUI
-  clickArea: {fileID: 437407026642615015}
   itemView: {fileID: 3261839961586346630}
   coreButton: {fileID: 2725039424956255093}
+  baseArea: {fileID: 437407026642615015}
+  qtyTextBlock: {fileID: 109199729730849188}
   type: 0
-  showItemName: 1
 --- !u!114 &2725039424956255093
 MonoBehaviour:
   m_ObjectHideFlags: 0

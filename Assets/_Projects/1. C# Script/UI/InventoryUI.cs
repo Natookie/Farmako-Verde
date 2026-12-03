@@ -377,7 +377,7 @@ public class InventoryUI : MonoBehaviour
     void RefreshInUseBorders(){
         foreach(ItemSlotUI slot in spawnedSlots){
             if(slot == null || slot.ItemData == null) continue;
-            slot.ClickArea.Border.Color = IsItemInUse(slot.ItemData) ? inUseBorderColor : Color.cyan;
+            slot.BaseArea.Border.Color = IsItemInUse(slot.ItemData) ? inUseBorderColor : Color.cyan;
         }
     }
 

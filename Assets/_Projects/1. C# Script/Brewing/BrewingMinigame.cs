@@ -9,7 +9,6 @@ public class BrewingMinigame : MonoBehaviour
 
     [Header("REFERENCES")]
     [SerializeField] private GameObject root;
-    [SerializeField] private UIBlock2D speedUpButton;
     [SerializeField] private UIBlock2D track;
     [SerializeField] private UIBlock2D pointer;
     [SerializeField] private UIBlock2D targetZone;
@@ -19,6 +18,9 @@ public class BrewingMinigame : MonoBehaviour
     [SerializeField] private float zoneSizeMin = 25f;
     [SerializeField] private float zoneSizeMax = 145f;
     [SerializeField] private float zoneSpawnBuffer = 20f;
+    [SerializeField] private float missFreezeDuration = 0.15f;
+
+    private float freezeTimer;
 
     [Header("QUICK DEBUG")]
     [ReadOnly] public bool isActive;
@@ -34,9 +36,6 @@ public class BrewingMinigame : MonoBehaviour
             return;
         }
 
-        if(speedUpButton != null)
-            speedUpButton.AddGestureHandler<Gesture.OnClick>(_ => StartMinigame());
-
         if(root != null) root.SetActive(false);
     }
 
@@ -45,9 +44,9 @@ public class BrewingMinigame : MonoBehaviour
         Tick();
     }
 
-    #region PUBLIC
     public void StartMinigame(){
         if(BrewingManager.Instance == null) return;
+        if(!BrewingManager.Instance.isBrewing) return;
 
         isActive = true;
         pointerPosition = 0f;
@@ -62,11 +61,19 @@ public class BrewingMinigame : MonoBehaviour
         isActive = false;
         if(root != null) root.SetActive(false);
     }
-    #endregion
 
-    #region INTERNAL
     void Tick(){
         if(track == null || pointer == null) return;
+
+        if(freezeTimer > 0f){
+            freezeTimer -= Time.deltaTime;
+            isPointerInZone = CheckHit();
+
+            if(Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+                BrewingManager.Instance.RegisterMiss();
+
+            return;
+        }
 
         float trackWidth = track.Size.X.Value;
         float pointerWidth = pointer.Size.X.Value;
@@ -95,7 +102,10 @@ public class BrewingMinigame : MonoBehaviour
                 pointerMovingRight = !pointerMovingRight;
                 RandomizeZone();
             }
-            else BrewingManager.Instance.RegisterMiss();
+            else{
+                BrewingManager.Instance.RegisterMiss();
+                freezeTimer = missFreezeDuration;
+            }
         }
     }
 
@@ -108,8 +118,7 @@ public class BrewingMinigame : MonoBehaviour
         float zoneLeft = targetZone.Position.X.Value;
         float zoneRight = zoneLeft + targetZone.Size.X.Value;
 
-        bool isHit = pointerLeft < zoneRight && pointerRight > zoneLeft;
-        return isHit;
+        return pointerLeft < zoneRight && pointerRight > zoneLeft;
     }
 
     void RandomizeZone(){
@@ -151,5 +160,4 @@ public class BrewingMinigame : MonoBehaviour
 
         targetZone.Position.X = Random.Range(zoneMin, zoneMax);
     }
-    #endregion
 }
