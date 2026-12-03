@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: -8145955887199833589}
   - component: {fileID: 423845354141852206}
   - component: {fileID: -2926639789847007969}
+  - component: {fileID: -2456952152116520334}
   m_Layer: 6
   m_Name: Generic Enemy
   m_TagString: Enemy
@@ -170,3 +171,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d9a96e80487193419ad1a38d8666a4c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHitbox3DProxy
+--- !u!114 &-2456952152116520334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3931556508397607295}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be62ce70d90e81741b80e2c3c11720f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerRelativeBillboard
+  billboardSmoothTime: 0
+  facePlayer: 1
+  flipInsteadOfRotate: 1
+  orderScale: 100
+  baseOrder: 0
+  dynamicSorting: 1
+  targetYaw: 0
+  facingRight: 0
+  currentSortingOrder: 0

@@ -10,7 +10,9 @@ public class PlayerUI : MonoBehaviour
     [SerializeField] private UIBlock2D healthFill;
     [SerializeField] private UIBlock2D healthDelayFill;
 
-    private float currentFill = 1f;
+    [Header("ANIMATION")]
+    [SerializeField] private float delayHoldTime = 0.25f;
+    [SerializeField] private float fillLerpDuration = 0.4f;
 
     public void UpdateStamina(float stamina, float maxStamina){
         float fillAmount = Mathf.Clamp01(stamina / maxStamina);
@@ -19,50 +21,52 @@ public class PlayerUI : MonoBehaviour
 
     public void UpdateHealth(float health, float maxHealth){
         float targetFill = Mathf.Clamp01(health / maxHealth);
+
+        float currentFill = healthFill.Size.X.Percent;
         if(Mathf.Approximately(targetFill, currentFill)) return;
 
         StopAllCoroutines();
-        StartCoroutine(HealthSequence(targetFill));
+        StartCoroutine(HealthSequence(currentFill, targetFill));
     }
 
-    IEnumerator HealthSequence(float targetFill){
-        bool isDamage = targetFill < currentFill;
+    IEnumerator HealthSequence(float startFill, float targetFill){
+        bool isDamage = targetFill < startFill;
 
         if(isDamage){
-            float lostAbs = currentFill - targetFill;
-            healthDelayFill.Size.X.Percent = lostAbs / currentFill;
+            float lostAbs = startFill - targetFill;
+            healthDelayFill.Size.X.Percent = startFill > 0.0001f ? lostAbs / startFill : 0f;
 
-            yield return new WaitForSeconds(0.25f);
+            yield return new WaitForSeconds(delayHoldTime);
 
-            float startHealth = healthFill.Size.X.Percent;
-            float startLostAbs = currentFill - targetFill;
             float t = 0f;
-
-            while (t < 1f){
-                t += Time.deltaTime / 0.4f;
+            while(t < 1f){
+                t += Time.deltaTime / fillLerpDuration;
                 float e = Mathf.SmoothStep(0f, 1f, t);
 
-                float newHealth = Mathf.Lerp(startHealth, targetFill, e);
-                float newLostAbs = Mathf.Lerp(startLostAbs, 0f, e);
+                float newHealth = Mathf.Lerp(startFill, targetFill, e);
+                float newLostAbs = Mathf.Lerp(lostAbs, 0f, e);
 
                 healthFill.Size.X.Percent = newHealth;
-                healthDelayFill.Size.X.Percent = newHealth > 0.0001f ? newLostAbs / newHealth : 0f;
+                healthDelayFill.Size.X.Percent = newHealth > 0.0001f
+                    ? newLostAbs / newHealth
+                    : 0f;
+
                 yield return null;
             }
         }else{
-            float startHealth = healthFill.Size.X.Percent;
-            float t = 0f;
+            healthDelayFill.Size.X.Percent = 0f;
 
-            while (t < 1f){
-                t += Time.deltaTime / 0.4f;
+            float t = 0f;
+            while(t < 1f){
+                t += Time.deltaTime / fillLerpDuration;
                 float e = Mathf.SmoothStep(0f, 1f, t);
-                healthFill.Size.X.Percent = Mathf.Lerp(startHealth, targetFill, e);
+
+                healthFill.Size.X.Percent = Mathf.Lerp(startFill, targetFill, e);
                 yield return null;
             }
         }
 
         healthFill.Size.X.Percent = targetFill;
         healthDelayFill.Size.X.Percent = 0f;
-        currentFill = targetFill;
     }
 }

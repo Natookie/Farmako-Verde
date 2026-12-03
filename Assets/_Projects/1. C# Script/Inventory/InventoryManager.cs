@@ -77,6 +77,24 @@ public class InventoryManager : MonoBehaviour
     }
     #endregion
 
+    #region SWAP
+    public bool SwapItems(string nameA, string nameB){
+        if(string.IsNullOrEmpty(nameA) || string.IsNullOrEmpty(nameB)) return false;
+        if(nameA == nameB) return false;
+
+        int indexA = inventoryItems.FindIndex(i => i.itemName == nameA);
+        int indexB = inventoryItems.FindIndex(i => i.itemName == nameB);
+        if(indexA < 0 || indexB < 0) return false;
+
+        InventorySaveData temp = inventoryItems[indexA];
+        inventoryItems[indexA] = inventoryItems[indexB];
+        inventoryItems[indexB] = temp;
+
+        OnInventoryChanged?.Invoke();
+        return true;
+    }
+    #endregion
+
     #region QUERRIES
     public int GetItemQuantity(string itemName){
         InventorySaveData existing = inventoryItems.Find(i => i.itemName == itemName);
@@ -85,7 +103,7 @@ public class InventoryManager : MonoBehaviour
 
     public List<InventorySaveData> GetItemsByCategory(ItemCategory category){
         if(category == ItemCategory.All) return new List<InventorySaveData>(inventoryItems);
-        
+
         return inventoryItems.FindAll(slot => {
             ItemData item = itemDatabase.GetItem(slot.itemName);
             return item != null && item.category == category;
@@ -94,10 +112,6 @@ public class InventoryManager : MonoBehaviour
 
     public bool HasItem(string itemName, int quantity = 1) => GetItemQuantity(itemName) >= quantity;
     public ItemData GetItemData(string itemName) => itemDatabase.GetItem(itemName);
-    #endregion
-
-    #region HOTBAR
-
     #endregion
 
     #region SAVE/LOAD
@@ -113,7 +127,7 @@ public class InventoryManager : MonoBehaviour
 
     void UpdateSlotCount(){
         usedSlots = inventoryItems.Count;
-        inventoryUI.UpdateUI();
+        if(inventoryUI != null) inventoryUI.UpdateUI();
     }
     #endregion
 }

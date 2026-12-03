@@ -61,6 +61,8 @@ public class CoreButtonEditor : Editor
     private SerializedProperty clickMoveTo;
     private SerializedProperty clickShake;
 
+    private SerializedProperty defaultIcon;
+
     private void OnEnable(){
         containerBlock = serializedObject.FindProperty("containerBlock");
         baseBlock = serializedObject.FindProperty("baseBlock");
@@ -117,6 +119,8 @@ public class CoreButtonEditor : Editor
         clickScaleTo = serializedObject.FindProperty("clickScaleTo");
         clickMoveTo = serializedObject.FindProperty("clickMoveTo");
         clickShake = serializedObject.FindProperty("clickShake");
+
+        defaultIcon = serializedObject.FindProperty("defaultIcon");
     }
 
     public override void OnInspectorGUI(){
@@ -173,11 +177,11 @@ public class CoreButtonEditor : Editor
 
         if(hasText){
             EditorGUI.BeginChangeCheck();
-            string newText = EditorGUILayout.TextField("Text", button.Text);
+            string newText = EditorGUILayout.TextField("Text", button.BaseTextBlock.Text);
             if(EditorGUI.EndChangeCheck()){
-                Undo.RecordObject(button, "Edit CoreButton Text");
-                button.Text = newText;
-                EditorUtility.SetDirty(button);
+                Undo.RecordObject(button.BaseTextBlock, "Edit CoreButton Text");
+                button.BaseTextBlock.Text = newText;
+                EditorUtility.SetDirty(button.BaseTextBlock);
             }
         }
 

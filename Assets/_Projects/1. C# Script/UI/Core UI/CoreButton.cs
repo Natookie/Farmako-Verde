@@ -94,6 +94,9 @@ public class CoreButton : MonoBehaviour
     [SerializeField] private Vector2 clickMoveTo = Vector2.zero;
     [SerializeField] private ShakeSet clickShake;
 
+    [Header("ICON")]
+    [SerializeField] private Sprite defaultIcon;
+
     bool ShowBlockColor => animate && showColor && baseBlock != null;
     bool ShowTextColor  => animate && showColor && baseTextBlock != null;
     bool ShowIconColor  => animate && showColor && baseIconBlock != null;
@@ -131,7 +134,7 @@ public class CoreButton : MonoBehaviour
     }
 
     public Sprite Icon{
-        get => baseIconBlock != null ? baseIconBlock.Sprite : null;
+        get => _defaultIcon;
         set => SetIcon(value);
     }
 
@@ -151,7 +154,10 @@ public class CoreButton : MonoBehaviour
 
         if(!ValidateReferences()) return;
 
-        if(baseIconBlock != null) _defaultIcon = baseIconBlock.Sprite;
+        _defaultIcon = defaultIcon != null
+            ? defaultIcon
+            : (baseIconBlock != null ? baseIconBlock.Sprite : null);
+
         if(clipMask != null) clipMask.Tint = OriginalTint;
 
         if(animate){
@@ -201,6 +207,8 @@ public class CoreButton : MonoBehaviour
 
     void OnButtonClick(Gesture.OnClick evt){
         if(!_isInteractable) return;
+
+        // if(evt.Interaction.UserData is MouseState mouseState && mouseState.RightPressed)
 
         if(playClickSfx && AudioManager.Instance != null)
             AudioManager.Instance.PlaySFX(clickSfxId);
@@ -429,10 +437,11 @@ public class CoreButton : MonoBehaviour
 
     public void SetIcon(Sprite sprite){
         if(baseIconBlock == null) return;
+        defaultIcon = sprite;
         _defaultIcon = sprite;
         RefreshIcon();
     }
-    public Sprite GetIcon() => baseIconBlock != null ? baseIconBlock.Sprite : null;
+    public Sprite GetIcon() => _defaultIcon;
 
     public void SetInteractable(bool enable){
         if(_isInteractable == enable) return;

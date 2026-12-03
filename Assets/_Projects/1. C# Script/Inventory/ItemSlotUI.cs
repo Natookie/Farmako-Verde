@@ -4,11 +4,13 @@ using Nova;
 public enum SlotType { Inventory, Ingredient, Brewing, ShrineOffer }
 
 [RequireComponent(typeof(Nova.Interactable))]
+[RequireComponent(typeof(CoreButton))]
 public class ItemSlotUI : MonoBehaviour
 {
     [Header("REFERENCES")]
     [SerializeField] private UIBlock2D clickArea;
     [SerializeField] private ItemView itemView;
+    [SerializeField] private CoreButton coreButton;
 
     [Header("MODE")]
     public SlotType type;
@@ -21,22 +23,30 @@ public class ItemSlotUI : MonoBehaviour
     private string overrideCountText;
     private bool needsVisualRefresh;
     private int shrineIndex = -1;
+    private int slotIndex = -1;
 
     public ItemData ItemData => itemData;
     public UIBlock2D ClickArea => clickArea;
     public int ShrineIndex => shrineIndex;
+    public int SlotIndex => slotIndex;
 
     void Awake(){
         if(clickArea == null) clickArea = GetComponent<UIBlock2D>();
         if(itemView == null) itemView = GetComponent<ItemView>();
-        clickArea.AddGestureHandler<Gesture.OnClick>(OnClick);
+        if(coreButton == null) coreButton = GetComponent<CoreButton>();
     }
 
     void OnEnable(){
+        if(coreButton != null) coreButton.OnClicked += HandleClicked;
+
         if(needsVisualRefresh){
             ApplyVisuals();
             needsVisualRefresh = false;
         }
+    }
+
+    void OnDisable(){
+        if(coreButton != null) coreButton.OnClicked -= HandleClicked;
     }
 
     #region SETUP
@@ -63,6 +73,8 @@ public class ItemSlotUI : MonoBehaviour
     public void SetBorderColor(Color color){
         if(clickArea != null) clickArea.Border.Color = color;
     }
+
+    public void SetSlotIndex(int index) => slotIndex = index;
     #endregion
 
     #region VISUALS
@@ -121,21 +133,19 @@ public class ItemSlotUI : MonoBehaviour
 
     public void SetShrineIndex(int index) => shrineIndex = index;
 
-    #region CLICK
-    void OnClick(Gesture.OnClick evt){
+    void HandleClicked(){
         if(itemData == null) return;
 
         switch(type){
             case SlotType.Inventory:
-                InventoryUI.Instance.OnInventorySlotClicked(this);
+                if(InventoryDragManager.Instance != null) InventoryDragManager.Instance.HandleSlotClicked(this);
                 break;
             case SlotType.Brewing:
-                BrewingUI.Instance.OnRecipeClicked(itemData);
+                if(BrewingUI.Instance != null) BrewingUI.Instance.OnRecipeClicked(itemData);
                 break;
             case SlotType.ShrineOffer:
-                ShrineUI.Instance.OnOfferClicked(this);
+                if(ShrineUI.Instance != null) ShrineUI.Instance.OnOfferClicked(this);
                 break;
         }
     }
-    #endregion
 }

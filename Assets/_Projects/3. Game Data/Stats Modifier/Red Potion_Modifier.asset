@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a8e379cecdbb61469c11fe33b6685f9, type: 3}
+  m_Name: Red Potion_Modifier
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStatModifier
+  flatMaxHealth: 45
+  percentMaxHealth: 23
+  flatDefend: 1
+  percentDefend: 0
+  flatDamage: 2
+  percentDamage: 0
+  flatAttackSpeed: 3
+  percentAttackSpeed: 0
+  flatCritRate: 0
+  percentCritRate: 0
+  flatCritDamage: 0
+  percentCritDamage: 0
+  flatRunSpeed: 0
+  percentRunSpeed: 0
+  flatSprintSpeed: 0
+  percentSprintSpeed: 0
+  flatDashSpeed: 0
+  percentDashSpeed: 0
+  flatBaseFireCooldown: 0
+  percentBaseFireCooldown: 0
+  flatMaxStamina: 0
+  percentMaxStamina: 0
+  flatDashCost: 0
+  percentDashCost: 0
+  flatSprintDrainRate: 0
+  percentSprintDrainRate: 0
+  flatRegenRate: 0
+  percentRegenRate: 0
+  flatRegenDelay: 0
+  percentRegenDelay: 0

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Floor Config
   m_EditorClassIdentifier: Assembly-CSharp::FloorConfig
   floorNumber: 0
-  floorSize: {x: 50, y: 50}
+  floorSize: {x: 100, y: 100}
   floorHeight: 0
   roomCount:
     min: 6
@@ -58,15 +58,13 @@ MonoBehaviour:
   veinSize:
     min: 4
     max: 16
-  mineralTypes:
-  - mineral: {fileID: 11400000, guid: 39efa95d6471a9b4592c482337bda66e, type: 2}
-    weight: 1
+  mineralTypes: []
   enemyCount:
     min: 5
     max: 8
   safeZoneRadius: 8
   enemyTypes:
-  - enemy: {fileID: 11400000, guid: 3e2f0d46b146c0f44912bbda31697d35, type: 2}
+  - enemy: {fileID: 11400000, guid: bf0df08fd64349d428be136f7096de00, type: 2}
     weight: 4
   decorCount:
     min: 10

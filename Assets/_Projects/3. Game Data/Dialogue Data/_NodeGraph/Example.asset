@@ -144,7 +144,7 @@ MonoBehaviour:
   m_Name: Dialogue
   m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
   graph: {fileID: 11400000}
-  position: {x: -200.5, y: -104.75}
+  position: {x: -264, y: -120}
   ports:
     keys:
     - incoming

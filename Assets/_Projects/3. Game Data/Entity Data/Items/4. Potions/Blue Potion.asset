@@ -14,12 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Blue Potion
   itemDescription: ts is a blue potion
-  itemIcon: {fileID: 0}
-  itemPrefab: {fileID: 0}
+  itemIcon: {fileID: 21300000, guid: 985809cb46638a7479131547c49c90a3, type: 3}
   category: 4
+  statModifier: {fileID: 0}
   toolType: 0
   cropData: {fileID: 0}
   brewingDuration: 25
+  ritualDuration: 300
+  eggDropPool: {fileID: 0}
   isStackable: 1
   maxStackSize: 999
   sellPrice: 1

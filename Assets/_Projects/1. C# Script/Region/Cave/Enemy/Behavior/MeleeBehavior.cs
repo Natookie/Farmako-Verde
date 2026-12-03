@@ -5,7 +5,6 @@ using System.Collections;
 public class MeleeBehavior : EnemyBehavior
 {
     public float attackWindup = 0.3f;
-    public float attackDamage = 10f;
 
     public override bool OnInRange(Enemy enemy, Transform player, float deltaTime){
         if(!enemy.IsAttackReady()) return false;
@@ -25,10 +24,10 @@ public class MeleeBehavior : EnemyBehavior
         }
 
         if(player != null){
-            float dist = Vector2.Distance(enemy.transform.position, player.position);
+            float dist = Enemy.FlatDistance(enemy.transform.position, player.position);
             if(dist <= attackRange + 0.5f){
                 var damageable = player.GetComponent<IDamageable>();
-                damageable?.TakeDamage(attackDamage);
+                damageable?.TakeDamage(enemy.Damage);
             }
         }
 

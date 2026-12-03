@@ -36,7 +36,7 @@ public class PlayerInputHandler : MonoBehaviour
         tabPressed = Keyboard.current.tabKey.wasPressedThisFrame;
         altPressed = Keyboard.current.leftAltKey.wasPressedThisFrame || Keyboard.current.rightAltKey.wasPressedThisFrame;
 
-        if(Mouse.current != null){
+    if(Mouse.current != null && !PanelManager.Instance.IsAnyPanelOpen){
             rawScrollY = Mouse.current.scroll.ReadValue().y;
             if(rawScrollY > 0.01f) scrollDelta = 1;
             else if(rawScrollY < -0.01f) scrollDelta = -1;

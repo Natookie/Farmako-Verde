@@ -1,5 +1,7 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using System.Collections.Generic;
+using System.Collections;
 using Nova;
 using NaughtyAttributes;
 
@@ -23,6 +25,11 @@ public class InventoryUI : MonoBehaviour
     [ReadOnly] public string activeToolName;
     [ReadOnly] public string activeFlexName;
 
+    [Header("ITEM DETAILS")]
+    [SerializeField] private GameObject itemDetailPanel;
+    [SerializeField] private GameObject characterDetailPanel;
+    [SerializeField] private ItemStatsUI itemStatsUI;
+
     [Header("STARTER TOOL [DEBUG]")]
     [SerializeField] private ItemData staff;
     [SerializeField] private ItemData pickaxe;
@@ -44,16 +51,16 @@ public class InventoryUI : MonoBehaviour
 
     private ItemData[] toolHotbar = new ItemData[4];
     private ItemData[] flexHotbar = new ItemData[6];
-    private int nextFlexIndex = 0;
 
     private InventoryManager IM;
     private List<ItemSlotUI> spawnedSlots = new List<ItemSlotUI>();
+    private ItemSlotUI selectedSlot;
 
     void Awake(){
         if(Instance == null) Instance = this;
         else{
-            Destroy(gameObject); 
-            return; 
+            Destroy(gameObject);
+            return;
         }
 
         activeToolType = ToolType.Staff;
@@ -64,6 +71,8 @@ public class InventoryUI : MonoBehaviour
 
     void Start(){
         IM = InventoryManager.Instance;
+
+        StartCoroutine(SeedStarterItems());
 
         toolHotbar[0] = staff;
         toolHotbar[1] = pickaxe;
@@ -80,6 +89,8 @@ public class InventoryUI : MonoBehaviour
 
         if(IM != null)
             IM.OnInventoryChanged += HandleInventoryChanged;
+
+        ShowCharacterPanel();
     }
 
     void OnDestroy(){
@@ -90,9 +101,31 @@ public class InventoryUI : MonoBehaviour
             IM.OnInventoryChanged -= HandleInventoryChanged;
     }
 
+    IEnumerator SeedStarterItems(){
+        yield return new WaitForEndOfFrame();
+        if(IM != null){
+            AddStarterIfMissing(staff);
+            AddStarterIfMissing(pickaxe);
+            AddStarterIfMissing(hoe);
+            AddStarterIfMissing(wateringCan);
+            AddStarterIfMissing(wheatSeed);
+        }
+    }
+
+    void AddStarterIfMissing(ItemData item){
+        if(item == null) return;
+        if(IM.GetItemQuantity(item.itemName) > 0) return;
+        IM.AddItem(item.itemName, 1);
+    }
+
     void HandlePanelToggled(string panelName, bool isOpen){
         if(panelName == "Inventory" && isOpen)
             UpdateUI();
+
+        if(!isOpen){
+            if(InventoryDragManager.Instance != null) InventoryDragManager.Instance.ForceCancelFromPanelClose();
+            ClearSelection();
+        }
     }
 
     void HandleInventoryChanged(){
@@ -120,6 +153,7 @@ public class InventoryUI : MonoBehaviour
     public void SetCategory(ItemCategory value){
         if(currentCategory == value) return;
         currentCategory = value;
+        ClearSelection();
         UpdateUI();
     }
 
@@ -138,7 +172,8 @@ public class InventoryUI : MonoBehaviour
         ClearSlots();
 
         List<InventorySaveData> items = IM.GetItemsByCategory(currentCategory);
-        foreach(InventorySaveData data in items){
+        for(int i = 0; i < items.Count; i++){
+            InventorySaveData data = items[i];
             ItemData item = IM.GetItemData(data.itemName);
             if(item == null) continue;
 
@@ -147,10 +182,12 @@ public class InventoryUI : MonoBehaviour
             ItemSlotUI slotUI = slotObj.GetComponent<ItemSlotUI>();
             if(slotUI != null){
                 slotUI.Setup(item, data, SlotType.Inventory);
+                slotUI.SetSlotIndex(i);
                 spawnedSlots.Add(slotUI);
             }
         }
 
+        selectedSlot = null;
         RefreshInUseBorders();
     }
 
@@ -160,10 +197,49 @@ public class InventoryUI : MonoBehaviour
         spawnedSlots.Clear();
     }
 
+    #region SELECTION
+    public bool IsSlotSelected(ItemSlotUI slot) => selectedSlot == slot;
+
+    public void SelectSlot(ItemSlotUI slot){
+        if(slot == null) return;
+        if(slot.ItemData == null) return;
+
+        selectedSlot = slot;
+
+        if(itemStatsUI != null) itemStatsUI.RefreshVisual(slot.ItemData, slot.ItemData.statModifier);
+
+        if(itemDetailPanel != null) itemDetailPanel.SetActive(true);
+        if(characterDetailPanel != null) characterDetailPanel.SetActive(false);
+    }
+
+    public void ClearSelection(){
+        selectedSlot = null;
+        ShowCharacterPanel();
+    }
+
+    void ShowCharacterPanel(){
+        if(itemDetailPanel != null) itemDetailPanel.SetActive(false);
+        if(characterDetailPanel != null) characterDetailPanel.SetActive(true);
+    }
+    #endregion
+
     #region SLOT CLICK
-    public void OnInventorySlotClicked(ItemSlotUI slot){
+    public void HandleInventorySlotClicked(ItemSlotUI slot){
+        if(slot == null) return;
         ItemData item = slot.ItemData;
         if(item == null) return;
+
+        if(Keyboard.current != null && Keyboard.current.shiftKey.isPressed){
+            if(CanGoInFlex(item)) TryAddToEmptyFlex(item);
+            return;
+        }
+
+        if(selectedSlot == slot){
+            if(InventoryDragManager.Instance != null) InventoryDragManager.Instance.HandleSlotClicked(slot);
+            return;
+        }
+
+        SelectSlot(slot);
 
         if(item.toolType != ToolType.None){
             int index = ToolTypeToIndex(item.toolType);
@@ -175,33 +251,57 @@ public class InventoryUI : MonoBehaviour
             RefreshInUseBorders();
             return;
         }
-
-        if(item.category == ItemCategory.Potions){
-            if(IsPotionInFlex(item)) return;
-            AddPotionToFlex(item);
-            UpdateHotbarUI();
-            RefreshInUseBorders();
-        }
     }
 
-    bool IsPotionInFlex(ItemData potion){
-        foreach(ItemData slot in flexHotbar)
-            if(slot == potion) return true;
+    public bool TrySwapInventory(ItemSlotUI source, ItemSlotUI target){
+        if(source == null || target == null) return false;
+        if(source == target) return false;
+        if(source.ItemData == null || target.ItemData == null) return false;
+
+        if(IM == null) return false;
+
+        return IM.SwapItems(source.ItemData.itemName, target.ItemData.itemName);
+    }
+
+    public int GetItemQuantity(string itemName){
+        if(IM == null) return 0;
+        return IM.GetItemQuantity(itemName);
+    }
+
+    bool CanGoInFlex(ItemData item){
+        if(item == null) return false;
+        if(item.category == ItemCategory.Potions) return true;
+        if(item.cropData != null) return true;
         return false;
     }
 
-    void AddPotionToFlex(ItemData potion){
+    bool IsItemInFlex(ItemData item){
+        foreach(ItemData slot in flexHotbar)
+            if(slot == item) return true;
+        return false;
+    }
+
+    void TryAddToEmptyFlex(ItemData item){
+        if(item == null) return;
+        if(IsItemInFlex(item)) return;
+
         for(int i = 0; i < flexHotbar.Length; i++){
-            int check = (nextFlexIndex + i) % flexHotbar.Length;
-            if(flexHotbar[check] == null){
-                flexHotbar[check] = potion;
-                nextFlexIndex = (check + 1) % flexHotbar.Length;
+            if(flexHotbar[i] == null){
+                flexHotbar[i] = item;
+                UpdateHotbarUI();
+                RefreshInUseBorders();
                 return;
             }
         }
+    }
 
-        flexHotbar[nextFlexIndex] = potion;
-        nextFlexIndex = (nextFlexIndex + 1) % flexHotbar.Length;
+    public void AssignFlexFromGhost(int index, ItemData item){
+        if(item == null) return;
+        if(index < 0 || index >= flexHotbar.Length) return;
+
+        flexHotbar[index] = item;
+        UpdateHotbarUI();
+        RefreshInUseBorders();
     }
 
     int ToolTypeToIndex(ToolType type){
@@ -287,7 +387,7 @@ public class InventoryUI : MonoBehaviour
             if(idx >= 0 && toolHotbar[idx] == item) return true;
         }
 
-        if(item.category == ItemCategory.Potions){
+        if(CanGoInFlex(item)){
             foreach(ItemData slot in flexHotbar)
                 if(slot == item) return true;
         }

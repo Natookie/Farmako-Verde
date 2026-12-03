@@ -24,11 +24,16 @@ public class Enemy : MonoBehaviour, IEnemy
     private float pathRefreshTimer;
     private Vector2Int lastGoalTile = new Vector2Int(int.MinValue, int.MinValue);
     private const float PATH_REFRESH_RATE = 0.3f;
+    private float noPathTimer;
 
     private enum State { Idle, Chase, Return }
 
     private bool midAttack;
     private float attackCooldownTimer;
+
+    public Rigidbody Body => rb;
+    public Transform Player => player;
+    public float Damage => data != null ? data.damage : 0f;
 
     void Awake(){
         rb = GetComponent<Rigidbody>();
@@ -46,9 +51,20 @@ public class Enemy : MonoBehaviour, IEnemy
         if(player == null) return;
 
         attackCooldownTimer -= Time.deltaTime;
+
         float distToPlayer = FlatDistance(transform.position, player.position);
         float distFromSpawn = FlatDistance(transform.position, spawnPoint);
 
+        UpdateState(distToPlayer, distFromSpawn);
+
+        switch(state){
+            case State.Chase: UpdateChase(distToPlayer); break;
+            case State.Return: UpdateReturn(); break;
+            case State.Idle: rb.linearVelocity = Vector3.zero; break;
+        }
+    }
+
+    void UpdateState(float distToPlayer, float distFromSpawn){
         switch(state){
             case State.Idle:
                 if(distToPlayer <= data.aggroRange) state = State.Chase;
@@ -62,16 +78,23 @@ public class Enemy : MonoBehaviour, IEnemy
                 else if(distToPlayer <= data.aggroRange * 0.8f && distFromSpawn < data.leashRange * 0.5f) state = State.Chase;
                 break;
         }
+    }
 
-        switch(state){
-            case State.Chase: UpdateChase(distToPlayer); break;
-            case State.Return: UpdateReturn(); break;
-            case State.Idle: rb.linearVelocity = Vector3.zero; break;
-        }
+    float EffectiveAttackRange(){
+        float max = data.attackRange;
+        if(data.behaviors != null)
+            foreach(var b in data.behaviors)
+                if(b != null && b.attackRange > max) max = b.attackRange;
+        return max;
     }
 
     void UpdateChase(float distToPlayer){
-        if(distToPlayer <= data.attackRange){
+        if(midAttack){
+            rb.linearVelocity = Vector3.zero;
+            return;
+        }
+
+        if(distToPlayer <= EffectiveAttackRange()){
             TryBehaviorsInRange();
             rb.linearVelocity = Vector3.zero;
             return;
@@ -87,6 +110,7 @@ public class Enemy : MonoBehaviour, IEnemy
             rb.linearVelocity = Vector3.zero;
             currentPath = null;
             pathIndex = 0;
+            noPathTimer = 0f;
             lastGoalTile = new Vector2Int(int.MinValue, int.MinValue);
             return;
         }
@@ -96,16 +120,40 @@ public class Enemy : MonoBehaviour, IEnemy
 
     void TryBehaviorsInRange(){
         if(midAttack) return;
+        if(data.behaviors == null || data.behaviors.Length == 0) return;
 
-        foreach(var b in data.behaviors)
-            if(b.OnInRange(this, player, Time.deltaTime)) return;
+        float totalWeight = 0f;
+        for(int i = 0; i < data.behaviors.Length; i++){
+            var b = data.behaviors[i];
+            if(b == null) continue;
+            totalWeight += Mathf.Max(0f, b.behaviorWeight);
+        }
+
+        if(totalWeight <= 0f) return;
+
+        float roll = Random.Range(0f, totalWeight);
+        float cumulative = 0f;
+
+        for(int i = 0; i < data.behaviors.Length; i++){
+            var b = data.behaviors[i];
+            if(b == null) continue;
+            cumulative += Mathf.Max(0f, b.behaviorWeight);
+            if(roll <= cumulative){
+                b.OnInRange(this, player, Time.deltaTime);
+                return;
+            }
+        }
     }
 
     void MoveTowards(Vector3 target, float speed){
         if(GridManager.Instance == null || GridManager.Instance.GetWalkable().Count == 0){
-            Vector3 dir = (target - transform.position).normalized;
+            Vector3 dir = target - transform.position;
             dir.y = 0f;
-            rb.linearVelocity = dir * speed;
+            if(dir.sqrMagnitude < 0.0001f){
+                rb.linearVelocity = Vector3.zero;
+                return;
+            }
+            rb.linearVelocity = dir.normalized * speed;
             return;
         }
 
@@ -132,8 +180,12 @@ public class Enemy : MonoBehaviour, IEnemy
 
         if(currentPath == null || currentPath.Count == 0 || pathIndex >= currentPath.Count){
             rb.linearVelocity = Vector3.zero;
+            noPathTimer += Time.deltaTime;
+            if(noPathTimer > 3f && state == State.Return) state = State.Idle;
             return;
         }
+
+        noPathTimer = 0f;
 
         Vector3 waypoint = GridManager.Instance.TileToWorld(currentPath[pathIndex]);
         float distToWaypoint = FlatDistance(transform.position, waypoint);
@@ -147,16 +199,39 @@ public class Enemy : MonoBehaviour, IEnemy
             waypoint = GridManager.Instance.TileToWorld(currentPath[pathIndex]);
         }
 
-        Vector3 dir2 = (waypoint - transform.position).normalized;
+        Vector3 dir2 = waypoint - transform.position;
         dir2.y = 0f;
-        rb.linearVelocity = dir2 * speed;
+        if(dir2.sqrMagnitude < 0.0001f){
+            rb.linearVelocity = Vector3.zero;
+            return;
+        }
+        rb.linearVelocity = dir2.normalized * speed;
     }
 
-    static float FlatDistance(Vector3 a, Vector3 b){
+    public void Retreat(Vector3 awayFrom, float speed){
+        Vector3 dir = transform.position - awayFrom;
+        dir.y = 0f;
+        if(dir.sqrMagnitude < 0.0001f){
+            rb.linearVelocity = Vector3.zero;
+            return;
+        }
+        rb.linearVelocity = dir.normalized * speed;
+    }
+
+    public static float FlatDistance(Vector3 a, Vector3 b){
         a.y = 0f; b.y = 0f;
         return Vector3.Distance(a, b);
     }
 
+    public void ApplyDash(Vector3 direction, float speed){
+        Vector3 dir = direction;
+        dir.y = 0f;
+        if(dir.sqrMagnitude < 0.0001f) return;
+        dir.Normalize();
+        rb.linearVelocity = dir * speed;
+    }
+
+    public void MoveToPoint(Vector3 target, float speed) => MoveTowards(target, speed);
     public bool IsAttackReady() => attackCooldownTimer <= 0f && !midAttack;
     public bool IsMidAttack() => midAttack;
     public void BeginAttack() => midAttack = true;
@@ -171,7 +246,7 @@ public class Enemy : MonoBehaviour, IEnemy
     }
 
     void Die(){
-        if(data.lootTable != null) data.lootTable.RollAndSpawn(transform.position);
+        if(data != null && data.lootTable != null) data.lootTable.RollAndSpawn(transform.position);
         Destroy(gameObject);
     }
 
@@ -182,7 +257,7 @@ public class Enemy : MonoBehaviour, IEnemy
         Gizmos.DrawWireSphere(transform.position, data.aggroRange);
 
         Gizmos.color = new Color(1f, 0f, 0f, 0.5f);
-        Gizmos.DrawWireSphere(transform.position, data.attackRange);
+        Gizmos.DrawWireSphere(transform.position, EffectiveAttackRange());
 
         Gizmos.color = new Color(0f, 0.5f, 1f, 0.3f);
         Vector3 sp = Application.isPlaying ? spawnPoint : transform.position;

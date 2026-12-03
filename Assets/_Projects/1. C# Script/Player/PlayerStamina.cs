@@ -3,63 +3,62 @@ using NaughtyAttributes;
 
 public class PlayerStamina : MonoBehaviour
 {
-    [Header("RUNTIME STATS")]
-    [SerializeField] private float maxStamina = 100f;
-    [SerializeField] private float dashCost = 25f;
-    [SerializeField] private float sprintDrainRate = 15f;
-    [SerializeField] private float regenRate = 10f;
-    [SerializeField] private float regenDelay = 1f;
-
     [Header("QUICK DEBUG")]
     [ReadOnly] public float stamina;
     [ReadOnly] public float regenTimer;
 
-    public float MaxStamina => maxStamina;
-    public float DashCost => dashCost;
-
+    private PlayerStats stats;
     public event System.Action<float, float> OnStaminaChanged;
 
-    [Button("Load Base Stats", EButtonEnableMode.Always)]
-    public void LoadBaseStats(){
-        if(GameAssets.Instance == null || GameAssets.Instance.playerStats == null) return;
-
-        PlayerStats s = GameAssets.Instance.playerStats;
-        maxStamina = s.maxStamina;
-        dashCost = s.dashCost;
-        sprintDrainRate = s.sprintDrainRate;
-        regenRate = s.regenRate;
-        regenDelay = s.regenDelay;
-    }
-
-    void Awake(){
-        LoadBaseStats();
-    }
+    public float MaxStamina => stats != null ? stats.maxStamina : 0f;
+    public float DashCost => stats != null ? stats.dashCost : 0f;
 
     void Start(){
-        stamina = maxStamina;
-        OnStaminaChanged?.Invoke(stamina, maxStamina);
+        if(PlayerStatsProvider.Instance != null){
+            stats = PlayerStatsProvider.Instance.Stats;
+            PlayerStatsProvider.Instance.OnStatsChanged += HandleStatsChanged;
+        }
+
+        if(stats != null){
+            stamina = stats.maxStamina;
+            OnStaminaChanged?.Invoke(stamina, stats.maxStamina);
+        }
     }
 
-    public bool CanDash() => stamina >= dashCost;
+    void OnDestroy(){
+        if(PlayerStatsProvider.Instance != null)
+            PlayerStatsProvider.Instance.OnStatsChanged -= HandleStatsChanged;
+    }
+
+    void HandleStatsChanged(){
+        stats = PlayerStatsProvider.Instance.Stats;
+        stamina = Mathf.Min(stamina, stats.maxStamina);
+        OnStaminaChanged?.Invoke(stamina, stats.maxStamina);
+    }
+
+    public bool CanDash() => stats != null && stamina >= stats.dashCost;
 
     public void ConsumeDash(){
-        stamina = Mathf.Max(0f, stamina - dashCost);
-        regenTimer = regenDelay;
-        OnStaminaChanged?.Invoke(stamina, maxStamina);
+        if(stats == null) return;
+        stamina = Mathf.Max(0f, stamina - stats.dashCost);
+        regenTimer = stats.regenDelay;
+        OnStaminaChanged?.Invoke(stamina, stats.maxStamina);
     }
 
     public void DrainSprint(float dt){
-        stamina = Mathf.Max(0f, stamina - sprintDrainRate * dt);
-        regenTimer = regenDelay;
-        OnStaminaChanged?.Invoke(stamina, maxStamina);
+        if(stats == null) return;
+        stamina = Mathf.Max(0f, stamina - stats.sprintDrainRate * dt);
+        regenTimer = stats.regenDelay;
+        OnStaminaChanged?.Invoke(stamina, stats.maxStamina);
     }
 
     public void TickRegen(float dt){
+        if(stats == null) return;
         regenTimer -= dt;
         if(regenTimer > 0f) return;
 
-        stamina = Mathf.Min(maxStamina, stamina + regenRate * dt);
-        OnStaminaChanged?.Invoke(stamina, maxStamina);
+        stamina = Mathf.Min(stats.maxStamina, stamina + stats.regenRate * dt);
+        OnStaminaChanged?.Invoke(stamina, stats.maxStamina);
     }
 
     public bool IsEmpty() => stamina <= 0f;

@@ -25,6 +25,9 @@ public class SaveData
     public int currentDepth;
     public int currentSeed;
 
+    [Header("EQUIPMENT")]
+    public List<string> equippedItems = new List<string>();
+
     [Header("TIMESTAMP")]
     public string lastSaveTime;
 }

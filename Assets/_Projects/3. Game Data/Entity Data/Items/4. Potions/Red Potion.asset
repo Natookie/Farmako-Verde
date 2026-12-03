@@ -16,8 +16,15 @@ MonoBehaviour:
   itemDescription: ts is a red potion
   itemIcon: {fileID: 0}
   category: 4
+  statModifier: {fileID: 11400000, guid: 03bae36e077ad85499fb5efac6925fda, type: 2}
+  toolType: 0
+  cropData: {fileID: 0}
+  brewingDuration: 0
+  ritualDuration: 300
+  eggDropPool: {fileID: 0}
   isStackable: 1
   maxStackSize: 999
   sellPrice: 1
   buyPrice: 0
+  recipe: []
   itemID: red_potion

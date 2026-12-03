@@ -15,11 +15,13 @@ MonoBehaviour:
   itemName: WheatHarvest
   itemDescription: 
   itemIcon: {fileID: 0}
-  itemPrefab: {fileID: 0}
   category: 1
+  statModifier: {fileID: 0}
   toolType: 0
-  cropData: {fileID: 11400000, guid: af45637ba330adc4a90de904825c0fc5, type: 2}
+  cropData: {fileID: 0}
   brewingDuration: 0
+  ritualDuration: 300
+  eggDropPool: {fileID: 0}
   isStackable: 1
   maxStackSize: 999
   sellPrice: 0

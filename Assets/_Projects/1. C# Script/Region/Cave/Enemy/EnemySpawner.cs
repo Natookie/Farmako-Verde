@@ -17,6 +17,11 @@ public class EnemySpawner
             return;
         }
 
+        if(GameAssets.Instance == null || GameAssets.Instance.enemyPrefab == null){
+            Debug.LogWarning("Enemy prefab is not assigned in GameAssets!");
+            return;
+        }
+
         int enemyCount = config.enemyCount.Roll();
 
         List<Vector2Int> validTiles = new List<Vector2Int>();
@@ -44,15 +49,18 @@ public class EnemySpawner
             float distFactor = Mathf.InverseLerp(0f, maxDist, Vector2Int.Distance(tile, entrancePos));
 
             EnemyData enemyData = PickWeightedEnemy(config.enemyTypes, distFactor);
-            if(enemyData == null) continue;
+            if(enemyData == null){
+                Debug.LogWarning("PickWeightedEnemy returned null; check weights.");
+                continue;
+            }
 
-            Vector3 worldPos = new Vector3(
-                tile.x + 0.5f + worldOrigin.x,
-                worldOrigin.y,
-                tile.y + 0.5f + worldOrigin.z);
+            Vector3 worldPos;
+            if(GridManager.Instance != null)
+                worldPos = GridManager.Instance.TileToWorld(tile);
+            else
+                worldPos = new Vector3(tile.x + 0.5f + worldOrigin.x, worldOrigin.y, tile.y + 0.5f + worldOrigin.z);
 
-            GameObject enemyObj = Object.Instantiate(
-                GameAssets.Instance.enemyPrefab, worldPos, Quaternion.identity, parent);
+            GameObject enemyObj = Object.Instantiate(GameAssets.Instance.enemyPrefab, worldPos, Quaternion.identity, parent);
 
             Enemy enemy = enemyObj.GetComponent<Enemy>();
             if(enemy != null) enemy.Setup(enemyData, config.difficultyMultiplier, player);
@@ -66,9 +74,8 @@ public class EnemySpawner
         int[] effectiveWeights = new int[list.Count];
 
         for(int i = 0; i < list.Count; i++){
-            float bias = Mathf.Lerp(1f, 1f + (list.Count * 2f), depthFactor);
-            float inv = 1f / Mathf.Max(0.1f, list[i].weight);
-            effectiveWeights[i] = Mathf.Max(1, Mathf.RoundToInt(inv * bias * 10f));
+            float depthBias = Mathf.Lerp(0.25f, 1f + list.Count, depthFactor);
+            effectiveWeights[i] = Mathf.Max(1, Mathf.RoundToInt(Mathf.Max(0.01f, list[i].weight) * depthBias * 10f));
             total += effectiveWeights[i];
         }
 

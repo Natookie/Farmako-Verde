@@ -10,11 +10,8 @@ public class GameManager : MonoBehaviour
     [Header("CURSOR")]
     [SerializeField] private bool hideCursorWhenNoPanel = true;
 
-    [Header("CURRENCY")]
+    [Header("MISC")]
     [ReadOnly] public int bicol;
-
-    [Header("DAY")]
-    [ReadOnly] public int currentDay = 1;
     [ReadOnly] public string region;
 
     [Header("REFERENCES")]
@@ -22,7 +19,6 @@ public class GameManager : MonoBehaviour
     [SerializeField] private GameObject player;
     [SerializeField] private CinemachineOrbitalFollow camFoll;
 
-    private FarmTile[] farmTiles;
     private bool lastPanelOpenState;
 
     void Awake(){
@@ -37,12 +33,10 @@ public class GameManager : MonoBehaviour
     }
 
     void Start(){
-        farmTiles = FindObjectsByType<FarmTile>(FindObjectsSortMode.None);
         if(SaveManager.Instance != null) SaveManager.Instance.LoadGame();
     }
 
     void Update(){
-        if(Keyboard.current.pKey.wasPressedThisFrame) AdvanceDay();
         // UpdateCursorState();
         UpdateCameraState();
     }
@@ -68,16 +62,6 @@ public class GameManager : MonoBehaviour
         Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
         Cursor.visible = !locked;
     }
-
-    #region DAY
-    [Button("Advance Day", EButtonEnableMode.Playmode)]
-    public void AdvanceDay(){
-        currentDay++;
-
-        foreach(FarmTile tile in farmTiles) if(tile != null) tile.OnNewDay();
-        Debug.Log($"Day {currentDay} started.");
-    }
-    #endregion
 
     #region CURRENCY
     public void SetBicol(int value){

@@ -94,11 +94,11 @@ public class SaveManager : MonoBehaviour
 
         GameObject player = GameManager.Instance.Player;
         //player.transform.position = data.playerPosition;
-        GameManager.Instance.SetBicol(data.bicol);
+        if(GameManager.Instance) GameManager.Instance.SetBicol(data.bicol);
         
-        InventoryManager.Instance.LoadFromSave(data.inventoryItems);
-        OrderBoard.Instance.LoadFromSave(data.orderBoardUpgradeLevel, data.currentSlots, data.nextSpawnTimer, data.activeOrders);
-        //BrewingManager.Instance.LoadFromSave(data.brewing);
+        if(InventoryManager.Instance) InventoryManager.Instance.LoadFromSave(data.inventoryItems);
+        if(OrderBoard.Instance) OrderBoard.Instance.LoadFromSave(data.orderBoardUpgradeLevel, data.currentSlots, data.nextSpawnTimer, data.activeOrders);
+        if(BrewingManager.Instance) BrewingManager.Instance.LoadFromSave(data.brewing);
 
         // if(data.currentDepth > 0 && data.currentSeed != 0){
         //     FloorManager.Instance.SetSeed(data.currentSeed);

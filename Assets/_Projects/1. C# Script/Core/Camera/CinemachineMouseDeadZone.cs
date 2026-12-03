@@ -16,13 +16,18 @@ public class CinemachineMouseDeadZone : MonoBehaviour
     [SerializeField] private bool showDeadZoneGizmo = true;
     [SerializeField] private Color deadZoneColor = new Color(1f, 1f, 1f, 0.25f);
 
-    [Header("CAMERA ROTATION")]
+    [Header("MOUSE ROTATION")]
     [SerializeField] private float horizontalSpeed = 120f;
     [SerializeField] private float verticalSpeed = 90f;
     [SerializeField] private bool invertVertical;
 
+    [Header("ARROW ROTATION")]
+    [SerializeField] private bool enableArrowKeys = true;
+    [SerializeField] private float arrowKeySpeed = 90f;
+
     [Header("FREEZE")]
     [ReadOnly] public bool isFrozen;
+    [ReadOnly] public bool isMouseDriving;
     [ReadOnly] public float defaultHorizontal;
     [ReadOnly] public float defaultVertical;
 
@@ -55,7 +60,27 @@ public class CinemachineMouseDeadZone : MonoBehaviour
 
     void Update(){
         if(isFrozen) return;
-        if(orbitalFollow == null || Mouse.current == null) return;
+        if(orbitalFollow == null) return;
+
+        float dt = Time.deltaTime;
+
+        if(TryGetMouseInput(out float mouseHorizontal, out float mouseVertical)){
+            isMouseDriving = true;
+            ApplyAxes(mouseHorizontal, mouseVertical, dt);
+            return;
+        }
+
+        isMouseDriving = false;
+
+        if(enableArrowKeys && TryGetArrowInput(out float arrowHorizontal, out float arrowVertical))
+            ApplyAxes(arrowHorizontal, arrowVertical, dt);
+    }
+
+    bool TryGetMouseInput(out float horizontal, out float vertical){
+        horizontal = 0f;
+        vertical = 0f;
+
+        if(Mouse.current == null) return false;
 
         float halfW = deadZoneHalfWidthPercent * Screen.width;
         float halfH = deadZoneHalfHeightPercent * Screen.height;
@@ -69,23 +94,44 @@ public class CinemachineMouseDeadZone : MonoBehaviour
         float absX = Mathf.Abs(offset.x);
         float absY = Mathf.Abs(offset.y);
 
-        if(absX <= halfW && absY <= halfH) return;
+        if(absX <= halfW && absY <= halfH) return false;
 
         float strengthX = Mathf.InverseLerp(halfW, maxW, absX);
         float strengthY = Mathf.InverseLerp(halfH, maxH, absY);
 
-        float horizontalInput = Mathf.Sign(offset.x) * strengthX;
-        float verticalInput = Mathf.Sign(offset.y) * strengthY;
+        horizontal = Mathf.Sign(offset.x) * strengthX;
+        vertical = Mathf.Sign(offset.y) * strengthY;
 
-        if(invertVertical) verticalInput *= -1f;
+        if(invertVertical) vertical *= -1f;
 
-        float dt = Time.deltaTime;
+        return true;
+    }
 
+    bool TryGetArrowInput(out float horizontal, out float vertical){
+        horizontal = 0f;
+        vertical = 0f;
+
+        if(Keyboard.current == null) return false;
+
+        if(Keyboard.current.leftArrowKey.isPressed) horizontal -= 1f;
+        if(Keyboard.current.rightArrowKey.isPressed) horizontal += 1f;
+        if(Keyboard.current.downArrowKey.isPressed) vertical -= 1f;
+        if(Keyboard.current.upArrowKey.isPressed) vertical += 1f;
+
+        if(invertVertical) vertical *= -1f;
+
+        return horizontal != 0f || vertical != 0f;
+    }
+
+    void ApplyAxes(float horizontalInput, float verticalInput, float dt){
         var horizontalAxis = orbitalFollow.HorizontalAxis;
         var verticalAxis = orbitalFollow.VerticalAxis;
 
-        horizontalAxis.Value += horizontalInput * horizontalSpeed * dt;
-        verticalAxis.Value += verticalInput * verticalSpeed * dt;
+        float hSpeed = isMouseDriving ? horizontalSpeed : arrowKeySpeed;
+        float vSpeed = isMouseDriving ? verticalSpeed : arrowKeySpeed;
+
+        horizontalAxis.Value += horizontalInput * hSpeed * dt;
+        verticalAxis.Value += verticalInput * vSpeed * dt;
 
         if(horizontalAxis.Wrap){
             float range = horizontalAxis.Range.y - horizontalAxis.Range.x;

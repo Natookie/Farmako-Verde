@@ -105,7 +105,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -218,12 +218,12 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 1, y: 1.8420666, z: 1}
+  m_Center: {x: 0, y: 0.42103338, z: 0}
 --- !u!114 &6579490080470628428
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -240,6 +240,8 @@ MonoBehaviour:
   tilledMaterial: {fileID: 2100000, guid: fbaa90711e5b6a741b25efd846c04b93, type: 2}
   tilledWetMaterial: {fileID: 2100000, guid: 9c2cb538ad79e31408a7a786e0286bcf, type: 2}
   witherThreshold: 3
+  scatterRadius: 0.3
+  spawnHeight: 0.5
   state: 0
   crop: {fileID: 0}
   currentStage: 0

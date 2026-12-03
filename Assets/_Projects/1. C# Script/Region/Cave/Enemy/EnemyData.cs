@@ -5,7 +5,7 @@ using System.Collections.Generic;
 public class EnemyData : ScriptableObject
 {
     [Header("IDENTITY")]
-    public GameObject enemyPrefab;
+    public Sprite enemySprite;
 
     [Header("STATS")]
     public float health = 100f;
@@ -17,7 +17,7 @@ public class EnemyData : ScriptableObject
     public float attackRange = 1.5f;
     public float leashRange = 12f;
 
-    [Header("BEHAVIORS (Evaluated in order)")]
+    [Header("BEHAVIORS")]
     public EnemyBehavior[] behaviors;
 
     [Header("LOOT")]

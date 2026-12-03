@@ -10,9 +10,11 @@ public class ItemData : ScriptableObject
     public string itemDescription;
     public Sprite itemIcon;
 
-    [Header("CATEGORY")]
+    [Header("TWEAKS")]
     public ItemCategory category;
+    public PlayerStatModifier statModifier;
 
+    //Category Specific
     [Header("TOOL")]
     public ToolType toolType = ToolType.None;
 
@@ -25,6 +27,7 @@ public class ItemData : ScriptableObject
     [Header("EGG")]
     public float ritualDuration = 300f;
     public WeightedLootTable eggDropPool;
+    //=====================
 
     [Header("STACKING")]
     public bool isStackable;

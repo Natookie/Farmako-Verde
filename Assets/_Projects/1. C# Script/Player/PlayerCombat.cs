@@ -7,19 +7,10 @@ public class PlayerCombat : MonoBehaviour, IDamageable
 {
     [Header("RUNTIME STATS")]
     [SerializeField] private float health;
-    [SerializeField] private float maxHealth;
-    [SerializeField] private float defend;
-    [Space(10)]
-    [SerializeField] private float damage;
-    [SerializeField] private float attackSpeed;
-    [SerializeField] private float critRate;
-    [Space(10)]
-    [SerializeField] private float critDamage;
 
     [Header("RANGED")]
     [SerializeField] private PlayerProjectile projectilePrefab;
     [SerializeField] private Transform firePoint;
-    [SerializeField] private float baseFireCooldown;
 
     #pragma warning disable CS0414
     [Header("QUICK DEBUG")]
@@ -33,39 +24,44 @@ public class PlayerCombat : MonoBehaviour, IDamageable
     [SerializeField] private PlayerLogic playerLogic;
 
     private bool iframe;
+    private PlayerStats stats;
     public event System.Action<float, float> OnHealthChanged;
-
-    [Button("Load Base Stats", EButtonEnableMode.Always)]
-    public void LoadBaseStats(){
-        if(GameAssets.Instance == null || GameAssets.Instance.playerStats == null){
-            Debug.LogWarning("PlayerStats not assigned in GameAssets!");
-            return;
-        }
-
-        PlayerStats s = GameAssets.Instance.playerStats;
-        maxHealth = s.maxHealth;
-        defend = s.defend;
-        damage = s.damage;
-        attackSpeed = s.attackSpeed;
-        critRate = s.critRate;
-        critDamage = s.critDamage;
-        baseFireCooldown = s.baseFireCooldown;
-    }
 
     void Awake(){
         playerLogic ??= GetComponent<PlayerLogic>();
         isDead = false;
         fireCooldownTimer = 0f;
-        LoadBaseStats();
     }
 
     void Start(){
-        health = maxHealth;
-        OnHealthChanged?.Invoke(health, maxHealth);
+        if(PlayerStatsProvider.Instance != null){
+            stats = PlayerStatsProvider.Instance.Stats;
+            PlayerStatsProvider.Instance.OnStatsChanged += HandleStatsChanged;
+        }
+
+        if(stats != null){
+            health = stats.maxHealth;
+            OnHealthChanged?.Invoke(health, stats.maxHealth);
+        }
+    }
+
+    void OnDestroy(){
+        if(PlayerStatsProvider.Instance != null)
+            PlayerStatsProvider.Instance.OnStatsChanged -= HandleStatsChanged;
+    }
+
+    void HandleStatsChanged(){
+        stats = PlayerStatsProvider.Instance.Stats;
+        health = Mathf.Min(health, stats.maxHealth);
+        OnHealthChanged?.Invoke(health, stats.maxHealth);
     }
 
     void Update(){
-        if(InventoryUI.Instance.GetActiveToolItem().toolType != ToolType.Staff) return;
+        if(stats == null) return;
+        if(InventoryUI.Instance == null) return;
+
+        ItemData activeTool = InventoryUI.Instance.GetActiveToolItem();
+        if(activeTool == null || activeTool.toolType != ToolType.Staff) return;
 
         fireCooldownTimer -= Time.deltaTime;
         if(isDead) return;
@@ -108,45 +104,46 @@ public class PlayerCombat : MonoBehaviour, IDamageable
         PlayerProjectile proj = ProjectilePool.Instance.Get(projectilePrefab, spawnPos);
         if(proj == null) return;
 
-        float finalDamage = RollDamage();
-        bool isCrit = finalDamage > damage;
-
+        float finalDamage = RollDamage(out bool isCrit);
         proj.Setup(aimDirection, finalDamage, isCrit);
         fireCooldownTimer = GetFireCooldown();
     }
 
-    float RollDamage(){
-        float rolled = damage;
-        bool crit = Random.value < critRate;
-        if(crit) rolled *= critDamage;
-        return rolled;
+    float RollDamage(out bool isCrit){
+        isCrit = Random.value < stats.critRate;
+        return isCrit ? stats.damage * stats.critDamage : stats.damage;
     }
 
-    float GetFireCooldown() => baseFireCooldown / Mathf.Max(0.01f, attackSpeed);
+    float GetFireCooldown() => stats.baseFireCooldown / Mathf.Max(0.01f, stats.attackSpeed);
 
     #region HEALTH
     public void TakeDamage(float amount){
-        OnHealthChanged?.Invoke(health, maxHealth);
         if(isDead) return;
-        if(playerLogic != null && isInvincible) return;
+        if(isInvincible) return;
+        if(stats == null) return;
 
         StartCoroutine(IFrame(.75f));
-        amount *= 1 - (defend / 100);
-        health -= amount;
-        health = Mathf.Max(0f, health);
+        amount *= 1f - (stats.defend / 100f);
+        health = Mathf.Max(0f, health - amount);
+
+        OnHealthChanged?.Invoke(health, stats.maxHealth);
 
         if(health <= 0f) Die();
     }
+
     IEnumerator IFrame(float s){
         iframe = true;
         yield return new WaitForSeconds(s);
         iframe = false;
     }
-    bool isInvincible => playerLogic.IsInvincible() || iframe;
+
+    bool isInvincible => iframe || (playerLogic != null && playerLogic.IsInvincible());
 
     public void Heal(float amount){
         if(isDead) return;
-        health = Mathf.Min(maxHealth, health + amount);
+        if(stats == null) return;
+        health = Mathf.Min(stats.maxHealth, health + amount);
+        OnHealthChanged?.Invoke(health, stats.maxHealth);
     }
 
     void Die(){
@@ -157,11 +154,11 @@ public class PlayerCombat : MonoBehaviour, IDamageable
 
     #region GETTERS
     public float Health => health;
-    public float MaxHealth => maxHealth;
-    public float CritRate => critRate;
-    public float CritDamage => critDamage;
-    public float AttackSpeed => attackSpeed;
-    public float Damage => damage;
+    public float MaxHealth => stats != null ? stats.maxHealth : 0f;
+    public float CritRate => stats != null ? stats.critRate : 0f;
+    public float CritDamage => stats != null ? stats.critDamage : 0f;
+    public float AttackSpeed => stats != null ? stats.attackSpeed : 0f;
+    public float Damage => stats != null ? stats.damage : 0f;
     public bool IsDead => isDead;
     #endregion
 }

@@ -6,17 +6,15 @@ public class RangedBehavior : EnemyBehavior
 {
     public GameObject projectilePrefab;
     public float projectileSpeed = 8f;
-    public float projectileDamage = 10f;
     public float fireWindup = 0.3f;
     public float optimalRange = 6f;
     public float retreatRange = 3f;
 
     public override bool OnInRange(Enemy enemy, Transform player, float deltaTime){
-        float dist = Vector2.Distance(enemy.transform.position, player.position);
+        float dist = Enemy.FlatDistance(enemy.transform.position, player.position);
 
         if(dist < retreatRange){
-            Vector2 away = ((Vector2)enemy.transform.position - (Vector2)player.position).normalized;
-            enemy.transform.position += (Vector3)(away * enemy.Data.moveSpeed * deltaTime);
+            enemy.Retreat(player.position, enemy.Data.moveSpeed);
             return true;
         }
 
@@ -41,12 +39,20 @@ public class RangedBehavior : EnemyBehavior
             yield break;
         }
 
-        if(projectilePrefab != null){
-            Vector2 dir = ((Vector2)player.position - (Vector2)enemy.transform.position).normalized;
-            GameObject proj = Object.Instantiate(projectilePrefab, enemy.transform.position, Quaternion.identity);
-            EnemyProjectile ep = proj.GetComponent<EnemyProjectile>();
-            if(ep != null) ep.Setup(dir, projectileSpeed, projectileDamage);
+        if(projectilePrefab == null){
+            Debug.LogWarning("RangedBehavior: projectilePrefab is not assigned!");
+            enemy.EndAttack(attackCooldown);
+            yield break;
         }
+
+        Vector3 dir3 = player.position - enemy.transform.position;
+        dir3.y = 0f;
+        Vector2 dir = dir3.sqrMagnitude > 0.0001f ? new Vector2(dir3.x, dir3.z).normalized : Vector2.up;
+
+        GameObject proj = Object.Instantiate(projectilePrefab, enemy.transform.position, Quaternion.identity);
+        EnemyProjectile ep = proj.GetComponent<EnemyProjectile>();
+        if(ep != null) ep.Setup(dir, projectileSpeed, enemy.Damage);
+        else Debug.LogWarning("RangedBehavior: EnemyProjectile component not found on prefab!");
 
         enemy.EndAttack(attackCooldown);
     }
