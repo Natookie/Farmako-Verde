@@ -28,6 +28,9 @@ public class FloorManager : MonoBehaviour
 
     void Start(){
         if(!generateOnStart) return;
+        if(useFixedSeed) currentSeed = fixedSeed;
+        else currentSeed = Random.Range(1, int.MaxValue);
+
         GenerateFloor();
     }
 
@@ -38,20 +41,27 @@ public class FloorManager : MonoBehaviour
 
         currentDepth++;
 
+        if(CaveRunStats.Instance != null)
+            CaveRunStats.Instance.SetFloorLevel(currentDepth);
+
         currentFloor = new GameObject($"Floor_{currentDepth}");
         currentFloor.transform.SetParent(gridTransform, false);
 
         FloorConfig config = GetConfigForDepth(currentDepth);
 
-        if(useFixedSeed) currentSeed = fixedSeed;
-        else if(currentSeed == 0) currentSeed = Random.Range(1, int.MaxValue);
-
-        Random.InitState(currentSeed);
+        int effectiveSeed = currentSeed + currentDepth * 7919;
+        Random.InitState(effectiveSeed);
 
         Vector3 worldOrigin = gridTransform != null ? gridTransform.position : Vector3.zero;
 
         FloorGenerator generator = currentFloor.AddComponent<FloorGenerator>();
         generator.Generate(config, player, worldOrigin);
+    }
+
+    public void ResetRun(){
+        currentDepth = 0;
+        if(useFixedSeed) currentSeed = fixedSeed;
+        else currentSeed = Random.Range(1, int.MaxValue);
     }
 
     public void SetSeed(int seed){

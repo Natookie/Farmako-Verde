@@ -28,6 +28,9 @@ public class MineralNode : MonoBehaviour, IMineable
         if(mineralData != null && mineralData.lootTable != null)
             mineralData.lootTable.RollAndSpawn(transform.position);
 
+        if(CaveRunStats.Instance != null)
+            CaveRunStats.Instance.AddMineral();
+
         Destroy(gameObject);
     }
 }

@@ -9,6 +9,9 @@ public class FloorGenerator : MonoBehaviour
         RoomPlacer placer = new RoomPlacer();
         List<RoomInfo> rooms = placer.PlaceRooms(config);
 
+        if(CaveRunStats.Instance != null)
+            CaveRunStats.Instance.SetRooms(rooms.Count);
+
         //2. Corridors
         CorridorBuilder builder = new CorridorBuilder();
         HashSet<Vector2Int> floorTiles = builder.BuildCorridors(rooms, config);

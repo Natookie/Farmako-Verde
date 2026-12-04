@@ -26,6 +26,7 @@ public class PlayerCombat : MonoBehaviour, IDamageable
     private bool iframe;
     private PlayerStats stats;
     public event System.Action<float, float> OnHealthChanged;
+    public event System.Action OnDied;
 
     void Awake(){
         playerLogic ??= GetComponent<PlayerLogic>();
@@ -126,6 +127,9 @@ public class PlayerCombat : MonoBehaviour, IDamageable
         amount *= 1f - (stats.defend / 100f);
         health = Mathf.Max(0f, health - amount);
 
+        if(CaveRunStats.Instance != null)
+            CaveRunStats.Instance.AddDamageTaken(amount);
+
         OnHealthChanged?.Invoke(health, stats.maxHealth);
 
         if(health <= 0f) Die();
@@ -147,8 +151,16 @@ public class PlayerCombat : MonoBehaviour, IDamageable
     }
 
     void Die(){
+        if(isDead) return;
         isDead = true;
-        Debug.Log("Player died.");
+
+        if(CaveRunStats.Instance != null)
+            CaveRunStats.Instance.DiscardLoot();
+
+        if(RegionManager.Instance != null && RegionManager.Instance.RegionIsActive("cave"))
+            RegionManager.Instance.Goto_House();
+
+        OnDied?.Invoke();
     }
     #endregion
 
