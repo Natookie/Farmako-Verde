@@ -19,6 +19,7 @@ public class RegionManager : MonoBehaviour
     public void GotoRegion(string dest){
         foreach(GameObject rn in regions){
             if(string.Equals(rn.name, dest, StringComparison.OrdinalIgnoreCase)){
+                bool wasActive = rn.activeSelf;
                 rn.SetActive(true);
                 if(GameManager.Instance){
                     GameManager.Instance.SetRegion(dest);
@@ -26,7 +27,13 @@ public class RegionManager : MonoBehaviour
                 }
 
                 switch(dest){
-                    case "cave": FloorManager.Instance.GenerateFloor(); break;
+                    case "cave":
+                        if(!wasActive){
+                            if(CaveRunStats.Instance != null) CaveRunStats.Instance.ResetRun();
+                            if(FloorManager.Instance != null) FloorManager.Instance.ResetRun();
+                        }
+                        FloorManager.Instance.GenerateFloor();
+                        break;
                     case "village": VillageManager.Instance.HandleVillage(); break;
                     case "house": HouseManager.Instance.HandleHouse(); break;
                 }
@@ -37,11 +44,11 @@ public class RegionManager : MonoBehaviour
         }
     }
 
-    [Button("Village", EButtonEnableMode.Editor)] 
+    [Button("Village", EButtonEnableMode.Editor)]
     public void Goto_Village() => GotoRegion("village");
-    [Button("FarmLand", EButtonEnableMode.Editor)] 
+    [Button("FarmLand", EButtonEnableMode.Editor)]
     public void Goto_House() => GotoRegion("house");
-    [Button("Cave", EButtonEnableMode.Editor)] 
+    [Button("Cave", EButtonEnableMode.Editor)]
     public void Goto_Cave() => GotoRegion("cave");
 
     public bool RegionIsActive(string regionName){

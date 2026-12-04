@@ -64,10 +64,10 @@ MonoBehaviour:
   layout:
     Size:
       X:
-        Raw: 362.5
+        Raw: 352.91357
         Type: 0
       Y:
-        Raw: 106.25
+        Raw: 118.20001
         Type: 0
       Z:
         Raw: 0
@@ -765,6 +765,7 @@ MonoBehaviour:
     amplitude: 0
     frequency: 0
     duration: 0
+  defaultIcon: {fileID: 0}
 --- !u!114 &3152916318513019504
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -833,7 +834,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 40.625, y: 0}
+  m_AnchoredPosition: {x: 46.6, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!23 &8732077180099605361
@@ -861,7 +862,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1982324534783200143, guid: 13d62a71ad8042c46b008af65b7c114e, type: 2}
+  - {fileID: -8232903261261657317, guid: f1eaba59f4eef0646af1d2c27a22cde8, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -913,17 +914,17 @@ MonoBehaviour:
   layout:
     Size:
       X:
-        Raw: 231.25002
+        Raw: 209.71355
         Type: 0
       Y:
-        Raw: 56.250004
+        Raw: 68.20001
         Type: 0
       Z:
         Raw: 0
         Type: 0
     Position:
       X:
-        Raw: 25
+        Raw: 93.20001
         Type: 0
       Y:
         Raw: 0
@@ -1096,8 +1097,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Brilliang
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 13d62a71ad8042c46b008af65b7c114e, type: 2}
-  m_sharedMaterial: {fileID: 1982324534783200143, guid: 13d62a71ad8042c46b008af65b7c114e, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: f1eaba59f4eef0646af1d2c27a22cde8, type: 2}
+  m_sharedMaterial: {fileID: -8232903261261657317, guid: f1eaba59f4eef0646af1d2c27a22cde8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1195,7 +1196,7 @@ Transform:
   m_GameObject: {fileID: 7756085160665830049}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -128.125, y: 0, z: 0}
+  m_LocalPosition: {x: -117.35678, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

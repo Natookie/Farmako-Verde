@@ -242,11 +242,19 @@ public class Enemy : MonoBehaviour, IEnemy
 
     public void TakeDamage(float amount){
         currentHealth -= amount;
+
+        if(CaveRunStats.Instance != null)
+            CaveRunStats.Instance.AddDamageDealt(amount);
+
         if(currentHealth <= 0f) Die();
     }
 
     void Die(){
         if(data != null && data.lootTable != null) data.lootTable.RollAndSpawn(transform.position);
+
+        if(CaveRunStats.Instance != null)
+            CaveRunStats.Instance.AddEnemyKill();
+
         Destroy(gameObject);
     }
 
