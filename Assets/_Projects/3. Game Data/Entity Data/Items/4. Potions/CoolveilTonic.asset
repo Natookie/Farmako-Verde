@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 620a5b7673d336347a5a6bff8811e44f, type: 3}
+  m_Name: CoolveilTonic
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemName: Coolveil Tonic
+  itemDescription: Cools a fever. Tastes like winter.
+  itemIcon: {fileID: 21300000, guid: c99f82b86d79a964b9635d2cf6a6392f, type: 3}
+  category: 4
+  statModifier: {fileID: 0}
+  toolType: 0
+  cropData: {fileID: 0}
+  brewingDuration: 25
+  ritualDuration: 300
+  eggDropPool: {fileID: 0}
+  isStackable: 1
+  maxStackSize: 999
+  sellPrice: 30
+  buyPrice: 0
+  recipe:
+  - ingredient: {fileID: 11400000, guid: 94a70ed2efcce284bb98ba28cc6973d4, type: 2}
+    amount: 1
+  - ingredient: {fileID: 11400000, guid: 0ea6f1b0de05f114d9877028af207714, type: 2}
+    amount: 1
+  itemID: coolveiltonic

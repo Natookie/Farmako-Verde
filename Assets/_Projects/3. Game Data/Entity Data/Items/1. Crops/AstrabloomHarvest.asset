@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 620a5b7673d336347a5a6bff8811e44f, type: 3}
-  m_Name: WheatHarvest
+  m_Name: AstrabloomHarvest
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: WheatHarvest
-  itemDescription: 
-  itemIcon: {fileID: 0}
+  itemName: Astrabloom
+  itemDescription: A rare star-shaped flower. Glows at night.
+  itemIcon: {fileID: 21300000, guid: 6bf78792673dc8e43b34bdf656af886f, type: 3}
   category: 1
   statModifier: {fileID: 0}
   toolType: 0
@@ -27,4 +27,4 @@ MonoBehaviour:
   sellPrice: 0
   buyPrice: 0
   recipe: []
-  itemID: wheatharvest
+  itemID: astrabloomharvest

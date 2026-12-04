@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: _Customer Database
   m_EditorClassIdentifier: Assembly-CSharp::CustomerDatabase
   customerNames:
-  - Customer 1
-  - Customer 2
-  - Customer 3
-  - Customer 4
+  - Kevin
+  - Max
+  - Gaby
+  - Catwyn
   - Customer 5
   - Customer 6
   - Customer 7
