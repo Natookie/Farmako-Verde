@@ -38,8 +38,8 @@ public class PlayerInputHandler : MonoBehaviour
 
     if(Mouse.current != null && !PanelManager.Instance.IsAnyPanelOpen){
             rawScrollY = Mouse.current.scroll.ReadValue().y;
-            if(rawScrollY > 0.01f) scrollDelta = 1;
-            else if(rawScrollY < -0.01f) scrollDelta = -1;
+            if(rawScrollY > 0.01f) scrollDelta = -1;
+            else if(rawScrollY < -0.01f) scrollDelta = 1;
         }
 
         if(IsInputRestricted()){

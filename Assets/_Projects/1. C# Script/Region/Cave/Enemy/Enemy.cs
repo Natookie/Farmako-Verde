@@ -35,6 +35,9 @@ public class Enemy : MonoBehaviour, IEnemy
     public Transform Player => player;
     public float Damage => data != null ? data.damage : 0f;
 
+    public event System.Action OnHit;
+    public event System.Action OnDeath;
+
     void Awake(){
         rb = GetComponent<Rigidbody>();
     }
@@ -49,6 +52,7 @@ public class Enemy : MonoBehaviour, IEnemy
     void Update(){
         if(data == null) return;
         if(player == null) return;
+        if(currentHealth <= 0f) return;
 
         attackCooldownTimer -= Time.deltaTime;
 
@@ -241,10 +245,14 @@ public class Enemy : MonoBehaviour, IEnemy
     }
 
     public void TakeDamage(float amount){
+        if(currentHealth <= 0f) return;
+
         currentHealth -= amount;
 
         if(CaveRunStats.Instance != null)
             CaveRunStats.Instance.AddDamageDealt(amount);
+
+        OnHit?.Invoke();
 
         if(currentHealth <= 0f) Die();
     }
@@ -255,7 +263,12 @@ public class Enemy : MonoBehaviour, IEnemy
         if(CaveRunStats.Instance != null)
             CaveRunStats.Instance.AddEnemyKill();
 
-        Destroy(gameObject);
+        OnDeath?.Invoke();
+
+        if(GetComponentInChildren<EnemyEffect>() == null){
+            Debug.Log("Effect is missing");
+            Destroy(gameObject);
+        }
     }
 
     void OnDrawGizmosSelected(){

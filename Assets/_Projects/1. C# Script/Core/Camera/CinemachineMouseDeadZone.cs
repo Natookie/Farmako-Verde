@@ -82,14 +82,20 @@ public class CinemachineMouseDeadZone : MonoBehaviour
 
         if(Mouse.current == null) return false;
 
+        Vector2 screenCenter = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+        Vector2 mousePosition = Mouse.current.position.ReadValue();
+
+        if(mousePosition.x < 0f || mousePosition.x > Screen.width) return false;
+        if(mousePosition.y < 0f || mousePosition.y > Screen.height) return false;
+
+        Vector2 offset = mousePosition - screenCenter;
+        offset.x = Mathf.Clamp(offset.x, -screenCenter.x, screenCenter.x);
+        offset.y = Mathf.Clamp(offset.y, -screenCenter.y, screenCenter.y);
+
         float halfW = deadZoneHalfWidthPercent * Screen.width;
         float halfH = deadZoneHalfHeightPercent * Screen.height;
         float maxW = maxInputWidthPercent * Screen.width;
         float maxH = maxInputHeightPercent * Screen.height;
-
-        Vector2 screenCenter = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-        Vector2 mousePosition = Mouse.current.position.ReadValue();
-        Vector2 offset = mousePosition - screenCenter;
 
         float absX = Mathf.Abs(offset.x);
         float absY = Mathf.Abs(offset.y);

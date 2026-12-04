@@ -1,0 +1,115 @@
+using UnityEngine;
+using UnityEngine.Playables;
+using System;
+using System.Collections;
+using NaughtyAttributes;
+
+[Serializable]
+public class MenuPanelLink
+{
+    public CoreButton button;
+    public GameObject panel;
+    public GameObject character;
+    public float targetTime;
+}
+
+public class MainMenuUI : MonoBehaviour
+{
+    [Header("MENU LINKS")]
+    [SerializeField] private MenuPanelLink[] links;
+    [SerializeField][Range(0, 2)] private int debugIndex;
+
+    [Header("CAMERA TIMELINE")]
+    [SerializeField] private PlayableDirector cameraDirector;
+    [SerializeField] private float dollyDuration = 0.6f;
+    [SerializeField] private AnimationCurve dollyEase = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+
+    private Coroutine dollyRoutine;
+    private MenuPanelLink currentLink;
+
+    void Start(){
+        if(links == null || links.Length == 0) return;
+
+        currentLink = links[0];
+        ActivateCharacters(currentLink);
+        ActivatePanel(currentLink);
+    }
+
+    void Awake(){
+        if(links == null) return;
+
+        foreach(MenuPanelLink link in links){
+            if(link == null || link.button == null) continue;
+            MenuPanelLink captured = link;
+            link.button.OnClick.AddListener(() => OnLinkClicked(captured));
+        }
+    }
+
+    void OnLinkClicked(MenuPanelLink link){
+        if(link == null) return;
+        if(link == currentLink) return;
+
+        HideAllPanels();
+        ActivateCharacters(link);
+        currentLink = link;
+
+        GoToTime(link.targetTime, () => ActivatePanel(link));
+    }
+
+    void ActivateCharacters(MenuPanelLink target){
+        if(links == null) return;
+        foreach(MenuPanelLink link in links){
+            if(link == null || link.character == null) continue;
+            link.character.SetActive(link == target);
+        }
+    }
+
+    void ActivatePanel(MenuPanelLink target){
+        if(links == null) return;
+        foreach(MenuPanelLink link in links){
+            if(link == null || link.panel == null) continue;
+            link.panel.SetActive(link == target);
+        }
+    }
+
+    void HideAllPanels(){
+        if(links == null) return;
+        foreach(MenuPanelLink link in links){
+            if(link == null || link.panel == null) continue;
+            link.panel.SetActive(false);
+        }
+    }
+
+    void GoToTime(float targetTime, Action onComplete){
+        if(cameraDirector == null){
+            onComplete?.Invoke();
+            return;
+        }
+
+        if(dollyRoutine != null) StopCoroutine(dollyRoutine);
+        dollyRoutine = StartCoroutine(DollyTo(targetTime, onComplete));
+    }
+
+    IEnumerator DollyTo(float targetTime, Action onComplete){
+        float startTime = (float)cameraDirector.time;
+        float t = 0f;
+
+        while(t < 1f){
+            t += Time.unscaledDeltaTime / Mathf.Max(0.01f, dollyDuration);
+            float e = dollyEase.Evaluate(Mathf.Clamp01(t));
+
+            cameraDirector.time = Mathf.Lerp(startTime, targetTime, e);
+            cameraDirector.Evaluate();
+            yield return null;
+        }
+
+        cameraDirector.time = targetTime;
+        cameraDirector.Evaluate();
+        dollyRoutine = null;
+
+        onComplete?.Invoke();
+    }
+
+    [Button("Set Camera")]
+    void DebugOnLinkClicked() => OnLinkClicked(links[debugIndex]);
+}

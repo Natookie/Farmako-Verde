@@ -12,11 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f317caa0f83719a4a8802a49b3c53d50, type: 3}
   m_Name: Loot_Slime
   m_EditorClassIdentifier: Assembly-CSharp::LootTable
-  drops:
-  - item: {fileID: 11400000, guid: 654654a0e95974e4cba5df882a8902b7, type: 2}
-    dropChance: 1
-    minAmount: 2
-    maxAmount: 5
+  drops: []
   minCurrency: 0
   maxCurrency: 0
   scatterRadius: 0.6
+  spawnHeight: 0.5

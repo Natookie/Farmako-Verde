@@ -10,7 +10,7 @@ public class PlayerCombat : MonoBehaviour, IDamageable
 
     [Header("RANGED")]
     [SerializeField] private PlayerProjectile projectilePrefab;
-    [SerializeField] private Transform firePoint;
+    [SerializeField] private float spawnOffset = 0.6f;
 
     #pragma warning disable CS0414
     [Header("QUICK DEBUG")]
@@ -95,12 +95,10 @@ public class PlayerCombat : MonoBehaviour, IDamageable
     }
 
     void Fire(){
-        if(projectilePrefab == null){
-            Debug.LogWarning("No projectile prefab assigned!");
-            return;
-        }
+        if(projectilePrefab == null) return;
 
-        Vector3 spawnPos = firePoint != null ? firePoint.position : transform.position;
+        Vector3 aim3 = new Vector3(aimDirection.x, 0f, aimDirection.y);
+        Vector3 spawnPos = transform.position + aim3 * spawnOffset;
 
         PlayerProjectile proj = ProjectilePool.Instance.Get(projectilePrefab, spawnPos);
         if(proj == null) return;

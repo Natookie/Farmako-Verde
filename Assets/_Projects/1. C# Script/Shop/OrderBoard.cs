@@ -65,6 +65,7 @@ public class OrderBoard : MonoBehaviour, IInteractable
 
     void HandleOrderSpawning(){
         if(orderCount >= currentSlots) return;
+        if(isSpawnRollActive) return;
 
         nextSpawnTimer -= Time.deltaTime;
         if(nextSpawnTimer > 0f) return;
@@ -81,6 +82,11 @@ public class OrderBoard : MonoBehaviour, IInteractable
     }
 
     void RollForSpawn(){
+        if(!isActiveAndEnabled){
+            isSpawnRollActive = false;
+            return;
+        }
+
         if(orderCount >= currentSlots){
             isSpawnRollActive = false;
             return;
@@ -148,7 +154,7 @@ public class OrderBoard : MonoBehaviour, IInteractable
         }
 
         List<ItemData> availableItems = itemDatabase.GetItemsByCategory(orderCategory);
-        if(availableItems.Count == 0){
+        if(availableItems == null || availableItems.Count == 0){
             Debug.LogWarning($"No items found in category: {orderCategory}");
             return;
         }
@@ -169,7 +175,11 @@ public class OrderBoard : MonoBehaviour, IInteractable
 
             if(showDebug) Debug.Log($"Order created: {randomItem.itemName} for {customerName} (${randomItem.sellPrice})");
         }
-        else Debug.LogWarning("OrderList component not found on instantiated prefab!");
+        else{
+            Debug.LogWarning("OrderList component not found on instantiated prefab!");
+            Destroy(newOrder);
+            orderCount--;
+        }
     }
 
     public void CompleteOrder(OrderList order){
@@ -178,7 +188,9 @@ public class OrderBoard : MonoBehaviour, IInteractable
         if(activeOrders.Contains(order)){
             activeOrders.Remove(order);
             orderCount--;
-            GameManager.Instance.AddBicol(order.GetPrice());
+
+            if(GameManager.Instance != null)
+                GameManager.Instance.AddBicol(order.GetPrice());
 
             if(showDebug) Debug.Log($"Order completed! +${order.GetPrice()}");
 
@@ -256,27 +268,41 @@ public class OrderBoard : MonoBehaviour, IInteractable
     }
 
     public void LoadFromSave(int level, int slots, float timer, List<OrderSaveData> orders){
+        CancelInvoke(nameof(RollForSpawn));
+        isSpawnRollActive = false;
+        currentSpawnRoll = 0;
+
         foreach(OrderList order in activeOrders)
             if(order != null) Destroy(order.gameObject);
         activeOrders.Clear();
 
-        upgradeLevel = level;
-        currentSlots = slots;
-        nextSpawnTimer = timer;
+        upgradeLevel = Mathf.Clamp(level, 0, 2);
+        currentSlots = Mathf.Max(1, slots);
+        nextSpawnTimer = Mathf.Max(1f, timer);
+
+        if(orderListPrefab == null || orderParent == null){
+            orderCount = 0;
+            return;
+        }
 
         if(orders == null) orders = new List<OrderSaveData>();
 
         foreach(OrderSaveData orderData in orders){
+            if(orderData == null) continue;
+
             GameObject newOrder = Instantiate(orderListPrefab, orderParent);
             newOrder.name = "OrderList";
 
             OrderList orderList = newOrder.GetComponent<OrderList>();
-            if(orderList != null){
-                Sprite icon = ResolveItemIcon(orderData.orderName);
-                orderList.SetOrderItem(orderData.customerName, orderData.orderName, orderData.orderPrice, icon);
-                orderList.SetOrderData(null, this);
-                activeOrders.Add(orderList);
+            if(orderList == null){
+                Destroy(newOrder);
+                continue;
             }
+
+            Sprite icon = ResolveItemIcon(orderData.orderName);
+            orderList.SetOrderItem(orderData.customerName, orderData.orderName, orderData.orderPrice, icon);
+            orderList.SetOrderData(null, this);
+            activeOrders.Add(orderList);
         }
 
         orderCount = activeOrders.Count;
@@ -300,6 +326,15 @@ public class OrderBoard : MonoBehaviour, IInteractable
         return null;
     }
 
-    void IInteractable.Interact() => PanelManager.Instance.ToggleOrderBoard();
-    void OnDestroy() => activeOrders.Clear();
+    void IInteractable.Interact(){
+        if(PanelManager.Instance != null)
+            PanelManager.Instance.ToggleOrderBoard();
+    }
+
+    void OnDestroy(){
+        if(Instance == this) Instance = null;
+        CancelInvoke(nameof(RollForSpawn));
+        activeOrders.Clear();
+        isSpawnRollActive = false;
+    }
 }

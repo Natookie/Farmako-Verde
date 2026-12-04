@@ -16,7 +16,7 @@ public class CameraRelativeBillboard : MonoBehaviour
 
     void Start(){
         sr = GetComponent<SpriteRenderer>();
-        sr.sortingOrder = 0;
+        if(sr != null) sr.sortingOrder = 0;
     }
 
     void OnEnable(){

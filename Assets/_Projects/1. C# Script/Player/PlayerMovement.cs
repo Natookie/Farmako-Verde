@@ -37,6 +37,7 @@ public class PlayerMovement : MonoBehaviour
 
     public bool IsInvincible => isDashing;
     public bool IsSprinting => isSprinting;
+    public float FlatSpeed => rb != null ? new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z).magnitude : 0f;
 
     [Button("Load Base Stats", EButtonEnableMode.Always)]
     public void LoadBaseStats(){

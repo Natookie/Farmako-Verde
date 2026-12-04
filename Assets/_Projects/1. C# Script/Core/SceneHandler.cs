@@ -10,7 +10,7 @@ public class SceneHandler : MonoBehaviour
     [Header("SCENES")]
     [SerializeField] private string primarySceneName = "Menu";
     [SerializeField] private string secondarySceneName = "Game";
-    [SerializeField] private bool startWithPrimary = true;
+    [SerializeField] private bool startWithMainMenu = true;
 
     #pragma warning disable CS0414
     [Header("QUICK DEBUG")]
@@ -51,9 +51,9 @@ public class SceneHandler : MonoBehaviour
         }
         _secondaryScene = SceneManager.GetSceneByName(secondarySceneName);
 
-        SetSceneActive(_primaryScene, startWithPrimary);
-        SetSceneActive(_secondaryScene, !startWithPrimary);
-        isPrimaryActive = startWithPrimary;
+        SetSceneActive(_primaryScene, startWithMainMenu);
+        SetSceneActive(_secondaryScene, !startWithMainMenu);
+        isPrimaryActive = startWithMainMenu;
 
         _scenesLoaded = true;
         isLoading = false;
