@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 620a5b7673d336347a5a6bff8811e44f, type: 3}
+  m_Name: WarbloodElixir
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  itemName: Warblood Elixir
+  itemDescription: Hit harder for a short while. Yell optional.
+  itemIcon: {fileID: 21300000, guid: 75a47f042cfbc3241bf0d88131c13669, type: 3}
+  category: 4
+  statModifier: {fileID: 0}
+  toolType: 0
+  cropData: {fileID: 0}
+  brewingDuration: 25
+  ritualDuration: 300
+  eggDropPool: {fileID: 0}
+  isStackable: 1
+  maxStackSize: 999
+  sellPrice: 290
+  buyPrice: 0
+  recipe:
+  - ingredient: {fileID: 11400000, guid: 912e5bd33e7cafd4199d96ecf5ca0075, type: 2}
+    amount: 1
+  - ingredient: {fileID: 11400000, guid: 4516294a5489b5b40ae3bcabc9ab700a, type: 2}
+    amount: 1
+  - ingredient: {fileID: 11400000, guid: cafb8be140950074fbe82546a30285e9, type: 2}
+    amount: 1
+  itemID: warbloodelixir

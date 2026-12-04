@@ -10,21 +10,21 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 620a5b7673d336347a5a6bff8811e44f, type: 3}
-  m_Name: WheatSeed
+  m_Name: VelloraSeed
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: WheatSeed
-  itemDescription: 
-  itemIcon: {fileID: 21300000, guid: 5ea7d4e5ff77bc84f92da86370741478, type: 3}
+  itemName: Vellora Seed
+  itemDescription: Grows in 2 days. Water it daily.
+  itemIcon: {fileID: 21300000, guid: 3d7f1bc27d1e4f042be1944989cf0060, type: 3}
   category: 1
   statModifier: {fileID: 0}
   toolType: 0
-  cropData: {fileID: 11400000, guid: af45637ba330adc4a90de904825c0fc5, type: 2}
+  cropData: {fileID: 11400000, guid: c6a61b1a53836dd459bb6cb078816217, type: 2}
   brewingDuration: 0
   ritualDuration: 300
   eggDropPool: {fileID: 0}
   isStackable: 1
   maxStackSize: 999
   sellPrice: 0
-  buyPrice: 0
+  buyPrice: 12
   recipe: []
-  itemID: wheatseed
+  itemID: velloraseed

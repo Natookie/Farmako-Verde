@@ -10,8 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9fb40a685800ff14c931ec7972deef98, type: 3}
-  m_Name: Other Guy
+  m_Name: Marco
   m_EditorClassIdentifier: Assembly-CSharp::Speaker
-  speakerName: Other Guy
-  portraits:
-  - {fileID: 21300000, guid: f0c7ad7504717c342a385dd24f025ba3, type: 3}
+  speakerName: Marco
+  portraits: []

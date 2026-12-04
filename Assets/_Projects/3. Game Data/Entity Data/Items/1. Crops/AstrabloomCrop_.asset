@@ -10,15 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fa4f3c2574169354483f177a5d300d3c, type: 3}
-  m_Name: _WheatCrop
+  m_Name: AstrabloomCrop_
   m_EditorClassIdentifier: Assembly-CSharp::CropData
-  cropName: WheatHarvest
-  seedItem: {fileID: 11400000, guid: 3442d987c39d1594fb8232cc68861fa6, type: 2}
-  harvestItem: {fileID: 11400000, guid: 008a9c60705c60a46b4ccf66388e3313, type: 2}
+  cropName: Astrabloom
+  seedItem: {fileID: 11400000, guid: cf17f005363f7f144a0058c05dbf958b, type: 2}
+  harvestItem: {fileID: 11400000, guid: 0fc1e1fa0b535a240a1111e072919dad, type: 2}
   stageMaterials:
   - {fileID: 2100000, guid: b7ba6f20c1db0444ab8919dd213a52ab, type: 2}
   - {fileID: 2100000, guid: fbaa90711e5b6a741b25efd846c04b93, type: 2}
-  - {fileID: 2100000, guid: 9c2cb538ad79e31408a7a786e0286bcf, type: 2}
+  - {fileID: 2100000, guid: fbaa90711e5b6a741b25efd846c04b93, type: 2}
   daysPerStage: 010000000100000001000000
   harvestYieldMin: 1
-  harvestYieldMax: 3
+  harvestYieldMax: 1
