@@ -89,8 +89,15 @@ public class ItemPickup : MonoBehaviour
     }
 
     void FinishCollect(){
-        if(itemData != null && InventoryManager.Instance != null)
+        if(itemData == null) return;
+
+        if(RegionManager.Instance != null && RegionManager.Instance.RegionIsActive("cave")){
+            if(CaveRunStats.Instance != null)
+                CaveRunStats.Instance.AddLoot(itemData.itemName, amount);
+        }
+        else if(InventoryManager.Instance != null){
             InventoryManager.Instance.AddItem(itemData.itemName, amount);
+        }
 
         Destroy(gameObject);
     }

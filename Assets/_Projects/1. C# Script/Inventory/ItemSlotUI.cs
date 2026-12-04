@@ -155,4 +155,9 @@ public class ItemSlotUI : MonoBehaviour
                 break;
         }
     }
+
+    public void SetCountText(string text){
+        overrideCountText = text;
+        if(Application.isPlaying) TryApplyVisuals();
+    }
 }
