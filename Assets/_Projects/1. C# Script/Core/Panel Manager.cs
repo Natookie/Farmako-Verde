@@ -86,7 +86,7 @@ public class PanelManager : MonoBehaviour
         foreach(Panel panel in panels){
             if(panel.panelObj == null) continue;
             if(panel.panelObj.activeSelf){
-                panel.panelObj.SetActive(false);
+                ClosePanel(panel.panelName, panel.panelObj);
                 OnPanelToggled?.Invoke(panel.panelName, false);
             }
         }
@@ -96,7 +96,7 @@ public class PanelManager : MonoBehaviour
     public void CloseCurrentPanel(){
         if(currentOpenPanel != null){
             string name = currentPanelName;
-            currentOpenPanel.SetActive(false);
+            ClosePanel(name, currentOpenPanel);
             OnPanelToggled?.Invoke(name, false);
             UpdatePanelState();
         }
@@ -104,9 +104,18 @@ public class PanelManager : MonoBehaviour
 
     void SetPanelActive(string panelName, GameObject panel, bool active){
         if(panel.activeSelf == active) return;
-        panel.SetActive(active);
+
+        if(active) panel.SetActive(true);
+        else ClosePanel(panelName, panel);
+
         UpdatePanelState();
         OnPanelToggled?.Invoke(panelName, active);
+    }
+
+    void ClosePanel(string panelName, GameObject panel){
+        PanelAnimator animator = panel.GetComponent<PanelAnimator>();
+        if(animator != null) animator.CloseAndDisable();
+        else panel.SetActive(false);
     }
 
     public void ToggleOrderBoard() => TogglePanel("OrderBoard");

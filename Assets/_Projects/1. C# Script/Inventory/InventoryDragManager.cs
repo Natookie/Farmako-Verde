@@ -109,7 +109,11 @@ public class InventoryDragManager : MonoBehaviour
             return;
         }
 
-        inventoryUI.AssignFlexFromGhost(slot.Index, ghostItemData);
+        if(!inventoryUI.AssignFlexFromGhost(slot.Index, ghostItemData)){
+            Cancel();
+            return;
+        }
+
         StartCoroutine(DestroyGhost());
         inventoryUI.ClearSelection();
     }

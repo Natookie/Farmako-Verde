@@ -37,7 +37,7 @@ public class InventoryUI : MonoBehaviour
     [SerializeField] private TextBlock panelCategory;
     [SerializeField] private TextBlock panelCount;
 
-    [Header("STARTER TOOL [DEBUG]")]
+    [Header("HOTBAR DEFAULTS [DEBUG]")]
     [SerializeField] private ItemData staff;
     [SerializeField] private ItemData pickaxe;
     [SerializeField] private ItemData hoe;
@@ -83,8 +83,6 @@ public class InventoryUI : MonoBehaviour
     void Start(){
         IM = InventoryManager.Instance;
 
-        StartCoroutine(SeedStarterItems());
-
         toolHotbar[0] = staff;
         toolHotbar[1] = pickaxe;
         toolHotbar[2] = hoe;
@@ -92,44 +90,29 @@ public class InventoryUI : MonoBehaviour
         flexHotbar[0] = wheatSeed;
 
         activePet = dog;
-        activePetName = "(empty)";
+        activePetName = activePet != null ? activePet.itemName : "(empty)";
 
+        if(PanelManager.Instance != null) PanelManager.Instance.OnPanelToggled += HandlePanelToggled;
+        if(IM != null) IM.OnInventoryChanged += HandleInventoryChanged;
+        if(activePet != null && PlayerStatsProvider.Instance != null)
+        PlayerStatsProvider.Instance.SetPetModifier(activePet.statModifier, activePet.itemName);
+
+        ShowCharacterPanel();
+        StartCoroutine(DelayedUpdate());
+    }
+
+    IEnumerator DelayedUpdate(){
+        yield return new WaitForEndOfFrame();
         UpdateUI();
         RefreshActiveItems();
         UpdateHotbarUI();
-
-        if(PanelManager.Instance != null)
-            PanelManager.Instance.OnPanelToggled += HandlePanelToggled;
-
-        if(IM != null)
-            IM.OnInventoryChanged += HandleInventoryChanged;
-
-        ShowCharacterPanel();
     }
 
     void OnDestroy(){
         if(PanelManager.Instance != null)
             PanelManager.Instance.OnPanelToggled -= HandlePanelToggled;
 
-        if(IM != null)
-            IM.OnInventoryChanged -= HandleInventoryChanged;
-    }
-
-    IEnumerator SeedStarterItems(){
-        yield return new WaitForEndOfFrame();
-        if(IM != null){
-            AddStarterIfMissing(staff);
-            AddStarterIfMissing(pickaxe);
-            AddStarterIfMissing(hoe);
-            AddStarterIfMissing(wateringCan);
-            AddStarterIfMissing(wheatSeed);
-        }
-    }
-
-    void AddStarterIfMissing(ItemData item){
-        if(item == null) return;
-        if(IM.GetItemQuantity(item.itemName) > 0) return;
-        IM.AddItem(item.itemName, 1);
+        if(IM != null) IM.OnInventoryChanged -= HandleInventoryChanged;
     }
 
     void HandlePanelToggled(string panelName, bool isOpen){
@@ -143,9 +126,29 @@ public class InventoryUI : MonoBehaviour
     }
 
     void HandleInventoryChanged(){
+        PruneEmptyFlexEntries();
+        UpdateHotbarUI();
+        RefreshInUseBorders();
+
         if(PanelManager.Instance == null) return;
         if(PanelManager.Instance.currentPanelName != "Inventory") return;
         UpdateUI();
+    }
+
+    void PruneEmptyFlexEntries(){
+        if(IM == null) return;
+
+        bool changed = false;
+        for(int i = 0; i < flexHotbar.Length; i++){
+            ItemData item = flexHotbar[i];
+            if(item == null) continue;
+            if(IM.GetItemQuantity(item.itemName) > 0) continue;
+
+            flexHotbar[i] = null;
+            changed = true;
+        }
+
+        if(changed) RefreshActiveItems();
     }
 
     void CacheOriginalBorders(){
@@ -251,6 +254,9 @@ public class InventoryUI : MonoBehaviour
         ItemData item = slot.ItemData;
         if(item == null) return;
 
+        bool wasSelected = selectedSlot == slot;
+        SelectSlot(slot);
+
         if(item.category == ItemCategory.Special){
             EquipPet(item);
             return;
@@ -261,12 +267,10 @@ public class InventoryUI : MonoBehaviour
             return;
         }
 
-        if(selectedSlot == slot){
+        if(wasSelected){
             if(InventoryDragManager.Instance != null) InventoryDragManager.Instance.HandleSlotClicked(slot);
             return;
         }
-
-        SelectSlot(slot);
 
         if(item.toolType != ToolType.None){
             int index = ToolTypeToIndex(item.toolType);
@@ -276,6 +280,11 @@ public class InventoryUI : MonoBehaviour
             toolHotbar[index] = item;
             UpdateHotbarUI();
             RefreshInUseBorders();
+            return;
+        }
+
+        if(CanGoInFlex(item) && !IsItemInFlex(item)){
+            TryAddToEmptyFlex(item);
             return;
         }
     }
@@ -322,13 +331,30 @@ public class InventoryUI : MonoBehaviour
         }
     }
 
-    public void AssignFlexFromGhost(int index, ItemData item){
-        if(item == null) return;
-        if(index < 0 || index >= flexHotbar.Length) return;
+    public bool AssignFlexFromGhost(int index, ItemData item){
+        if(item == null) return false;
+        if(index < 0 || index >= flexHotbar.Length) return false;
 
-        flexHotbar[index] = item;
+        int existingIndex = IndexOfFlex(item);
+
+        if(existingIndex == index) return false;
+
+        if(existingIndex >= 0){
+            ItemData displaced = flexHotbar[index];
+            flexHotbar[index] = item;
+            flexHotbar[existingIndex] = displaced;
+        }
+        else flexHotbar[index] = item;
+
         UpdateHotbarUI();
         RefreshInUseBorders();
+        return true;
+    }
+
+    int IndexOfFlex(ItemData item){
+        for(int i = 0; i < flexHotbar.Length; i++)
+            if(flexHotbar[i] == item) return i;
+        return -1;
     }
 
     int ToolTypeToIndex(ToolType type){
@@ -348,6 +374,10 @@ public class InventoryUI : MonoBehaviour
 
         activePet = item;
         activePetName = item.itemName;
+
+        if(PlayerStatsProvider.Instance != null)
+            PlayerStatsProvider.Instance.SetPetModifier(item.statModifier, item.itemName);
+
         UpdateHotbarUI();
         RefreshInUseBorders();
     }
@@ -384,7 +414,10 @@ public class InventoryUI : MonoBehaviour
                 slotView.itemCountText.Text = IM.GetItemQuantity(item.itemName).ToString();
                 slotView.itemIcon.SetImage(item.itemIcon);
             }
-            else slotView.itemCountText.Text = "";
+            else{
+                slotView.itemCountText.Text = "";
+                slotView.itemIcon.SetImage((Sprite)null);
+            }
 
             UIBlock2D block = view.GetComponent<UIBlock2D>();
             if(block != null){
@@ -406,7 +439,10 @@ public class InventoryUI : MonoBehaviour
                 slotView.itemCountText.Text = IM.GetItemQuantity(item.itemName).ToString();
                 slotView.itemIcon.SetImage(item.itemIcon);
             }
-            else slotView.itemCountText.Text = "";
+            else{
+                slotView.itemCountText.Text = "";
+                slotView.itemIcon.SetImage((Sprite)null);
+            }
 
             UIBlock2D block = view.GetComponent<UIBlock2D>();
             if(block != null){
@@ -419,7 +455,7 @@ public class InventoryUI : MonoBehaviour
             SlotItemView petView = petHotBar.Visuals as SlotItemView;
             if(petView != null){
                 petView.itemCountText.Text = "";
-                if(activePet != null) petView.itemIcon.SetImage(activePet.itemIcon);
+                petView.itemIcon.SetImage(activePet != null ? activePet.itemIcon : (Sprite)null);
                 UIBlock2D block = petHotBar.GetComponent<UIBlock2D>();
                 if(block != null) block.Border.Color = activePet != null ? petEquippedBorderColor : petOriginalBorder;
             }

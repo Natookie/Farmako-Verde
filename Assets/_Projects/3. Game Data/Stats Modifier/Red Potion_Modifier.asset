@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a8e379cecdbb61469c11fe33b6685f9, type: 3}
   m_Name: Red Potion_Modifier
   m_EditorClassIdentifier: Assembly-CSharp::PlayerStatModifier
-  flatMaxHealth: 45
-  percentMaxHealth: 23
+  flatMaxHealth: 0
+  percentMaxHealth: 0
   flatDefend: 1
   percentDefend: 0
-  flatDamage: 2
+  flatDamage: 12
   percentDamage: 0
   flatAttackSpeed: 3
   percentAttackSpeed: 0

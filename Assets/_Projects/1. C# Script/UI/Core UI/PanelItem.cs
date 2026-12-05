@@ -11,10 +11,11 @@ public class PanelItem : MonoBehaviour, IPanelAnimatable
     [SerializeField] private float animDuration = 0.3f;
 
     [Header("LOCKED STATE")]
-    [SerializeField, ReadOnly] private Vector2 originalPosition;
-    [SerializeField, ReadOnly] private Vector3 originalScale = Vector3.one;
-    [SerializeField, ReadOnly] private Vector2 targetPosition;
-    [SerializeField, ReadOnly] private Vector3 targetScale = Vector3.one;
+    [SerializeField] private Vector2 originalPosition;
+    [SerializeField] private Vector2 targetPosition;
+    [Space(5)]
+    [SerializeField] private Vector3 originalScale = Vector3.one;
+    [SerializeField] private Vector3 targetScale = Vector3.one;
 
     private AnimationHandle moveHandle;
     private AnimationHandle scaleHandle;
@@ -103,16 +104,16 @@ public class PanelItem : MonoBehaviour, IPanelAnimatable
     }
 
     #region EDITOR HELPERS
-    [Button("CAPTURE ORIGINAL")]
-    public void CaptureOriginalsEditor(){
-        if(block == null) block = GetComponent<UIBlock2D>();
-        CaptureOriginals();
-    }
-
     [Button("CAPTURE TARGET")]
     public void CaptureTargetsEditor(){
         if(block == null) block = GetComponent<UIBlock2D>();
         CaptureTargets();
+    }
+
+    [Button("CAPTURE ORIGINAL")]
+    public void CaptureOriginalsEditor(){
+        if(block == null) block = GetComponent<UIBlock2D>();
+        CaptureOriginals();
     }
 
     [Button("SNAP TO TARGET")]

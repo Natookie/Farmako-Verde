@@ -24,6 +24,9 @@ public class MainMenuUI : MonoBehaviour
     [SerializeField] private float dollyDuration = 0.6f;
     [SerializeField] private AnimationCurve dollyEase = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
+    [Header("PANEL REVEAL")]
+    [SerializeField][Range(0f, 1f)] private float panelRevealPercent = 0.6f;
+
     private Coroutine dollyRoutine;
     private MenuPanelLink currentLink;
 
@@ -68,7 +71,12 @@ public class MainMenuUI : MonoBehaviour
         if(links == null) return;
         foreach(MenuPanelLink link in links){
             if(link == null || link.panel == null) continue;
-            link.panel.SetActive(link == target);
+            if(link == target){
+                OpenPanel(link.panel);
+            }
+            else{
+                ClosePanel(link.panel);
+            }
         }
     }
 
@@ -76,8 +84,29 @@ public class MainMenuUI : MonoBehaviour
         if(links == null) return;
         foreach(MenuPanelLink link in links){
             if(link == null || link.panel == null) continue;
-            link.panel.SetActive(false);
+            ClosePanel(link.panel);
         }
+    }
+
+    void OpenPanel(GameObject panel){
+        if(panel == null) return;
+
+        if(!panel.activeSelf){
+            panel.SetActive(true);
+            return;
+        }
+
+        PanelAnimator animator = panel.GetComponent<PanelAnimator>();
+        if(animator != null) animator.PlayEnter();
+    }
+
+    void ClosePanel(GameObject panel){
+        if(panel == null) return;
+        if(!panel.activeSelf) return;
+
+        PanelAnimator animator = panel.GetComponent<PanelAnimator>();
+        if(animator != null) animator.CloseAndDisable();
+        else panel.SetActive(false);
     }
 
     void GoToTime(float targetTime, Action onComplete){
@@ -93,13 +122,21 @@ public class MainMenuUI : MonoBehaviour
     IEnumerator DollyTo(float targetTime, Action onComplete){
         float startTime = (float)cameraDirector.time;
         float t = 0f;
+        bool panelRevealed = false;
 
         while(t < 1f){
             t += Time.unscaledDeltaTime / Mathf.Max(0.01f, dollyDuration);
-            float e = dollyEase.Evaluate(Mathf.Clamp01(t));
+            float rawT = Mathf.Clamp01(t);
+            float e = dollyEase.Evaluate(rawT);
 
             cameraDirector.time = Mathf.Lerp(startTime, targetTime, e);
             cameraDirector.Evaluate();
+
+            if(!panelRevealed && rawT >= panelRevealPercent){
+                panelRevealed = true;
+                onComplete?.Invoke();
+            }
+
             yield return null;
         }
 
@@ -107,7 +144,7 @@ public class MainMenuUI : MonoBehaviour
         cameraDirector.Evaluate();
         dollyRoutine = null;
 
-        onComplete?.Invoke();
+        if(!panelRevealed) onComplete?.Invoke();
     }
 
     [Button("Set Camera")]
