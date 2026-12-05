@@ -8,6 +8,10 @@ public class PlayerCombat : MonoBehaviour, IDamageable
     [Header("RUNTIME STATS")]
     [SerializeField] private float health;
 
+    [Header("REGEN")]
+    [SerializeField] private float regenDelay = 5f;
+    [SerializeField] private float regenPercentPerSecond = 0.02f;
+
     [Header("RANGED")]
     [SerializeField] private PlayerProjectile projectilePrefab;
     [SerializeField] private float spawnOffset = 0.6f;
@@ -18,6 +22,7 @@ public class PlayerCombat : MonoBehaviour, IDamageable
     [ShowIf("enableDebugInfo")] public bool isDead;
     [ShowIf("enableDebugInfo")] public float fireCooldownTimer;
     [ShowIf("enableDebugInfo")] public Vector2 aimDirection;
+    [ShowIf("enableDebugInfo")] public float timeSinceLastDamage;
     #pragma warning restore CS0414
 
     [Header("REFERENCES")]
@@ -32,6 +37,7 @@ public class PlayerCombat : MonoBehaviour, IDamageable
         playerLogic ??= GetComponent<PlayerLogic>();
         isDead = false;
         fireCooldownTimer = 0f;
+        timeSinceLastDamage = float.MaxValue;
     }
 
     void Start(){
@@ -58,6 +64,8 @@ public class PlayerCombat : MonoBehaviour, IDamageable
     }
 
     void Update(){
+        TickRegen();
+
         if(stats == null) return;
         if(InventoryUI.Instance == null) return;
 
@@ -70,6 +78,22 @@ public class PlayerCombat : MonoBehaviour, IDamageable
 
         HandleAim();
         HandleAttack();
+    }
+
+    void TickRegen(){
+        if(isDead) return;
+        if(stats == null) return;
+        if(health >= stats.maxHealth) return;
+
+        if(RegionManager.Instance != null && RegionManager.Instance.RegionIsActive("cave"))
+            return;
+
+        timeSinceLastDamage += Time.deltaTime;
+        if(timeSinceLastDamage < regenDelay) return;
+
+        float regenAmount = stats.maxHealth * regenPercentPerSecond * Time.deltaTime;
+        health = Mathf.Min(stats.maxHealth, health + regenAmount);
+        OnHealthChanged?.Invoke(health, stats.maxHealth);
     }
 
     void HandleAim(){
@@ -124,6 +148,7 @@ public class PlayerCombat : MonoBehaviour, IDamageable
         StartCoroutine(IFrame(.75f));
         amount *= 1f - (stats.defend / 100f);
         health = Mathf.Max(0f, health - amount);
+        timeSinceLastDamage = 0f;
 
         if(CaveRunStats.Instance != null)
             CaveRunStats.Instance.AddDamageTaken(amount);

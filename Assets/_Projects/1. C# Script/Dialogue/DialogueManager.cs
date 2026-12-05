@@ -1,7 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections;
+using System.Collections.Generic;
 using Nova;
+using TMPro;
 
 public class DialogueManager : MonoBehaviour
 {
@@ -21,17 +23,35 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private float periodDelayMultiplier = 5f;
     [SerializeField] private float tildeDelayMultiplier = 8f;
 
+    [Header("POP EFFECT")]
+    [SerializeField] private bool enablePop = true;
+    [SerializeField] private float popStartScale = 1.6f;
+    [SerializeField] private float popDuration = 0.12f;
+
+    private class ActivePop{
+        public int charIndex;
+        public float timer;
+    }
+
     private DialogueNode currentNode;
     private string fullText;
     private int revealIndex;
     private float revealTimer;
     private bool isRevealing;
 
+    private TMP_Text tmpText;
+    private readonly List<ActivePop> activePops = new List<ActivePop>();
+
     void Awake(){
         if(Instance == null) Instance = this;
         else{
             Destroy(gameObject);
             return;
+        }
+
+        if(dialogueText != null){
+            tmpText = dialogueText.GetComponent<TMP_Text>();
+            if(tmpText == null) tmpText = dialogueText.GetComponentInChildren<TMP_Text>();
         }
     }
 
@@ -42,6 +62,14 @@ public class DialogueManager : MonoBehaviour
 
         if(Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
             HandleLeftClick();
+    }
+
+    void LateUpdate(){
+        if(dialoguePanel == null || !dialoguePanel.activeSelf) return;
+        if(tmpText == null) return;
+        if(activePops.Count == 0) return;
+
+        TickPops();
     }
 
     public void StartDialogue(DialogueGraph graph){
@@ -77,10 +105,52 @@ public class DialogueManager : MonoBehaviour
         revealIndex = 0;
         revealTimer = 0f;
         isRevealing = true;
-        dialogueText.Text = "";
+
+        ClearPops();
+
+        if(tmpText != null){
+            tmpText.text = fullText;
+            tmpText.maxVisibleCharacters = 0;
+            tmpText.ForceMeshUpdate();
+        }
+        else dialogueText.Text = "";
     }
 
     void TickReveal(){
+        if(tmpText == null){
+            FallbackReveal();
+            return;
+        }
+
+        int total = tmpText.textInfo.characterCount;
+        if(tmpText.maxVisibleCharacters >= total){
+            tmpText.maxVisibleCharacters = total;
+            isRevealing = false;
+            return;
+        }
+
+        revealTimer -= Time.deltaTime;
+        if(revealTimer > 0f) return;
+
+        int visible = tmpText.maxVisibleCharacters;
+
+        if(visible >= total){
+            isRevealing = false;
+            return;
+        }
+
+        int sourceIndex = tmpText.textInfo.characterInfo[visible].index;
+        char c = sourceIndex < fullText.Length ? fullText[sourceIndex] : ' ';
+
+        visible++;
+        tmpText.maxVisibleCharacters = visible;
+
+        if(enablePop) TriggerPop(visible - 1);
+
+        revealTimer = GetCharDelay(c);
+    }
+
+    void FallbackReveal(){
         if(revealIndex >= fullText.Length){
             dialogueText.Text = fullText;
             isRevealing = false;
@@ -115,13 +185,75 @@ public class DialogueManager : MonoBehaviour
     }
 
     bool IsTextFullyRevealed(){
+        if(tmpText != null) return !isRevealing && tmpText.maxVisibleCharacters >= tmpText.textInfo.characterCount;
         return !isRevealing && dialogueText.Text == fullText;
     }
 
     void SkipReveal(){
-        revealIndex = fullText.Length;
-        dialogueText.Text = fullText;
+        if(tmpText != null){
+            tmpText.maxVisibleCharacters = tmpText.textInfo.characterCount;
+        }
+        else{
+            revealIndex = fullText.Length;
+            dialogueText.Text = fullText;
+        }
+
         isRevealing = false;
+        ClearPops();
+    }
+    #endregion
+
+    #region POP
+    void TriggerPop(int charIndex){
+        activePops.Add(new ActivePop{ charIndex = charIndex, timer = 0f });
+    }
+
+    void TickPops(){
+        tmpText.ForceMeshUpdate();
+
+        float dt = Time.deltaTime;
+
+        for(int i = activePops.Count - 1; i >= 0; i--){
+            ActivePop pop = activePops[i];
+            pop.timer += dt;
+
+            float t = Mathf.Clamp01(pop.timer / Mathf.Max(0.01f, popDuration));
+
+            if(t >= 1f){
+                activePops.RemoveAt(i);
+                continue;
+            }
+
+            float scale = Mathf.Lerp(popStartScale, 1f, t);
+            ApplyCharScale(pop.charIndex, scale);
+        }
+
+        tmpText.UpdateVertexData(TMP_VertexDataUpdateFlags.Vertices);
+    }
+
+    void ApplyCharScale(int charIndex, float scale){
+        if(tmpText == null) return;
+        if(charIndex < 0 || charIndex >= tmpText.textInfo.characterCount) return;
+
+        TMP_TextInfo textInfo = tmpText.textInfo;
+        TMP_CharacterInfo charInfo = textInfo.characterInfo[charIndex];
+        if(!charInfo.isVisible) return;
+
+        int materialIndex = charInfo.materialReferenceIndex;
+        int vertexIndex = charInfo.vertexIndex;
+        Vector3[] vertices = textInfo.meshInfo[materialIndex].vertices;
+
+        Vector3 center = (vertices[vertexIndex] + vertices[vertexIndex + 2]) * 0.5f;
+
+        for(int i = 0; i < 4; i++){
+            Vector3 offset = vertices[vertexIndex + i] - center;
+            vertices[vertexIndex + i] = center + offset * scale;
+        }
+    }
+
+    void ClearPops(){
+        activePops.Clear();
+        if(tmpText != null) tmpText.UpdateVertexData(TMP_VertexDataUpdateFlags.Vertices);
     }
     #endregion
 
@@ -178,6 +310,7 @@ public class DialogueManager : MonoBehaviour
     void EndDialogue(){
         dialoguePanel.SetActive(false);
         ClearChoices();
+        ClearPops();
         currentNode = null;
         fullText = "";
         revealIndex = 0;

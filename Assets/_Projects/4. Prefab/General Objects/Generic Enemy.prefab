@@ -63,7 +63,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: eeb6a0d1115630041829546d81445dfd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -84,7 +84,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 1
+  m_SortingOrder: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   m_Color: {r: 1, g: 0.5288607, b: 0.028301895, a: 1}
   m_FlipX: 0
@@ -187,12 +187,9 @@ MonoBehaviour:
   billboardSmoothTime: 0
   facePlayer: 1
   flipInsteadOfRotate: 1
-  orderScale: 100
-  baseOrder: 0
-  dynamicSorting: 0
+  invertRotation: 1
   targetYaw: 0
   facingRight: 0
-  currentSortingOrder: 0
 --- !u!114 &-2141753098330575544
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -205,6 +202,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 133153992ad460343b45372bc333b9ef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyEffect
+  sourceMaterial: {fileID: 2100000, guid: eeb6a0d1115630041829546d81445dfd, type: 2}
+  colorProperty: _SpriteColor
+  opacityProperty: _Opacity
   hitColor: {r: 1, g: 0.3, b: 0.3, a: 1}
   flashInDuration: 0.05
   flashHoldDuration: 0.05

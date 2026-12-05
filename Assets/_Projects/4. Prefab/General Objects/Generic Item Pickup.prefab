@@ -60,7 +60,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: eeb6a0d1115630041829546d81445dfd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -109,6 +109,11 @@ MonoBehaviour:
   bobSpeed: 3
   pickupDelay: 0.5
   lifetime: 60
+  pickupHeight: 0.8
+  collectAccel: 30
+  collectStartSpeed: 2
+  collectSnapDistance: 0.15
+  collectShrinkDuration: 0.15
 --- !u!135 &3774347093467136173
 SphereCollider:
   m_ObjectHideFlags: 0

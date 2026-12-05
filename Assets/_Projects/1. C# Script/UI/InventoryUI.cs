@@ -17,18 +17,25 @@ public class InventoryUI : MonoBehaviour
     [Header("HOTBAR")]
     [SerializeField] private ItemView[] toolsBar = new ItemView[4];
     [SerializeField] private ItemView[] flexBar = new ItemView[6];
+    [SerializeField] private ItemView petHotBar;
     [SerializeField] private Color selectedBorderColor = Color.green;
     [SerializeField] private Color inUseBorderColor = new Color(0.3f, 1f, 0.3f);
+    [SerializeField] private Color petEquippedBorderColor = new Color(0.9f, 0.8f, 0.3f);
     [Space(10)]
     [ReadOnly] public ToolType activeToolType;
     [ReadOnly] public int activeFlexSlot;
     [ReadOnly] public string activeToolName;
     [ReadOnly] public string activeFlexName;
+    [ReadOnly] public string activePetName;
 
     [Header("ITEM DETAILS")]
     [SerializeField] private GameObject itemDetailPanel;
     [SerializeField] private GameObject characterDetailPanel;
     [SerializeField] private ItemStatsUI itemStatsUI;
+
+    [Header("PANEL DETAILS")]
+    [SerializeField] private TextBlock panelCategory;
+    [SerializeField] private TextBlock panelCount;
 
     [Header("STARTER TOOL [DEBUG]")]
     [SerializeField] private ItemData staff;
@@ -37,6 +44,8 @@ public class InventoryUI : MonoBehaviour
     [SerializeField] private ItemData wateringCan;
     [Space(10)]
     [SerializeField] private ItemData wheatSeed;
+    [Space(10)]
+    [SerializeField] private ItemData dog;
 
     private static readonly ToolType[] toolSlots = {
         ToolType.Staff,
@@ -48,9 +57,11 @@ public class InventoryUI : MonoBehaviour
 
     private Color[] toolsOriginalBorder;
     private Color[] flexOriginalBorder;
+    private Color petOriginalBorder;
 
     private ItemData[] toolHotbar = new ItemData[4];
     private ItemData[] flexHotbar = new ItemData[6];
+    private ItemData activePet;
 
     private InventoryManager IM;
     private List<ItemSlotUI> spawnedSlots = new List<ItemSlotUI>();
@@ -79,6 +90,9 @@ public class InventoryUI : MonoBehaviour
         toolHotbar[2] = hoe;
         toolHotbar[3] = wateringCan;
         flexHotbar[0] = wheatSeed;
+
+        activePet = dog;
+        activePetName = "(empty)";
 
         UpdateUI();
         RefreshActiveItems();
@@ -148,6 +162,11 @@ public class InventoryUI : MonoBehaviour
             UIBlock2D block = flexBar[i].GetComponent<UIBlock2D>();
             if(block != null) flexOriginalBorder[i] = block.Border.Color;
         }
+
+        if(petHotBar != null){
+            UIBlock2D block = petHotBar.GetComponent<UIBlock2D>();
+            if(block != null) petOriginalBorder = block.Border.Color;
+        }
     }
 
     public void SetCategory(ItemCategory value){
@@ -155,6 +174,9 @@ public class InventoryUI : MonoBehaviour
         currentCategory = value;
         ClearSelection();
         UpdateUI();
+
+        panelCategory.Text = value.ToString();
+        panelCount.Text = $"{spawnedSlots.Count} items";
     }
 
     public void UpdateUI(){
@@ -228,6 +250,11 @@ public class InventoryUI : MonoBehaviour
         if(slot == null) return;
         ItemData item = slot.ItemData;
         if(item == null) return;
+
+        if(item.category == ItemCategory.Special){
+            EquipPet(item);
+            return;
+        }
 
         if(Keyboard.current != null && Keyboard.current.shiftKey.isPressed){
             if(CanGoInFlex(item)) TryAddToEmptyFlex(item);
@@ -311,6 +338,21 @@ public class InventoryUI : MonoBehaviour
     }
     #endregion
 
+    #region PET
+    public ItemData ActivePet => activePet;
+
+    public void EquipPet(ItemData item){
+        if(item == null) return;
+        if(item.category != ItemCategory.Special) return;
+        if(activePet == item) return;
+
+        activePet = item;
+        activePetName = item.itemName;
+        UpdateHotbarUI();
+        RefreshInUseBorders();
+    }
+    #endregion
+
     #region HOTBAR
     public void SelectTool(int index){
         if(index < 0 || index >= toolSlots.Length) return;
@@ -372,6 +414,16 @@ public class InventoryUI : MonoBehaviour
                 block.Border.Color = isActive ? selectedBorderColor : flexOriginalBorder[i];
             }
         }
+
+        if(petHotBar != null){
+            SlotItemView petView = petHotBar.Visuals as SlotItemView;
+            if(petView != null){
+                petView.itemCountText.Text = "";
+                if(activePet != null) petView.itemIcon.SetImage(activePet.itemIcon);
+                UIBlock2D block = petHotBar.GetComponent<UIBlock2D>();
+                if(block != null) block.Border.Color = activePet != null ? petEquippedBorderColor : petOriginalBorder;
+            }
+        }
     }
 
     void RefreshInUseBorders(){
@@ -382,6 +434,8 @@ public class InventoryUI : MonoBehaviour
     }
 
     bool IsItemInUse(ItemData item){
+        if(item == activePet) return true;
+
         if(item.toolType != ToolType.None){
             int idx = ToolTypeToIndex(item.toolType);
             if(idx >= 0 && toolHotbar[idx] == item) return true;
@@ -403,6 +457,8 @@ public class InventoryUI : MonoBehaviour
         int flexIdx = activeFlexSlot - 5;
         ItemData flex = (flexIdx >= 0 && flexIdx < flexHotbar.Length) ? flexHotbar[flexIdx] : null;
         activeFlexName = flex?.itemName ?? "(empty)";
+
+        activePetName = activePet?.itemName ?? "(empty)";
     }
 
     public ItemData ActiveTool => GetActiveToolItem();

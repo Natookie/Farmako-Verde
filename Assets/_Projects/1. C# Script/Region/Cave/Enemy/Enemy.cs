@@ -249,10 +249,9 @@ public class Enemy : MonoBehaviour, IEnemy
 
         currentHealth -= amount;
 
-        if(CaveRunStats.Instance != null)
-            CaveRunStats.Instance.AddDamageDealt(amount);
-
+        if(CaveRunStats.Instance != null) CaveRunStats.Instance.AddDamageDealt(amount);
         OnHit?.Invoke();
+        CameraController.Instance.Shake();
 
         if(currentHealth <= 0f) Die();
     }

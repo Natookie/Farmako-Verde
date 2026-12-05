@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 
 public class FloorGenerator : MonoBehaviour
-{
+{   
     public void Generate(FloorConfig config, GameObject player, Vector3 worldOrigin){
 
         //1. Rooms

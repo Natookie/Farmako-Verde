@@ -5,6 +5,11 @@ using NaughtyAttributes;
 [RequireComponent(typeof(SpriteRenderer))]
 public class EnemyEffect : MonoBehaviour
 {
+    [Header("MATERIAL")]
+    [SerializeField] private Material sourceMaterial;
+    [SerializeField] private string colorProperty = "_SpriteColor";
+    [SerializeField] private string opacityProperty = "_Opacity";
+
     [Header("HIT FLASH")]
     [SerializeField] private Color hitColor = new Color(1f, 0.3f, 0.3f, 1f);
     [SerializeField] private float flashInDuration = 0.05f;
@@ -29,7 +34,9 @@ public class EnemyEffect : MonoBehaviour
     [ReadOnly] public bool isDead;
 
     private Enemy enemy;
+    private Material runtimeMaterial;
     private Color baseColor;
+    private float baseOpacity = 1f;
     private Coroutine flashRoutine;
     private int bounceCount;
 
@@ -39,6 +46,20 @@ public class EnemyEffect : MonoBehaviour
         if(enemy == null) enemy = GetComponentInParent<Enemy>();
 
         baseColor = spriteRenderer != null ? spriteRenderer.color : Color.white;
+
+        if(sourceMaterial != null){
+            runtimeMaterial = new Material(sourceMaterial);
+            if(spriteRenderer != null) spriteRenderer.material = runtimeMaterial;
+
+            if(runtimeMaterial.HasProperty(colorProperty))
+                baseColor = runtimeMaterial.GetColor(colorProperty);
+
+            if(runtimeMaterial.HasProperty(opacityProperty))
+                baseOpacity = runtimeMaterial.GetFloat(opacityProperty);
+        }
+        else{
+            Debug.LogWarning($"{name}: sourceMaterial is not assigned. EnemyEffect won't render.", this);
+        }
 
         if(enemy != null){
             enemy.OnHit += HandleHit;
@@ -51,39 +72,44 @@ public class EnemyEffect : MonoBehaviour
             enemy.OnHit -= HandleHit;
             enemy.OnDeath -= HandleDeath;
         }
+
+        if(runtimeMaterial != null){
+            Destroy(runtimeMaterial);
+            runtimeMaterial = null;
+        }
     }
 
     void HandleHit(){
         if(isDead) return;
-        if(spriteRenderer == null) return;
+        if(runtimeMaterial == null) return;
 
         if(flashRoutine != null) StopCoroutine(flashRoutine);
         flashRoutine = StartCoroutine(FlashRoutine());
     }
 
     IEnumerator FlashRoutine(){
+        Color currentColor = GetColor();
         float t = 0f;
-        Color start = spriteRenderer.color;
 
         while(t < 1f){
             t += Time.deltaTime / Mathf.Max(0.01f, flashInDuration);
-            spriteRenderer.color = Color.Lerp(start, hitColor, Mathf.Clamp01(t));
+            SetColor(Color.Lerp(currentColor, hitColor, Mathf.Clamp01(t)));
             yield return null;
         }
 
-        spriteRenderer.color = hitColor;
+        SetColor(hitColor);
         yield return new WaitForSeconds(flashHoldDuration);
 
         t = 0f;
-        Color from = spriteRenderer.color;
+        Color from = GetColor();
 
         while(t < 1f){
             t += Time.deltaTime / Mathf.Max(0.01f, flashOutDuration);
-            spriteRenderer.color = Color.Lerp(from, baseColor, Mathf.Clamp01(t));
+            SetColor(Color.Lerp(from, baseColor, Mathf.Clamp01(t)));
             yield return null;
         }
 
-        spriteRenderer.color = baseColor;
+        SetColor(baseColor);
         flashRoutine = null;
     }
 
@@ -96,7 +122,7 @@ public class EnemyEffect : MonoBehaviour
             flashRoutine = null;
         }
 
-        if(spriteRenderer != null) spriteRenderer.color = baseColor;
+        SetColor(baseColor);
 
         StartCoroutine(DeathRoutine());
     }
@@ -104,28 +130,29 @@ public class EnemyEffect : MonoBehaviour
     IEnumerator DeathRoutine(){
         ApplyDeathKnockback();
 
-        Color from = spriteRenderer != null ? spriteRenderer.color : baseColor;
+        Color from = GetColor();
         float t = 0f;
 
         while(t < 1f){
-            t += Time.deltaTime / Mathf.Max(0.01f, 0.15f);
-            if(spriteRenderer != null) spriteRenderer.color = Color.Lerp(from, deathColor, Mathf.Clamp01(t));
+            t += Time.deltaTime / 0.15f;
+            SetColor(Color.Lerp(from, deathColor, Mathf.Clamp01(t)));
             yield return null;
         }
 
-        if(spriteRenderer != null) spriteRenderer.color = deathColor;
+        SetColor(deathColor);
 
         yield return new WaitForSeconds(Random.Range(deathWaitRange.x, deathWaitRange.y));
 
         t = 0f;
-        Color fadeFrom = spriteRenderer != null ? spriteRenderer.color : deathColor;
+        float fadeFrom = GetOpacity();
 
         while(t < 1f){
             t += Time.deltaTime / Mathf.Max(0.01f, deathFadeDuration);
-            Color c = Color.Lerp(fadeFrom, new Color(fadeFrom.r, fadeFrom.g, fadeFrom.b, 0f), Mathf.Clamp01(t));
-            if(spriteRenderer != null) spriteRenderer.color = c;
+            SetOpacity(Mathf.Lerp(fadeFrom, 0f, Mathf.Clamp01(t)));
             yield return null;
         }
+
+        SetOpacity(0f);
 
         Destroy(enemy != null ? enemy.gameObject : gameObject);
     }
@@ -160,4 +187,28 @@ public class EnemyEffect : MonoBehaviour
         vel.y = Mathf.Abs(vel.y) * deathBounceDamping;
         body.linearVelocity = new Vector3(vel.x * deathBounceDamping, vel.y, vel.z * deathBounceDamping);
     }
+
+    #region MATERIAL HELPERS
+    Color GetColor(){
+        if(runtimeMaterial != null && runtimeMaterial.HasProperty(colorProperty))
+            return runtimeMaterial.GetColor(colorProperty);
+        return baseColor;
+    }
+
+    void SetColor(Color c){
+        if(runtimeMaterial != null && runtimeMaterial.HasProperty(colorProperty))
+            runtimeMaterial.SetColor(colorProperty, c);
+    }
+
+    float GetOpacity(){
+        if(runtimeMaterial != null && runtimeMaterial.HasProperty(opacityProperty))
+            return runtimeMaterial.GetFloat(opacityProperty);
+        return baseOpacity;
+    }
+
+    void SetOpacity(float v){
+        if(runtimeMaterial != null && runtimeMaterial.HasProperty(opacityProperty))
+            runtimeMaterial.SetFloat(opacityProperty, v);
+    }
+    #endregion
 }

@@ -13,10 +13,11 @@ MonoBehaviour:
   m_Name: Loot_Golem
   m_EditorClassIdentifier: Assembly-CSharp::LootTable
   drops:
-  - item: {fileID: 11400000, guid: 654654a0e95974e4cba5df882a8902b7, type: 2}
+  - item: {fileID: 11400000, guid: cafb8be140950074fbe82546a30285e9, type: 2}
     dropChance: 1
-    minAmount: 2
-    maxAmount: 5
+    minAmount: 1
+    maxAmount: 1
   minCurrency: 0
   maxCurrency: 0
   scatterRadius: 0.6
+  spawnHeight: 0.5

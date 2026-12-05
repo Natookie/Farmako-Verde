@@ -10,25 +10,21 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 620a5b7673d336347a5a6bff8811e44f, type: 3}
-  m_Name: Blue Potion
+  m_Name: Dog
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: Blue Potion
-  itemDescription: ts is a blue potion
-  itemIcon: {fileID: 21300000, guid: 985809cb46638a7479131547c49c90a3, type: 3}
-  category: 4
-  statModifier: {fileID: 0}
+  itemName: Dog
+  itemDescription: a dog
+  itemIcon: {fileID: 21300000, guid: 670f26f7b8b29ba449e09612b11fc502, type: 3}
+  category: 7
+  statModifier: {fileID: 11400000, guid: 03bae36e077ad85499fb5efac6925fda, type: 2}
   toolType: 0
   cropData: {fileID: 0}
-  brewingDuration: 25
+  brewingDuration: 0
   ritualDuration: 300
   eggDropPool: {fileID: 0}
-  isStackable: 1
+  isStackable: 0
   maxStackSize: 999
-  sellPrice: 1
+  sellPrice: 0
   buyPrice: 0
-  recipe:
-  - ingredient: {fileID: 11400000, guid: 654654a0e95974e4cba5df882a8902b7, type: 2}
-    amount: 1
-  - ingredient: {fileID: 11400000, guid: b49a75c0d16b3b54ebcedf3a5abc07fc, type: 2}
-    amount: 1
-  itemID: blue_potion
+  recipe: []
+  itemID: dog

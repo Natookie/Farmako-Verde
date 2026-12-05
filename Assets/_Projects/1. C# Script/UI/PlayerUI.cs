@@ -4,11 +4,13 @@ using Nova;
 
 public class PlayerUI : MonoBehaviour
 {
-    [Header("REFERENCES")]
+    [Header("UI")]
+    [SerializeField] private GameObject staminaContainer;
     [SerializeField] private UIBlock2D staminaFill;
     [Space(10)]
     [SerializeField] private UIBlock2D healthFill;
     [SerializeField] private UIBlock2D healthDelayFill;
+    [SerializeField] private TextBlock healthText;
 
     [Header("ANIMATION")]
     [SerializeField] private float delayHoldTime = 0.25f;
@@ -16,6 +18,7 @@ public class PlayerUI : MonoBehaviour
 
     public void UpdateStamina(float stamina, float maxStamina){
         float fillAmount = Mathf.Clamp01(stamina / maxStamina);
+        staminaContainer.SetActive(fillAmount < 1);
         staminaFill.Size.X.Percent = fillAmount;
     }
 
@@ -23,6 +26,7 @@ public class PlayerUI : MonoBehaviour
         float targetFill = Mathf.Clamp01(health / maxHealth);
 
         float currentFill = healthFill.Size.X.Percent;
+        healthText.Text = $"{health}/{maxHealth}";
         if(Mathf.Approximately(targetFill, currentFill)) return;
 
         StopAllCoroutines();

@@ -12,7 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f317caa0f83719a4a8802a49b3c53d50, type: 3}
   m_Name: Loot_SkeletonKnight
   m_EditorClassIdentifier: Assembly-CSharp::LootTable
-  drops: []
+  drops:
+  - item: {fileID: 11400000, guid: 4516294a5489b5b40ae3bcabc9ab700a, type: 2}
+    dropChance: 1
+    minAmount: 2
+    maxAmount: 4
   minCurrency: 0
   maxCurrency: 0
   scatterRadius: 0.6

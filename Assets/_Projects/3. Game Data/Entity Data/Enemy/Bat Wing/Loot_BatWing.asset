@@ -12,7 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f317caa0f83719a4a8802a49b3c53d50, type: 3}
   m_Name: Loot_BatWing
   m_EditorClassIdentifier: Assembly-CSharp::LootTable
-  drops: []
+  drops:
+  - item: {fileID: 11400000, guid: 1fe4520b09c48d74690fd1f96c594ee7, type: 2}
+    dropChance: 1
+    minAmount: 1
+    maxAmount: 4
   minCurrency: 0
   maxCurrency: 0
   scatterRadius: 0.6

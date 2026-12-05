@@ -9,16 +9,11 @@ public class PlayerRelativeBillboard : MonoBehaviour
     [Header("FACING")]
     [SerializeField] private bool facePlayer = true;
     [SerializeField] private bool flipInsteadOfRotate = true;
-
-    [Header("SORTING")]
-    [SerializeField] private float orderScale = 100f;
-    [SerializeField] private int baseOrder = 0;
-    [SerializeField] private bool dynamicSorting = true;
+    [SerializeField] private bool invertRotation = false;
 
     [Header("QUICK DEBUG")]
     [ReadOnly] public float targetYaw;
     [ReadOnly] public bool facingRight;
-    [ReadOnly] public int currentSortingOrder;
 
     private float yawVelocity;
     private SpriteRenderer sr;
@@ -37,18 +32,14 @@ public class PlayerRelativeBillboard : MonoBehaviour
         CameraBasis.Refresh();
         targetYaw = CameraBasis.Yaw;
 
+        if(invertRotation) targetYaw += 180f;
+
         float currentY = transform.eulerAngles.y;
         float smoothedY = Mathf.SmoothDampAngle(currentY, targetYaw, ref yawVelocity, billboardSmoothTime);
 
         transform.rotation = Quaternion.Euler(0f, smoothedY, 0f);
 
         if(facePlayer) UpdateFacing();
-
-        if(dynamicSorting && CameraBasis.Camera != null){
-            float depth = Vector3.Dot(transform.position - CameraBasis.Camera.position, CameraBasis.Camera.forward);
-            currentSortingOrder = baseOrder + Mathf.RoundToInt(-depth * orderScale);
-            sr.sortingOrder = currentSortingOrder;
-        }
     }
 
     void UpdateFacing(){
