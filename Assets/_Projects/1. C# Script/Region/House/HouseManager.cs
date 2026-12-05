@@ -5,7 +5,6 @@ public class HouseManager : MonoBehaviour
     public static HouseManager Instance {get; private set;}
 
     [Header("REFERENCES")]
-    [SerializeField] private CinemachineMouseDeadZone cameraControl;
     [SerializeField] private bool showDebug;
 
     void Awake(){
@@ -17,12 +16,11 @@ public class HouseManager : MonoBehaviour
     }
 
     public void HandleHouse(){
-        if(cameraControl == null){
-            if(showDebug) Debug.LogWarning("HouseManager: cameraControl is not assigned.");
-            return;
-        }
+        var cam = CameraController.Instance;
+        if(cam == null || cam.OrbitalCamera == null) return;
 
-        cameraControl.ResetToDefault();
-        cameraControl.SetOrbitFrozen(true);
+        cam.SetTargetOffsetInstant(Vector3.zero);
+        cam.OrbitalCamera.ResetToDefault();
+        cam.OrbitalCamera.SetOrbitFrozen(true);
     }
 }

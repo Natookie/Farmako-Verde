@@ -18,6 +18,12 @@ public class PlayerInputHandler : MonoBehaviour
     [ReadOnly] public int toolIndexPressed = -1;
     [ReadOnly] public int flexSlotPressed = -1;
 
+    void Update(){
+        if(Keyboard.current.jKey.wasPressedThisFrame) RegionManager.Instance.GotoRegion("village");
+        if(Keyboard.current.kKey.wasPressedThisFrame) RegionManager.Instance.GotoRegion("house");
+        if(Keyboard.current.lKey.wasPressedThisFrame) RegionManager.Instance.GotoRegion("cave");
+    }
+
     public void Poll(){
         dashPressed = false;
         interactPressed = false;
@@ -36,7 +42,7 @@ public class PlayerInputHandler : MonoBehaviour
         tabPressed = Keyboard.current.tabKey.wasPressedThisFrame;
         altPressed = Keyboard.current.leftAltKey.wasPressedThisFrame || Keyboard.current.rightAltKey.wasPressedThisFrame;
 
-    if(Mouse.current != null && !PanelManager.Instance.IsAnyPanelOpen){
+        if(Mouse.current != null && !PanelManager.Instance.IsAnyPanelOpen){
             rawScrollY = Mouse.current.scroll.ReadValue().y;
             if(rawScrollY > 0.01f) scrollDelta = -1;
             else if(rawScrollY < -0.01f) scrollDelta = 1;
@@ -53,7 +59,7 @@ public class PlayerInputHandler : MonoBehaviour
         if(Keyboard.current.aKey.isPressed) movementInput.x -= 1f;
         if(Keyboard.current.dKey.isPressed) movementInput.x += 1f;
 
-        dashPressed = Mouse.current.rightButton.wasPressedThisFrame;
+        dashPressed = Keyboard.current.leftShiftKey.wasPressedThisFrame;
 
         if(Keyboard.current.digit1Key.wasPressedThisFrame) toolIndexPressed = 0;
         if(Keyboard.current.digit2Key.wasPressedThisFrame) toolIndexPressed = 1;

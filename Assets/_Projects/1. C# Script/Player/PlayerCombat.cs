@@ -27,6 +27,7 @@ public class PlayerCombat : MonoBehaviour, IDamageable
 
     [Header("REFERENCES")]
     [SerializeField] private PlayerLogic playerLogic;
+    [SerializeField] private PlayerUI playerUI;
 
     private bool iframe;
     private PlayerStats stats;
@@ -177,13 +178,11 @@ public class PlayerCombat : MonoBehaviour, IDamageable
         if(isDead) return;
         isDead = true;
 
-        if(CaveRunStats.Instance != null)
-            CaveRunStats.Instance.DiscardLoot();
-
-        if(RegionManager.Instance != null && RegionManager.Instance.RegionIsActive("cave"))
-            RegionManager.Instance.Goto_House();
+        if(CaveRunStats.Instance != null) CaveRunStats.Instance.DiscardLoot();
 
         OnDied?.Invoke();
+        CameraController.Instance.SetTargetOffset(new Vector3(0f, 20f, 0f), 6f);
+        playerUI.ShowDeathPanel(true);
     }
     #endregion
 

@@ -30,8 +30,6 @@ public class PlayerAnimation : MonoBehaviour
     private Vector3 baseVisualPosition;
     private Vector3 baseVisualScale;
 
-    public float ExternalSpeed { get; set; } = -1f;
-
     void Awake(){
         if(movement == null) movement = GetComponentInParent<PlayerMovement>();
         if(visual == null) visual = transform;
@@ -41,7 +39,9 @@ public class PlayerAnimation : MonoBehaviour
     }
 
     void LateUpdate(){
-        float speed = GetSpeed();
+        if(movement == null) return;
+
+        float speed = movement.FlatSpeed;
         float speedFactor = Mathf.Clamp01(speed / Mathf.Max(0.01f, maxSpeed));
         float moving = speed > walkSpeedThreshold ? 1f : 0f;
 
@@ -63,10 +63,5 @@ public class PlayerAnimation : MonoBehaviour
         scale.y = baseVisualScale.y * (1f + squash);
         scale.x = baseVisualScale.x * (1f - squash * scaleSquash);
         visual.localScale = scale;
-    }
-
-    float GetSpeed(){
-        if(ExternalSpeed >= 0f) return ExternalSpeed;
-        return movement != null ? movement.FlatSpeed : 0f;
     }
 }

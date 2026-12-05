@@ -5,6 +5,11 @@ using NaughtyAttributes;
 
 public class CinemachineMouseDeadZone : MonoBehaviour
 {
+    public enum CameraMoveMode { DeadZone, RightMouseDrag }
+
+    [Header("MODE")]
+    [SerializeField] private CameraMoveMode moveMode = CameraMoveMode.DeadZone;
+
     [Header("REFERENCES")]
     [SerializeField] private CinemachineOrbitalFollow orbitalFollow;
 
@@ -21,6 +26,10 @@ public class CinemachineMouseDeadZone : MonoBehaviour
     [SerializeField] private float verticalSpeed = 90f;
     [SerializeField] private bool invertVertical;
 
+    [Header("RIGHT MOUSE DRAG")]
+    [SerializeField] private float dragHorizontalSpeed = 0.25f;
+    [SerializeField] private float dragVerticalSpeed = 0.25f;
+
     [Header("ARROW ROTATION")]
     [SerializeField] private bool enableArrowKeys = true;
     [SerializeField] private float arrowKeySpeed = 90f;
@@ -28,10 +37,12 @@ public class CinemachineMouseDeadZone : MonoBehaviour
     [Header("FREEZE")]
     [ReadOnly] public bool isFrozen;
     [ReadOnly] public bool isMouseDriving;
+    [ReadOnly] public bool isDragging;
     [ReadOnly] public float defaultHorizontal;
     [ReadOnly] public float defaultVertical;
 
     private bool hasCapturedDefault;
+    private Vector2 lastDragPosition;
 
     void Start() => CaptureDefault();
 
@@ -43,6 +54,8 @@ public class CinemachineMouseDeadZone : MonoBehaviour
     }
 
     public void SetOrbitFrozen(bool frozen) => isFrozen = frozen;
+    public void SetMoveMode(CameraMoveMode mode) => moveMode = mode;
+    public CameraMoveMode MoveMode => moveMode;
 
     public void ResetToDefault(){
         if(orbitalFollow == null) return;
@@ -64,6 +77,12 @@ public class CinemachineMouseDeadZone : MonoBehaviour
 
         float dt = Time.deltaTime;
 
+        if(moveMode == CameraMoveMode.DeadZone) TickDeadZone(dt);
+        else                                    TickRightMouseDrag(dt);
+    }
+
+    #region DEAD ZONE MODE
+    void TickDeadZone(float dt){
         if(TryGetMouseInput(out float mouseHorizontal, out float mouseVertical)){
             isMouseDriving = true;
             ApplyAxes(mouseHorizontal, mouseVertical, dt);
@@ -112,6 +131,46 @@ public class CinemachineMouseDeadZone : MonoBehaviour
 
         return true;
     }
+    #endregion
+
+    #region RIGHT MOUSE DRAG MODE
+    void TickRightMouseDrag(float dt){
+        if(Mouse.current == null){
+            isMouseDriving = false;
+            isDragging = false;
+            return;
+        }
+
+        bool rightPressed = Mouse.current.rightButton.isPressed;
+        Vector2 mousePosition = Mouse.current.position.ReadValue();
+
+        if(!rightPressed){
+            isDragging = false;
+            isMouseDriving = false;
+            lastDragPosition = mousePosition;
+            return;
+        }
+
+        if(!isDragging){
+            isDragging = true;
+            isMouseDriving = true;
+            lastDragPosition = mousePosition;
+            return;
+        }
+
+        Vector2 delta = mousePosition - lastDragPosition;
+        lastDragPosition = mousePosition;
+
+        if(delta.sqrMagnitude < 0.0001f) return;
+
+        float horizontal = delta.x * dragHorizontalSpeed;
+        float vertical = delta.y * dragVerticalSpeed;
+
+        if(invertVertical) vertical *= -1f;
+
+        ApplyAxesRaw(horizontal, vertical);
+    }
+    #endregion
 
     bool TryGetArrowInput(out float horizontal, out float vertical){
         horizontal = 0f;
@@ -130,14 +189,18 @@ public class CinemachineMouseDeadZone : MonoBehaviour
     }
 
     void ApplyAxes(float horizontalInput, float verticalInput, float dt){
-        var horizontalAxis = orbitalFollow.HorizontalAxis;
-        var verticalAxis = orbitalFollow.VerticalAxis;
-
         float hSpeed = isMouseDriving ? horizontalSpeed : arrowKeySpeed;
         float vSpeed = isMouseDriving ? verticalSpeed : arrowKeySpeed;
 
-        horizontalAxis.Value += horizontalInput * hSpeed * dt;
-        verticalAxis.Value += verticalInput * vSpeed * dt;
+        ApplyAxesRaw(horizontalInput * hSpeed * dt, verticalInput * vSpeed * dt);
+    }
+
+    void ApplyAxesRaw(float horizontalDelta, float verticalDelta){
+        var horizontalAxis = orbitalFollow.HorizontalAxis;
+        var verticalAxis = orbitalFollow.VerticalAxis;
+
+        horizontalAxis.Value += horizontalDelta;
+        verticalAxis.Value += verticalDelta;
 
         if(horizontalAxis.Wrap){
             float range = horizontalAxis.Range.y - horizontalAxis.Range.x;
@@ -155,6 +218,7 @@ public class CinemachineMouseDeadZone : MonoBehaviour
     void OnGUI(){
         if(!showDeadZoneGizmo) return;
         if(isFrozen) return;
+        if(moveMode != CameraMoveMode.DeadZone) return;
 
         float halfW = deadZoneHalfWidthPercent * Screen.width;
         float halfH = deadZoneHalfHeightPercent * Screen.height;

@@ -5,7 +5,6 @@ public class VillageManager : MonoBehaviour
     public static VillageManager Instance {get; private set;}
 
     [Header("REFERENCES")]
-    [SerializeField] private CinemachineMouseDeadZone cameraControl;
     [SerializeField] private bool showDebug;
 
     void Awake(){
@@ -17,12 +16,12 @@ public class VillageManager : MonoBehaviour
     }
 
     public void HandleVillage(){
-        if(cameraControl == null){
-            if(showDebug) Debug.LogWarning("VillageManager: cameraControl is not assigned.");
+        if(CameraController.Instance.OrbitalCamera == null){
+            if(showDebug) Debug.LogWarning("VillageManager: CameraController.Instance.OrbitalCamera is not assigned.");
             return;
         }
 
-        cameraControl.ResetToDefault();
-        cameraControl.SetOrbitFrozen(false);
+        CameraController.Instance.OrbitalCamera.ResetToDefault();
+        CameraController.Instance.OrbitalCamera.SetOrbitFrozen(false);
     }
 }

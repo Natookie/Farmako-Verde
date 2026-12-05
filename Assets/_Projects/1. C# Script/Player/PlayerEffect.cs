@@ -25,8 +25,6 @@ public class PlayerEffect : MonoBehaviour
         }
     }
 
-    void Start() => playerLight.SetActive(true);
-
     public void PlayFloorTransition(){
         if(floorTransitionPrefab == null) return;
 
@@ -44,10 +42,10 @@ public class PlayerEffect : MonoBehaviour
         isPlayingFloorTransition = true;
         
         Destroy(ps.gameObject, floorTransitionLifetime);
-        playerLight.SetActive(true);
     }
 
     void Update(){
+        playerLight.SetActive(RegionManager.Instance.RegionIsActive("cave"));
         if(activeTransition == null && isPlayingFloorTransition)
             isPlayingFloorTransition = false;
     }

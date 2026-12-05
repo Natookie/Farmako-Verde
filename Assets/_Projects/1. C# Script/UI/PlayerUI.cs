@@ -12,10 +12,19 @@ public class PlayerUI : MonoBehaviour
     [SerializeField] private UIBlock2D healthDelayFill;
     [SerializeField] private TextBlock healthText;
 
+    [Header("DEATH")]
+    [SerializeField] private GameObject deathPanel;
+    [SerializeField] private CoreButton respawnButton;
+
     [Header("ANIMATION")]
     [SerializeField] private float delayHoldTime = 0.25f;
     [SerializeField] private float fillLerpDuration = 0.4f;
 
+    void Awake(){
+        respawnButton.OnClick.AddListener(OnRespawnButton);
+    }
+
+    #region STAMINA & HEALTH
     public void UpdateStamina(float stamina, float maxStamina){
         float fillAmount = Mathf.Clamp01(stamina / maxStamina);
         staminaContainer.SetActive(fillAmount < 1);
@@ -26,7 +35,7 @@ public class PlayerUI : MonoBehaviour
         float targetFill = Mathf.Clamp01(health / maxHealth);
 
         float currentFill = healthFill.Size.X.Percent;
-        healthText.Text = $"{health}/{maxHealth}";
+        healthText.Text = $"{health:F0}/{maxHealth:F0}";
         if(Mathf.Approximately(targetFill, currentFill)) return;
 
         StopAllCoroutines();
@@ -73,4 +82,14 @@ public class PlayerUI : MonoBehaviour
         healthFill.Size.X.Percent = targetFill;
         healthDelayFill.Size.X.Percent = 0f;
     }
+    #endregion
+
+    #region 
+    public void ShowDeathPanel(bool value) => deathPanel.SetActive(value);
+    void OnRespawnButton(){
+        if(RegionManager.Instance != null) RegionManager.Instance.Goto_House();
+        ShowDeathPanel(false);
+        CameraController.Instance.SetTargetOffset(Vector3.zero, 1f);
+    }
+    #endregion
 }
