@@ -10,24 +10,24 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9ba66b3266c202e42b91a1aab63f3ed2, type: 3}
-  m_Name: Floor Config
+  m_Name: Floor Config 2
   m_EditorClassIdentifier: Assembly-CSharp::FloorConfig
-  floorNumber: 0
-  floorSize: {x: 100, y: 100}
+  floorNumber: 2
+  floorSize: {x: 80, y: 80}
   floorHeight: 0
   roomCount:
-    min: 6
-    max: 10
+    min: 5
+    max: 8
   roomWidth:
     min: 6
     max: 12
   roomHeight:
     min: 6
     max: 12
-  roomPadding: 15
+  roomPadding: 10
   specialRoomCount:
     min: 0
-    max: 2
+    max: 1
   specialRoomPool:
   - room: {fileID: 11400000, guid: 07da71ef2b638cf47809835615dbab67, type: 2}
     weight: 1
@@ -37,14 +37,14 @@ MonoBehaviour:
     min: 1
     max: 2
   deadEndCount:
-    min: 3
-    max: 6
-  alcoveCount:
-    min: 4
-    max: 8
-  biomeSeedCount:
     min: 2
     max: 4
+  alcoveCount:
+    min: 3
+    max: 6
+  biomeSeedCount:
+    min: 2
+    max: 3
   biomes:
   - biome: {fileID: 11400000, guid: 32ad6f11be6167b498dd05d822e02049, type: 2}
     weight: 1
@@ -53,22 +53,28 @@ MonoBehaviour:
   - biome: {fileID: 11400000, guid: 73d5c025068da34418eab6457efe948b, type: 2}
     weight: 1
   mineralVeinCount:
-    min: 10
-    max: 15
+    min: 6
+    max: 8
   veinSize:
-    min: 4
-    max: 16
-  mineralTypes: []
+    min: 3
+    max: 6
+  mineralTypes:
+  - mineral: {fileID: 11400000, guid: aefe79befa514f3459dce6824154de29, type: 2}
+    weight: 3
+  - mineral: {fileID: 11400000, guid: 7c6a4741246274e42a707abdc8a47ba2, type: 2}
+    weight: 3
+  - mineral: {fileID: 11400000, guid: ec2a72e5f8fd1de4da6e630e69e82308, type: 2}
+    weight: 1
   enemyCount:
     min: 5
-    max: 8
+    max: 7
   safeZoneRadius: 8
   enemyTypes:
-  - enemy: {fileID: 11400000, guid: bf0df08fd64349d428be136f7096de00, type: 2}
+  - enemy: {fileID: 11400000, guid: becce301e7f2e1a48913ba1e54a351ee, type: 2}
     weight: 4
   decorCount:
     min: 10
-    max: 20
+    max: 15
   decorPrefabs: []
   difficultyMultiplier: 1
   yieldMultiplier: 1
