@@ -20,5 +20,5 @@ MonoBehaviour:
   attackRange: 1.5
   leashRange: 12
   behaviors:
-  - {fileID: 11400000, guid: 9daac4384dd16ad4cb81f7a3d42ed138, type: 2}
+  - {fileID: 11400000, guid: fbf47d958f2bcd04a8570dc13d1b13af, type: 2}
   lootTable: {fileID: 11400000, guid: f874d3e07b72a3946a3694261a23e5b4, type: 2}

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61d6a9314e1c0ed409d236267d0b79f2, type: 3}
+  m_Name: Charger_Example 2
+  m_EditorClassIdentifier: Assembly-CSharp::ChargerBehavior
+  attackRange: 1.5
+  attackCooldown: 1
+  behaviorWeight: 1
+  windupTime: 0.5
+  dashSpeed: 12
+  dashDuration: 0.45
+  returnSpeed: 6
+  returnTimeout: 3
+  recoveryTime: 0.6
+  contactRadius: 3
+  contactDamageMultiplier: 1.5
+  arriveThreshold: 0.25
+  triggerRange: 7
+  minRange: 2
