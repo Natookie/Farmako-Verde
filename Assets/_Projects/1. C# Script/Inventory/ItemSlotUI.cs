@@ -1,8 +1,9 @@
 using UnityEngine;
 using Nova;
 using NaughtyAttributes;
+using TMPro;
 
-public enum SlotType { Inventory, Ingredient, Brewing, ShrineOffer }
+public enum SlotType { Inventory, Ingredient, Brewing, ShrineOffer, FlexHotbar, ToolHotbar, PetHotbar }
 
 [RequireComponent(typeof(Nova.Interactable))]
 [RequireComponent(typeof(CoreButton))]
@@ -11,15 +12,22 @@ public class ItemSlotUI : MonoBehaviour
     [Header("REFERENCES")]
     [SerializeField] private ItemView itemView;
     [SerializeField] private CoreButton coreButton;
+    [SerializeField] private TextMeshPro tmp;
     [Space(10)]
     [SerializeField] private UIBlock2D baseArea;
+    [SerializeField] private GameObject qtyBlock;
     [SerializeField] private TextBlock qtyTextBlock;
 
     [Header("MODE")]
     public SlotType type;
+    [ReadOnly] public bool showItemName = true;
+    [SerializeField] private Sprite nullSprite;
 
-    [Header("QUICK DEBUG")]
-    [ReadOnly] private bool showItemName = true;
+    [Header("TWEAKS")]
+    [SerializeField] private float blockSize = 2f;
+    [SerializeField, ReadOnly] private float originalBlockSize;
+    [SerializeField, ReadOnly] private float originalTextSize;
+    [SerializeField, ReadOnly] private float textSizeRatio = 0.5f;
 
     private ItemData itemData;
     private InventorySaveData saveData;
@@ -36,10 +44,39 @@ public class ItemSlotUI : MonoBehaviour
     public int SlotIndex => slotIndex;
     public bool IsInteractable => coreButton != null && coreButton.IsInteractable;
 
+    public bool IsHotbar => type == SlotType.FlexHotbar || type == SlotType.ToolHotbar || type == SlotType.PetHotbar;
+    public bool IsFlexHotbar => type == SlotType.FlexHotbar;
+    public bool IsToolHotbar => type == SlotType.ToolHotbar;
+
     void Awake(){
         if(baseArea == null) baseArea = GetComponent<UIBlock2D>();
         if(itemView == null) itemView = GetComponent<ItemView>();
         if(coreButton == null) coreButton = GetComponent<CoreButton>();
+    }
+
+    void Start(){
+        ApplySize(blockSize);
+    }
+
+    [Button("Initialize Size", EButtonEnableMode.Editor)]
+    void InitSize(){
+        if(baseArea == null) baseArea = GetComponent<UIBlock2D>();
+        if(tmp == null) tmp = GetComponentInChildren<TextMeshPro>();
+
+        if(baseArea == null || tmp == null){
+            Debug.LogWarning($"{name}: cannot initialize size, baseArea or tmp is missing.", this);
+            return;
+        }
+
+        originalBlockSize = baseArea.Size.X.Value;
+        originalTextSize = tmp.fontSize;
+
+        textSizeRatio = originalBlockSize > 0f ? originalTextSize / originalBlockSize : 0.5f;
+        blockSize = originalBlockSize;
+
+#if UNITY_EDITOR
+        UnityEditor.EditorUtility.SetDirty(this);
+#endif
     }
 
     void OnEnable(){
@@ -91,10 +128,13 @@ public class ItemSlotUI : MonoBehaviour
     #region VISUALS
     void ConfigureVisibility(){
         switch(type){
-            case SlotType.Inventory: showItemName = false; break;
-            case SlotType.Brewing: showItemName = true; break;
-            case SlotType.ShrineOffer: showItemName = true; break;
-            case SlotType.Ingredient: showItemName = false; break;
+            case SlotType.Inventory:   showItemName = false; break;
+            case SlotType.FlexHotbar:  showItemName = false; break;
+            case SlotType.ToolHotbar:  showItemName = false; break;
+            case SlotType.PetHotbar:   showItemName = false; break;
+            case SlotType.Brewing:     showItemName = true;  break;
+            case SlotType.ShrineOffer: showItemName = true;  break;
+            case SlotType.Ingredient:  showItemName = true;  break;
         }
     }
 
@@ -115,13 +155,29 @@ public class ItemSlotUI : MonoBehaviour
         SlotItemView slotView = itemView.Visuals as SlotItemView;
         if(slotView == null) return false;
 
-        slotView.itemNameText.Text = showItemName ? itemData.itemName : "";
-        slotView.itemIcon.SetImage(itemData.itemIcon);
-        slotView.itemBlock.Color = GetCategoryColor(itemData.category);
+        slotView.itemNameText.Text = showItemName && itemData != null ? itemData.itemName : "";
+        slotView.itemIcon.SetImage(itemData != null ? itemData.itemIcon : nullSprite);
+
+        if(!IsHotbar)
+            slotView.itemBlock.Color = itemData != null ? GetCategoryColor(itemData.category) : Color.white;
 
         if(!string.IsNullOrEmpty(overrideCountText)) slotView.itemCountText.Text = overrideCountText;
         else if(saveData != null) slotView.itemCountText.Text = saveData.quantity.ToString();
         else slotView.itemCountText.Text = "";
+
+        if(qtyBlock != null) qtyBlock.SetActive(ShouldShowCountBlock());
+
+        return true;
+    }
+
+    bool ShouldShowCountBlock(){
+        if(qtyBlock == null) return false;
+        if(itemData == null) return false;
+
+        if(type == SlotType.Inventory || IsHotbar){
+            if(itemData.category == ItemCategory.Tools) return false;
+            if(itemData.category == ItemCategory.Special) return false;
+        }
 
         return true;
     }
@@ -141,23 +197,42 @@ public class ItemSlotUI : MonoBehaviour
     #endregion
 
     void HandleClicked(){
-        if(itemData == null) return;
-
-        switch(type){
-            case SlotType.Inventory:
-                if(InventoryDragManager.Instance != null) InventoryDragManager.Instance.HandleSlotClicked(this);
-                break;
-            case SlotType.Brewing:
-                if(BrewingUI.Instance != null) BrewingUI.Instance.OnRecipeClicked(itemData);
-                break;
-            case SlotType.ShrineOffer:
-                if(ShrineUI.Instance != null) ShrineUI.Instance.OnOfferClicked(this);
-                break;
+        if(InventoryUI.Instance != null){
+            InventoryUI.Instance.HandleInventorySlotClicked(this);
         }
     }
 
     public void SetCountText(string text){
         overrideCountText = text;
         if(Application.isPlaying) TryApplyVisuals();
+    }
+
+    [Button("Apply Size")]
+    void ApplySizeFromButton() => ApplySize(blockSize);
+
+    public void SetBlockSize(float value){
+        blockSize = Mathf.Max(1f, value);
+        ApplySize(blockSize);
+
+#if UNITY_EDITOR
+        if(!Application.isPlaying){
+            UnityEditor.EditorUtility.SetDirty(this);
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
+        }
+#endif
+    }
+
+    void ApplySize(float value){
+        if(baseArea == null || tmp == null) return;
+
+        float clamped = Mathf.Max(1f, value);
+        float ratio = textSizeRatio > 0f ? textSizeRatio : 0.5f;
+
+        baseArea.Size.X.Value = clamped;
+        tmp.fontSize = clamped * ratio;
+    }
+
+    public void ShowCountBlock(bool value){
+        if(qtyBlock != null) qtyBlock.SetActive(value);
     }
 }

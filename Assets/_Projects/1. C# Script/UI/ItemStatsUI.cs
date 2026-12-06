@@ -14,6 +14,7 @@ public class ItemStatsUI : MonoBehaviour
     [SerializeField] private Banners[] banners;
 
     [Header("ITEM IDENTITY")]
+    [SerializeField] private UIBlock2D itemIconBlock;
     [SerializeField] private TextBlock itemNameText;
     [SerializeField] private TextBlock itemDescriptionText;
     [Space(5)]
@@ -34,6 +35,7 @@ public class ItemStatsUI : MonoBehaviour
     public void RefreshVisual(ItemData item, PlayerStatModifier modifier = null){
         if(item == null) return;
 
+        itemIconBlock.SetImage(item.itemIcon);
         itemNameText.Text = item.itemName;
         itemDescriptionText.Text = item.itemDescription.Equals("") ? item.itemDescription : "No Description Available";
         sellPriceText.Text = item.sellPrice.ToString();

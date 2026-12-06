@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using Nova;
+using NaughtyAttributes;
 
 public class UIBlockAnimator : MonoBehaviour
 {
@@ -47,20 +48,24 @@ public class UIBlockAnimator : MonoBehaviour
         CaptureOriginals();
     }
 
+    [Button]
     public void CaptureOriginals(){
         Transform scaleTarget = containerBlock != null ? containerBlock.transform : baseBlock != null ? baseBlock.transform : null;
 
-        if(scaleTarget != null)
-            originalScale = scaleTarget.localScale;
+        if(scaleTarget != null) originalScale = scaleTarget.localScale;
+        if(originalScale == Vector3.zero) originalScale = Vector3.one;
 
         if(baseBlock != null){
             originalPosition = baseBlock.Position.XY.Value;
             originalBlockColor = baseBlock.Color;
         }
-        if(baseTextBlock != null)
-            originalTextColor = baseTextBlock.Color;
-        if(baseIconBlock != null)
-            originalIconColor = baseIconBlock.Color;
+        if(baseTextBlock != null) originalTextColor = baseTextBlock.Color;
+        if(baseIconBlock != null) originalIconColor = baseIconBlock.Color;
+    }
+
+    public void SetOriginalScale(Vector3 scale){
+        if(scale == Vector3.zero) scale = Vector3.one;
+        originalScale = scale;
     }
 
     public void AnimateBlockColor(Color32 target, float duration){
@@ -96,11 +101,13 @@ public class UIBlockAnimator : MonoBehaviour
 
         scaleHandle.Cancel();
 
+        Vector3 safeOriginal = originalScale == Vector3.zero ? Vector3.one : originalScale;
+
         Vector3 fromVec = fromCurrent
             ? scaleTarget.localScale
-            : new Vector3(originalScale.x * fromMultiplier.x, originalScale.y * fromMultiplier.y, originalScale.z);
+            : new Vector3(safeOriginal.x * fromMultiplier.x, safeOriginal.y * fromMultiplier.y, safeOriginal.z);
 
-        Vector3 toVec = new Vector3(originalScale.x * toMultiplier.x, originalScale.y * toMultiplier.y, originalScale.z);
+        Vector3 toVec = new Vector3(safeOriginal.x * toMultiplier.x, safeOriginal.y * toMultiplier.y, safeOriginal.z);
 
         scaleHandle = new LocalScaleAnimation{
             Target = scaleTarget,

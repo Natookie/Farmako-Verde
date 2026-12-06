@@ -80,7 +80,9 @@ public class InventoryManager : MonoBehaviour
         UpdateSlotCount();
         OnInventoryChanged?.Invoke();
     }
+    #endregion
 
+    #region  DEBUG
     [Button("Add Item (Debug)", EButtonEnableMode.Playmode)]
     public void DebugAddItem(){
         if(!enableDebugTool) return;
@@ -92,6 +94,39 @@ public class InventoryManager : MonoBehaviour
         if(!enableDebugTool) return;
         if(itemToAdd == null) return;
         RemoveItem(itemToAdd.itemName, itemQuantityToAdd);
+    }
+
+    [Button("Add All Items (Debug)", EButtonEnableMode.Playmode)]
+    public void DebugAddAllItemsButton() => DebugAddAllItems(5);
+    public void DebugAddAllItems(int quantity = 5){
+        if(!enableDebugTool) return;
+        if(itemDatabase == null){
+            Debug.LogWarning("InventoryManager: itemDatabase is not assigned.");
+            return;
+        }
+
+        List<ItemData> allItems = itemDatabase.GetItemsByCategory(ItemCategory.All);
+        if(allItems == null || allItems.Count == 0){
+            Debug.LogWarning("InventoryManager: item database is empty.");
+            return;
+        }
+
+        int added = 0;
+        int skipped = 0;
+
+        foreach(ItemData item in allItems){
+            if(item == null) continue;
+
+            if(item.category == ItemCategory.Tools || item.category == ItemCategory.Special){
+                skipped++;
+                continue;
+            }
+
+            AddItem(item.itemName, quantity);
+            added++;
+        }
+
+        Debug.Log($"DebugAddAllItems: added {quantity}x of {added} items, skipped {skipped} (Tools/Special).");
     }
     #endregion
 

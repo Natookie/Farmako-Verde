@@ -108,6 +108,7 @@ public class CoreButton : MonoBehaviour
     ColorSet EffectiveSelectedIconColors => HasText ? (syncIconWithText ? selectedTextColors : selectedIconColors) : selectedIconColors;
 
     private static readonly Color OriginalTint = Color.white;
+    private static readonly Vector3 SafeScale = Vector3.one;
 
     private bool _isSelected;
     private bool _isHovered;
@@ -163,8 +164,10 @@ public class CoreButton : MonoBehaviour
         if(animate){
             animator.CaptureOriginals();
 
-            if(animator.OriginalScale == Vector3.zero && containerBlock != null)
-                containerBlock.transform.localScale = Vector3.one;
+            if(animator.OriginalScale == Vector3.zero){
+                if(containerBlock != null) containerBlock.transform.localScale = SafeScale;
+                animator.SetOriginalScale(SafeScale);
+            }
 
             if(ShowBlockColor) animator.AnimateBlockColor(CurrentBlockColors.unhover, 0f);
             if(ShowTextColor)  animator.AnimateTextColor(CurrentTextColors.unhover, 0f);
@@ -207,8 +210,6 @@ public class CoreButton : MonoBehaviour
 
     void OnButtonClick(Gesture.OnClick evt){
         if(!_isInteractable) return;
-
-        // if(evt.Interaction.UserData is MouseState mouseState && mouseState.RightPressed)
 
         if(playClickSfx && AudioManager.Instance != null)
             AudioManager.Instance.PlaySFX(clickSfxId);
@@ -365,12 +366,19 @@ public class CoreButton : MonoBehaviour
 
     void SnapToBase(){
         if(animator != null){
-            if(containerBlock != null) containerBlock.transform.localScale = animator.OriginalScale;
+            if(containerBlock != null){
+                Vector3 target = animator.OriginalScale;
+                if(target == Vector3.zero) target = SafeScale;
+                containerBlock.transform.localScale = target;
+            }
+
             if(baseBlock != null){
                 baseBlock.Position.X.Value = animator.OriginalPosition.x;
                 baseBlock.Position.Y.Value = animator.OriginalPosition.y;
             }
         }
+
+        if(!showColor) return;
 
         if(baseBlock != null)     baseBlock.Color = _isSelected ? selectedColors.unhover : baseColors.unhover;
         if(baseTextBlock != null) baseTextBlock.Color = _isSelected ? selectedTextColors.unhover : textColors.unhover;
@@ -382,6 +390,7 @@ public class CoreButton : MonoBehaviour
         _isSelected = selected;
 
         if(!animate) return;
+        if(!isActiveAndEnabled) return;
 
         if(_isHovered) ApplyHoverVisual();
         else           ApplyUnhoverVisual();
@@ -453,8 +462,20 @@ public class CoreButton : MonoBehaviour
 
         if(clipMask != null){
             Color target = enable ? OriginalTint : (Color)disabledTint;
-            ApplyTint(target, disabledTintDuration);
+
+            if(!isActiveAndEnabled){
+                if(_tintRoutine != null){
+                    StopCoroutine(_tintRoutine);
+                    _tintRoutine = null;
+                }
+                clipMask.Tint = target;
+            }
+            else{
+                ApplyTint(target, disabledTintDuration);
+            }
         }
+
+        if(!isActiveAndEnabled) return;
 
         if(_isHovered) ApplyHoverVisual();
         else           ApplyUnhoverVisual();

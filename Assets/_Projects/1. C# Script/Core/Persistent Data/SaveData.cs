@@ -8,15 +8,22 @@ public class SaveData
     public int bicol;
     public Vector3 playerPosition;
     public string region;
-    
+
     [Header("ORDER BOARD")]
     public int orderBoardUpgradeLevel;
     public int currentSlots;
     public long nextSpawnUnix;
     public List<OrderSaveData> activeOrders = new List<OrderSaveData>();
-    
+
     [Header("INVENTORY")]
     public List<InventorySaveData> inventoryItems = new List<InventorySaveData>();
+
+    [Header("HOTBAR")]
+    public List<string> toolHotbar = new List<string>();
+    public List<string> flexHotbar = new List<string>();
+    public string activePet = "";
+    public int activeToolIndex = 0;
+    public int activeFlexIndex = 0;
 
     [Header("BREWING")]
     public BrewingSaveData brewing = new BrewingSaveData();

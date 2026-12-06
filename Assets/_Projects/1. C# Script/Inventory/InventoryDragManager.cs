@@ -26,6 +26,8 @@ public class InventoryDragManager : MonoBehaviour
     [ReadOnly] public string ghostItemName;
     [ReadOnly] public int ghostQuantity;
 
+    public bool HasGhost => hasGhost;
+
     private ItemSlotUI sourceSlot;
     private ItemData ghostItemData;
     private GameObject ghostInstance;
@@ -81,8 +83,9 @@ public class InventoryDragManager : MonoBehaviour
             return;
         }
 
-        if(slot.ItemData == null) return;
         if(slot.type != SlotType.Inventory) return;
+
+        if(slot.ItemData == null) return;
 
         if(inventoryUI.IsSlotSelected(slot)){
             if(!CanCreateGhost(slot.ItemData)) return;
@@ -91,31 +94,6 @@ public class InventoryDragManager : MonoBehaviour
         }
 
         inventoryUI.HandleInventorySlotClicked(slot);
-    }
-
-    public void HandleHotbarSlotClicked(HotbarSlotUI slot){
-        if(slot == null) return;
-
-        slotClickedThisFrame = true;
-
-        if(!hasGhost || ghostItemData == null){
-            if(slot.IsToolBar) inventoryUI.SelectTool(slot.Index);
-            else inventoryUI.SelectFlex(slot.Index + 5);
-            return;
-        }
-
-        if(slot.IsToolBar || !CanDropOnFlex(ghostItemData)){
-            Cancel();
-            return;
-        }
-
-        if(!inventoryUI.AssignFlexFromGhost(slot.Index, ghostItemData)){
-            Cancel();
-            return;
-        }
-
-        StartCoroutine(DestroyGhost());
-        inventoryUI.ClearSelection();
     }
 
     bool CanCreateGhost(ItemData item){
@@ -193,10 +171,17 @@ public class InventoryDragManager : MonoBehaviour
                 if(target.ItemData == null) break;
                 inventoryUI.TrySwapInventory(sourceSlot, target);
                 break;
+
+            case SlotType.FlexHotbar:
+                if(!CanDropOnFlex(ghostItemData)) break;
+                if(target.SlotIndex < 0) break;
+                inventoryUI.AssignFlexFromGhost(target.SlotIndex, ghostItemData);
+                break;
+
+            case SlotType.ToolHotbar:
+            case SlotType.PetHotbar:
             case SlotType.Brewing:
-                break;
             case SlotType.ShrineOffer:
-                break;
             case SlotType.Ingredient:
                 break;
         }

@@ -31,14 +31,14 @@ public class SaveManager : MonoBehaviour
     [Button("Save Game")]
     public void SaveGame(){
         SaveData data = new SaveData();
-        
+
         //Game Manager
         if(GameManager.Instance != null){
             data.bicol = GameManager.Instance.bicol;
             data.playerPosition = GameManager.Instance.Player.transform.position;
             data.region = GameManager.Instance.region;
         }
-        
+
         //Order Board
         if(OrderBoard.Instance != null){
             data.orderBoardUpgradeLevel = OrderBoard.Instance.UpgradeLevel;
@@ -46,11 +46,21 @@ public class SaveManager : MonoBehaviour
             data.nextSpawnUnix = OrderBoard.Instance.NextSpawnUnix;
             data.activeOrders = OrderBoard.Instance.GetOrdersForSave();
         }
-        
-        //Inventory
+
+        //Inventory + Hotbar
         if(InventoryManager.Instance != null){
             data.inventoryItems = InventoryManager.Instance.GetInventoryForSave();
             data.lastSaveTime = System.DateTime.Now.ToString();
+        }
+
+        if(InventoryUI.Instance != null){
+            InventoryUI.Instance.GetHotbarForSave(
+                out data.toolHotbar,
+                out data.flexHotbar,
+                out data.activePet,
+                out data.activeToolIndex,
+                out data.activeFlexIndex
+            );
         }
 
         //Floor
@@ -81,7 +91,7 @@ public class SaveManager : MonoBehaviour
         string json = JsonUtility.ToJson(data, true);
         if(useEncryption) json = EncryptDecrypt(json);
         File.WriteAllText(SavePath, json);
-        
+
         if(showLog) Debug.Log($"Game saved to: {SavePath}");
     }
 
@@ -103,8 +113,19 @@ public class SaveManager : MonoBehaviour
         GameObject player = GameManager.Instance.Player;
         // if(player) player.transform.position = data.playerPosition;
         if(GameManager.Instance) GameManager.Instance.SetBicol(data.bicol);
-        
+
         if(InventoryManager.Instance) InventoryManager.Instance.LoadFromSave(data.inventoryItems);
+
+        if(InventoryUI.Instance && InventoryManager.Instance != null){
+            InventoryUI.Instance.LoadHotbarFromSave(
+                data.toolHotbar,
+                data.flexHotbar,
+                data.activePet,
+                data.activeToolIndex,
+                data.activeFlexIndex
+            );
+        }
+
         if(OrderBoard.Instance) OrderBoard.Instance.LoadFromSave(data.orderBoardUpgradeLevel, data.currentSlots, data.nextSpawnUnix, data.activeOrders);
         if(BrewingManager.Instance) BrewingManager.Instance.LoadFromSave(data.brewing);
 

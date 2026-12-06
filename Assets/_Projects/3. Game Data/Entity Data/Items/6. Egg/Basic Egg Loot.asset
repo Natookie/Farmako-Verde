@@ -13,12 +13,8 @@ MonoBehaviour:
   m_Name: Basic Egg Loot
   m_EditorClassIdentifier: Assembly-CSharp::WeightedLootTable
   entries:
-  - item: {fileID: 11400000, guid: 87a4eed1101f2cc4bbc298312f008013, type: 2}
+  - item: {fileID: 11400000, guid: 3c7492abff12f6f44b567ff0d03b349c, type: 2}
     weight: 3
-    minAmount: 1
-    maxAmount: 1
-  - item: {fileID: 11400000, guid: ea104a8c0f5fd9844af0948da62c3128, type: 2}
-    weight: 1
     minAmount: 1
     maxAmount: 1
   minCurrency: 0

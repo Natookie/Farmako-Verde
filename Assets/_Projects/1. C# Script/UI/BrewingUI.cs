@@ -219,8 +219,7 @@ public class BrewingUI : MonoBehaviour
 
         if(potionNameText != null) potionNameText.Text = recipe.itemName;
         if(potionDescriptionText != null) potionDescriptionText.Text = recipe.itemDescription;
-        if(potionDurationText != null)
-            potionDurationText.Text = $"Duration: {BrewingManager.Instance.GetBaseDuration(recipe):F0}s";
+        if(potionDurationText != null) potionDurationText.Text = $"Duration: {BrewingManager.Instance.GetBaseDuration(recipe):F0}s";
 
         foreach(IngredientRequirement req in recipe.recipe){
             if(req.ingredient == null) continue;
@@ -236,10 +235,7 @@ public class BrewingUI : MonoBehaviour
 
             slotUI.SetupIngredient(req.ingredient, have, req.amount);
             slotUI.SetBorderColor(ok ? ingredientOkColor : ingredientMissingColor);
-
-            slotUI.BaseArea.Size.X.Value = 100f;
-            string qty = slotUI.QtyTextBlock.Text;
-            slotUI.QtyTextBlock.Text = $"<size=200>{qty}</size>";
+            slotUI.SetBlockSize(100f);
 
             spawnedIngredientRows.Add(slotUI);
         }
