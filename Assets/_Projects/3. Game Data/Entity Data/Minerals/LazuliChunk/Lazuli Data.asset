@@ -10,8 +10,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 356b9af3da07bcc4eab14d0ca8a949a5, type: 3}
-  m_Name: Cookie Chunk Data
+  m_Name: Lazuli Data
   m_EditorClassIdentifier: Assembly-CSharp::MineralData
-  worldSprite: {fileID: 1226551049, guid: c480652c6efa3544f8003416a9f999bc, type: 3}
+  worldSprite: {fileID: 21300000, guid: f77f19b9d46755e41b0d486219f7fc42, type: 3}
   maxHealth: 10
-  lootTable: {fileID: 11400000, guid: bccafcd8cc46a21428f0e84feeed2664, type: 2}
+  lootTable: {fileID: 11400000, guid: 8a7d2bb28e2e8bc41b76917a86b71e0c, type: 2}

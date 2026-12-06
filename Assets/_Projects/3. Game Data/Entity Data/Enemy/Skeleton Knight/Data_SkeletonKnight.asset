@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e0c001e3088b01d4b8d0633fcf9a60a0, type: 3}
   m_Name: Data_SkeletonKnight
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
-  enemyPrefab: {fileID: 2395266196293973808, guid: c4cd3d72fa1f41149b55de0c662b75b1, type: 3}
+  enemySprite: {fileID: 21300000, guid: c52c4b8f1c2aa2645b8258e209526d9d, type: 3}
   health: 50
   damage: 25
   moveSpeed: 4
