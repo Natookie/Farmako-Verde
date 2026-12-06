@@ -28,6 +28,12 @@ public class SaveData
     [Header("EQUIPMENT")]
     public List<string> equippedItems = new List<string>();
 
+    [Header("DIALOGUE")]
+    public List<string> dialogueFlags = new List<string>();
+
+    [Header("FARM")]
+    public List<FarmTileSave> farmTiles = new List<FarmTileSave>();
+
     [Header("TIMESTAMP")]
     public string lastSaveTime;
 }
@@ -56,4 +62,15 @@ public class BrewingSaveData
     public float baseBrewingDuration;
     public int successfulHits;
     public int missedHits;
+}
+
+[System.Serializable]
+public class FarmTileSave
+{
+    public string tileId;
+    public int state;
+    public string cropName;
+    public int currentStage;
+    public bool isWatered;
+    public long stageStartUnix;
 }

@@ -6,6 +6,8 @@ public class OrderBoard : MonoBehaviour, IInteractable
 {
     public static OrderBoard Instance {get; private set;}
 
+    [SerializeField] private string prompt = "Interact Here";
+
     [Header("REFERENCES")]
     [SerializeField] private ItemDatabase itemDatabase;
     [SerializeField] private CustomerDatabase customerDatabase;
@@ -329,7 +331,10 @@ public class OrderBoard : MonoBehaviour, IInteractable
     void IInteractable.Interact(){
         if(PanelManager.Instance != null)
             PanelManager.Instance.ToggleOrderBoard();
+ 
     }
+
+    string IInteractable.GetPrompt() => prompt;
 
     void OnDestroy(){
         if(Instance == this) Instance = null;

@@ -16,6 +16,7 @@ public class FarmTileUI : MonoBehaviour
 
     [Header("SETTINGS")]
     [SerializeField] private Sprite noCropSprite;
+    [SerializeField] private string timerFormat = "{0:mm\\:ss}";
 
     [Header("QUICK DEBUG")]
     [ReadOnly] public bool isVisible;
@@ -46,6 +47,9 @@ public class FarmTileUI : MonoBehaviour
             Hide();
             return;
         }
+
+        if(currentTile.state == FarmTileState.Planted || currentTile.state == FarmTileState.Growing)
+            RefreshIfShowing(currentTile);
     }
 
     public void Show(FarmTile tile){
@@ -89,6 +93,7 @@ public class FarmTileUI : MonoBehaviour
     }
 
     string BuildTitle(FarmTile tile) => $"Status: {ResolveStatusLabel(tile)}";
+
     string ResolveStatusLabel(FarmTile tile){
         switch(tile.state){
             case FarmTileState.Raw: return "Raw Soil";
@@ -106,16 +111,10 @@ public class FarmTileUI : MonoBehaviour
             case FarmTileState.Raw:
                 return "Hoe to till";
             case FarmTileState.Tilled:
-                return tile.isWatered ? "Watered" : "Plant a seed";
+                return "Plant a seed";
             case FarmTileState.Planted:
-            case FarmTileState.Growing:{
-                if(tile.crop == null) return "No crop";
-                int required = tile.crop.daysPerStage[Mathf.Min(tile.currentStage, tile.crop.daysPerStage.Length - 1)];
-                string water = tile.isWatered ? "Watered" : "Needs Water";
-                string line = $"Stage {tile.currentStage + 1}/{tile.crop.StageCount} · {tile.daysInCurrentStage}/{required}d · {water}";
-                if(tile.daysWithoutWater > 0) line += $" · Withering in {tile.WitherThreshold - tile.daysWithoutWater}d";
-                return line;
-            }
+            case FarmTileState.Growing:
+                return BuildGrowingSubtitle(tile);
             case FarmTileState.Ready:
                 return tile.crop != null
                     ? $"{tile.crop.cropName} · Harvest {tile.crop.harvestYieldMin}–{tile.crop.harvestYieldMax}"
@@ -123,5 +122,30 @@ public class FarmTileUI : MonoBehaviour
             default:
                 return "";
         }
+    }
+
+    string BuildGrowingSubtitle(FarmTile tile){
+        if(tile.crop == null) return "No crop";
+
+        int requiredMinutes = tile.crop.GetMinutesForStage(tile.currentStage);
+        string stageLine = $"Stage {tile.currentStage + 1}/{tile.crop.StageCount}";
+
+        if(!tile.isWatered)
+            return $"{stageLine} · Needs Water ({requiredMinutes}m)";
+
+        long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        long elapsed = now - tile.stageStartUnix;
+        long requiredSeconds = requiredMinutes * 60L;
+        long remaining = Mathf.Max(0, (int)(requiredSeconds - elapsed));
+
+        string remainingStr = FormatSeconds(remaining);
+        return $"{stageLine} · Watered · {remainingStr} left";
+    }
+
+    string FormatSeconds(long seconds){
+        if(seconds < 0) seconds = 0;
+        long m = seconds / 60;
+        long s = seconds % 60;
+        return $"{m}:{s:00}";
     }
 }

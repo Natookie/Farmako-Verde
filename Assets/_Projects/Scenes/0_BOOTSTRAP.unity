@@ -14,7 +14,7 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
-  m_Fog: 1
+  m_Fog: 0
   m_FogColor: {r: 0.058071993, g: 0.03504361, b: 0.21226418, a: 1}
   m_FogMode: 3
   m_FogDensity: 0.03
@@ -362,6 +362,7 @@ MonoBehaviour:
   enableDebugInfo: 0
   isPrimaryActive: 0
   isLoading: 0
+  secondaryLoaded: 0
 --- !u!1 &1179727131
 GameObject:
   m_ObjectHideFlags: 0
