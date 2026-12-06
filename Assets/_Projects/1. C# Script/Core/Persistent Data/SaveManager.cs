@@ -43,7 +43,7 @@ public class SaveManager : MonoBehaviour
         if(OrderBoard.Instance != null){
             data.orderBoardUpgradeLevel = OrderBoard.Instance.UpgradeLevel;
             data.currentSlots = OrderBoard.Instance.CurrentSlots;
-            data.nextSpawnTimer = OrderBoard.Instance.NextSpawnTimer;
+            data.nextSpawnUnix = OrderBoard.Instance.NextSpawnUnix;
             data.activeOrders = OrderBoard.Instance.GetOrdersForSave();
         }
         
@@ -70,6 +70,14 @@ public class SaveManager : MonoBehaviour
             data.brewing.missedHits = BrewingManager.Instance.missedHits;
         }
 
+        //Dialogue
+        data.dialogueFlags = DialogueFlags.Snapshot();
+
+        //Farm
+        if(FarmManager.Instance != null){
+            data.farmTiles = FarmManager.Instance.GetSaveData();
+        }
+
         string json = JsonUtility.ToJson(data, true);
         if(useEncryption) json = EncryptDecrypt(json);
         File.WriteAllText(SavePath, json);
@@ -93,17 +101,21 @@ public class SaveManager : MonoBehaviour
         }
 
         GameObject player = GameManager.Instance.Player;
-        //player.transform.position = data.playerPosition;
+        // if(player) player.transform.position = data.playerPosition;
         if(GameManager.Instance) GameManager.Instance.SetBicol(data.bicol);
         
         if(InventoryManager.Instance) InventoryManager.Instance.LoadFromSave(data.inventoryItems);
-        if(OrderBoard.Instance) OrderBoard.Instance.LoadFromSave(data.orderBoardUpgradeLevel, data.currentSlots, data.nextSpawnTimer, data.activeOrders);
+        if(OrderBoard.Instance) OrderBoard.Instance.LoadFromSave(data.orderBoardUpgradeLevel, data.currentSlots, data.nextSpawnUnix, data.activeOrders);
         if(BrewingManager.Instance) BrewingManager.Instance.LoadFromSave(data.brewing);
 
-        // if(data.currentDepth > 0 && data.currentSeed != 0){
-        //     FloorManager.Instance.SetSeed(data.currentSeed);
-        //     FloorManager.Instance.GenerateFloor();
-        // }
+        if(data.currentDepth > 0 && data.currentSeed != 0 && FloorManager.Instance){
+            FloorManager.Instance.SetSeed(data.currentSeed);
+            FloorManager.Instance.GenerateFloor();
+        }
+
+        if(FarmManager.Instance) FarmManager.Instance.LoadSaveData(data.farmTiles);
+
+        DialogueFlags.Restore(data.dialogueFlags);
 
         if(showLog) Debug.Log($"Game loaded from: {SavePath}");
         return true;
@@ -115,6 +127,33 @@ public class SaveManager : MonoBehaviour
             File.Delete(SavePath);
             if(showLog) Debug.Log("Save file deleted!");
         }
+    }
+
+    [Button("Reset First Interactions")]
+    void ResetFirstInteractions(){
+        DialogueFlags.ClearAll();
+
+        if(!File.Exists(SavePath)){
+            if(showLog) Debug.Log("Dialogue flags cleared in memory (no save file to update).");
+            return;
+        }
+
+        string json = File.ReadAllText(SavePath);
+        if(useEncryption) json = EncryptDecrypt(json);
+        SaveData data = JsonUtility.FromJson<SaveData>(json);
+
+        if(data == null){
+            if(showLog) Debug.LogError("Failed to parse save file while resetting flags.");
+            return;
+        }
+
+        data.dialogueFlags.Clear();
+
+        string outJson = JsonUtility.ToJson(data, true);
+        if(useEncryption) outJson = EncryptDecrypt(outJson);
+        File.WriteAllText(SavePath, outJson);
+
+        if(showLog) Debug.Log("Dialogue flags reset (memory + save file).");
     }
 
     public bool HasSaveFile() => File.Exists(SavePath);

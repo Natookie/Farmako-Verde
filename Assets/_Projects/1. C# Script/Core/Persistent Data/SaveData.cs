@@ -12,7 +12,7 @@ public class SaveData
     [Header("ORDER BOARD")]
     public int orderBoardUpgradeLevel;
     public int currentSlots;
-    public float nextSpawnTimer;
+    public long nextSpawnUnix;
     public List<OrderSaveData> activeOrders = new List<OrderSaveData>();
     
     [Header("INVENTORY")]
@@ -28,6 +28,12 @@ public class SaveData
     [Header("EQUIPMENT")]
     public List<string> equippedItems = new List<string>();
 
+    [Header("DIALOGUE")]
+    public List<string> dialogueFlags = new List<string>();
+
+    [Header("FARM")]
+    public List<FarmTileSave> farmTiles = new List<FarmTileSave>();
+
     [Header("TIMESTAMP")]
     public string lastSaveTime;
 }
@@ -35,9 +41,11 @@ public class SaveData
 [System.Serializable]
 public class OrderSaveData
 {
+    public int slotIndex;
     public string orderName;
     public int orderPrice;
     public string customerName;
+    public string orderDescription;
 }
 
 [System.Serializable]
@@ -56,4 +64,15 @@ public class BrewingSaveData
     public float baseBrewingDuration;
     public int successfulHits;
     public int missedHits;
+}
+
+[System.Serializable]
+public class FarmTileSave
+{
+    public string tileId;
+    public int state;
+    public string cropName;
+    public int currentStage;
+    public bool isWatered;
+    public long stageStartUnix;
 }

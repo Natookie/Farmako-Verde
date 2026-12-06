@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ba66b3266c202e42b91a1aab63f3ed2, type: 3}
+  m_Name: Floor Config 3
+  m_EditorClassIdentifier: Assembly-CSharp::FloorConfig
+  floorNumber: 3
+  floorSize: {x: 70, y: 70}
+  floorHeight: 0
+  roomCount:
+    min: 4
+    max: 6
+  roomWidth:
+    min: 8
+    max: 12
+  roomHeight:
+    min: 8
+    max: 12
+  roomPadding: 10
+  specialRoomCount:
+    min: 1
+    max: 1
+  specialRoomPool:
+  - room: {fileID: 11400000, guid: 07da71ef2b638cf47809835615dbab67, type: 2}
+    weight: 1
+  stairsRoom: {fileID: 11400000, guid: 8f8eac967dd9e344fa7e310554f21ec4, type: 2}
+  corridorWidth: 3
+  extraCorridorEdges:
+    min: 1
+    max: 2
+  deadEndCount:
+    min: 2
+    max: 3
+  alcoveCount:
+    min: 2
+    max: 4
+  biomeSeedCount:
+    min: 1
+    max: 2
+  biomes:
+  - biome: {fileID: 11400000, guid: 32ad6f11be6167b498dd05d822e02049, type: 2}
+    weight: 1
+  - biome: {fileID: 11400000, guid: 84f71b96f2c716f4c8477e6f7df00e11, type: 2}
+    weight: 1
+  - biome: {fileID: 11400000, guid: 73d5c025068da34418eab6457efe948b, type: 2}
+    weight: 1
+  mineralVeinCount:
+    min: 5
+    max: 7
+  veinSize:
+    min: 2
+    max: 4
+  mineralTypes:
+  - mineral: {fileID: 11400000, guid: 39efa95d6471a9b4592c482337bda66e, type: 2}
+    weight: 3
+  enemyCount:
+    min: 2
+    max: 4
+  safeZoneRadius: 8
+  enemyTypes:
+  - enemy: {fileID: 11400000, guid: bf0df08fd64349d428be136f7096de00, type: 2}
+    weight: 4
+  - enemy: {fileID: 11400000, guid: becce301e7f2e1a48913ba1e54a351ee, type: 2}
+    weight: 4
+  decorCount:
+    min: 6
+    max: 10
+  decorPrefabs: []
+  difficultyMultiplier: 1
+  yieldMultiplier: 1

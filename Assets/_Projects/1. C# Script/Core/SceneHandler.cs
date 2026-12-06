@@ -17,11 +17,13 @@ public class SceneHandler : MonoBehaviour
     [SerializeField] private bool enableDebugInfo = true;
     [ShowIf("enableDebugInfo")] [ReadOnly] public bool isPrimaryActive;
     [ShowIf("enableDebugInfo")] [ReadOnly] public bool isLoading;
+    [ShowIf("enableDebugInfo")] [ReadOnly] public bool secondaryLoaded;
     #pragma warning restore CS0414
 
     private Scene _primaryScene;
     private Scene _secondaryScene;
-    private bool _scenesLoaded;
+    private bool _primaryLoaded;
+    private bool _secondaryLoaded;
 
     void Awake(){
         if(Instance == null){
@@ -34,9 +36,9 @@ public class SceneHandler : MonoBehaviour
         }
     }
 
-    void Start() => StartCoroutine(LoadScenesRoutine());
+    void Start() => StartCoroutine(LoadPrimaryRoutine());
 
-    IEnumerator LoadScenesRoutine(){
+    IEnumerator LoadPrimaryRoutine(){
         isLoading = true;
 
         if(!SceneManager.GetSceneByName(primarySceneName).isLoaded){
@@ -44,36 +46,70 @@ public class SceneHandler : MonoBehaviour
             while(!op.isDone) yield return null;
         }
         _primaryScene = SceneManager.GetSceneByName(primarySceneName);
+        _primaryLoaded = true;
+
+        if(startWithMainMenu){
+            SetSceneActive(_primaryScene, true);
+            isPrimaryActive = true;
+        }
+        else{
+            SetSceneActive(_primaryScene, false);
+            isPrimaryActive = false;
+            yield return StartCoroutine(LoadSecondaryRoutine());
+        }
+
+        isLoading = false;
+    }
+
+    IEnumerator LoadSecondaryRoutine(){
+        if(_secondaryLoaded) yield break;
+
+        isLoading = true;
 
         if(!SceneManager.GetSceneByName(secondarySceneName).isLoaded){
             AsyncOperation op = SceneManager.LoadSceneAsync(secondarySceneName, LoadSceneMode.Additive);
             while(!op.isDone) yield return null;
         }
         _secondaryScene = SceneManager.GetSceneByName(secondarySceneName);
+        _secondaryLoaded = true;
+        secondaryLoaded = true;
 
-        SetSceneActive(_primaryScene, startWithMainMenu);
-        SetSceneActive(_secondaryScene, !startWithMainMenu);
-        isPrimaryActive = startWithMainMenu;
-
-        _scenesLoaded = true;
         isLoading = false;
     }
 
     public void ToggleScene(){
-        if(!_scenesLoaded || isLoading) return;
-        SetSceneActive(_primaryScene, !isPrimaryActive);
-        SetSceneActive(_secondaryScene, isPrimaryActive);
-        isPrimaryActive = !isPrimaryActive;
+        if(isLoading) return;
+        SwitchTo(!isPrimaryActive);
     }
 
-    [Button("Show Primary Scene", EButtonEnableMode.Always)]
-    public void ShowPrimary() => SetActive(primary: true);
-    [Button("Show Secondary Scene", EButtonEnableMode.Always)]
-    public void ShowSecondary() => SetActive(primary: false);
+    [Button("Show Primary Scene", EButtonEnableMode.Playmode)]
+    public void ShowPrimary() => SwitchTo(true);
+    [Button("Show Secondary Scene", EButtonEnableMode.Playmode)]
+    public void ShowSecondary() => SwitchTo(false);
 
-    void SetActive(bool primary){
-        if(!_scenesLoaded || isLoading) return;
+    void SwitchTo(bool primary){
+        if(isLoading) return;
         if(primary == isPrimaryActive) return;
+
+        if(primary && !_primaryLoaded){
+            Debug.LogWarning("SceneHandler: primary scene not loaded yet.");
+            return;
+        }
+
+        if(!primary && !_secondaryLoaded){
+            StartCoroutine(SwitchToSecondaryRoutine());
+            return;
+        }
+
+        ApplySwitch(primary);
+    }
+
+    IEnumerator SwitchToSecondaryRoutine(){
+        yield return StartCoroutine(LoadSecondaryRoutine());
+        ApplySwitch(false);
+    }
+
+    void ApplySwitch(bool primary){
         SetSceneActive(_primaryScene, primary);
         SetSceneActive(_secondaryScene, !primary);
         isPrimaryActive = primary;
@@ -87,11 +123,6 @@ public class SceneHandler : MonoBehaviour
         if(active) SceneManager.SetActiveScene(scene);
     }
 
-    public void LoadBootstrappedScenes(){
-        if(isLoading || _scenesLoaded) return;
-        StartCoroutine(LoadScenesRoutine());
-    }
-
     public bool IsPrimaryActive() => isPrimaryActive;
-    public bool ScenesLoaded() => _scenesLoaded;
+    public bool ScenesLoaded() => _primaryLoaded && _secondaryLoaded;
 }

@@ -17,6 +17,7 @@ public class Enemy : MonoBehaviour, IEnemy
     private Vector3 spawnPoint;
     private Transform player;
     private Rigidbody rb;
+    private SpriteRenderer sr;
 
     private Pathfinder pathfinder = new Pathfinder();
     private List<Vector2Int> currentPath;
@@ -40,12 +41,14 @@ public class Enemy : MonoBehaviour, IEnemy
 
     void Awake(){
         rb = GetComponent<Rigidbody>();
+        sr = GetComponent<SpriteRenderer>();
     }
 
     public void Setup(EnemyData enemyData, float difficultyMultiplier, GameObject p){
         data = enemyData;
         currentHealth = data.health * difficultyMultiplier;
         spawnPoint = transform.position;
+        sr.sprite = enemyData.enemySprite;
         if(p != null) player = p.transform;
     }
 

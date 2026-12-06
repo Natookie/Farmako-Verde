@@ -12,13 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e0c001e3088b01d4b8d0633fcf9a60a0, type: 3}
   m_Name: Data_SkeletonKnight
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
-  enemyPrefab: {fileID: 2395266196293973808, guid: c4cd3d72fa1f41149b55de0c662b75b1, type: 3}
+  enemySprite: {fileID: 21300000, guid: c52c4b8f1c2aa2645b8258e209526d9d, type: 3}
   health: 50
-  damage: 25
-  moveSpeed: 4
-  aggroRange: 6
-  attackRange: 1.5
+  damage: 12
+  moveSpeed: 3
+  aggroRange: 7
+  attackRange: 6
   leashRange: 12
   behaviors:
-  - {fileID: 11400000, guid: aaace09ec30fd344097807f887321d04, type: 2}
+  - {fileID: 11400000, guid: 65beb6feebc1b904bbf9b000b34cb90d, type: 2}
+  - {fileID: 11400000, guid: 032c630f82c9ca946a2ec219fdcacc97, type: 2}
   lootTable: {fileID: 11400000, guid: 436c3bc5e0b24ea4e8f477db00c926ab, type: 2}

@@ -20,7 +20,6 @@ public class DaySystem : MonoBehaviour
 
     [Header("REFERENCES")]
     [SerializeField] private HUDUI hudUI;
-    private FarmTile[] farmTiles;
 
     private float inGameMinutesPerSecond;
     private float accumulatedMinutes;
@@ -49,8 +48,6 @@ public class DaySystem : MonoBehaviour
         previousMinuteOfDay = currentMinuteOfDay;
         currentTimeDisplay = TimeOfDay.FormatAmPm(currentMinuteOfDay);
 
-        farmTiles = FindObjectsByType<FarmTile>(FindObjectsSortMode.None);
-
         if(hudUI != null) hudUI.UpdateTime(currentTimeDisplay);
         OnTimeChanged?.Invoke(CurrentHour, CurrentMinute);
     }
@@ -69,9 +66,6 @@ public class DaySystem : MonoBehaviour
     public void AdvanceDay(){
         currentDay++;
         OnDayChanged?.Invoke(currentDay);
-
-        foreach(FarmTile tile in farmTiles) if(tile != null) tile.OnNewDay();
-        Debug.Log($"Day {currentDay} started.");
     }
 
     void HandleDayProgression(){

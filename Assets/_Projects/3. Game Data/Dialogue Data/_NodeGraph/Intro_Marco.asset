@@ -1,5 +1,127 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-9216901009441651755
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f13f779912e7ce747a204390c7705e10, type: 3}
+  m_Name: Dialogue
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
+  graph: {fileID: 11400000}
+  position: {x: 856, y: -120}
+  ports:
+    keys:
+    - incoming
+    - nextNode
+    - choices
+    values:
+    - _fieldName: incoming
+      _node: {fileID: -9216901009441651755}
+      _typeQualifiedName: DialogueNode, Assembly-CSharp, Version=0.0.0.0, Culture=neutral,
+        PublicKeyToken=null
+      connections:
+      - fieldName: nextNode
+        node: {fileID: -9179966000787648243}
+        reroutePoints: []
+      _direction: 0
+      _connectionType: 0
+      _typeConstraint: 0
+      _dynamic: 0
+    - _fieldName: nextNode
+      _node: {fileID: -9216901009441651755}
+      _typeQualifiedName: DialogueNode, Assembly-CSharp, Version=0.0.0.0, Culture=neutral,
+        PublicKeyToken=null
+      connections:
+      - fieldName: incoming
+        node: {fileID: 7346343044005760262}
+        reroutePoints: []
+      _direction: 1
+      _connectionType: 0
+      _typeConstraint: 0
+      _dynamic: 0
+    - _fieldName: choices
+      _node: {fileID: -9216901009441651755}
+      _typeQualifiedName: System.Collections.Generic.List`1[[DialogueChoice, Assembly-CSharp,
+        Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0,
+        Culture=neutral, PublicKeyToken=b77a5c561934e089
+      connections: []
+      _direction: 1
+      _connectionType: 0
+      _typeConstraint: 0
+      _dynamic: 0
+  speaker: {fileID: 11400000, guid: 0e4a2801beb382b45b1502ff01d89396, type: 2}
+  portraitIndex: 0
+  dialogueText: Yes. That is because you are an ungrateful son piece of shit. Here,
+    let me gude you.
+  incoming: {fileID: 0}
+  nextNode: {fileID: 0}
+  choices: []
+--- !u!114 &-9179966000787648243
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f13f779912e7ce747a204390c7705e10, type: 3}
+  m_Name: Dialogue
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
+  graph: {fileID: 11400000}
+  position: {x: 632, y: -120}
+  ports:
+    keys:
+    - incoming
+    - nextNode
+    - choices
+    values:
+    - _fieldName: incoming
+      _node: {fileID: -9179966000787648243}
+      _typeQualifiedName: DialogueNode, Assembly-CSharp, Version=0.0.0.0, Culture=neutral,
+        PublicKeyToken=null
+      connections:
+      - fieldName: nextNode
+        node: {fileID: -7328398377705682011}
+        reroutePoints: []
+      _direction: 0
+      _connectionType: 0
+      _typeConstraint: 0
+      _dynamic: 0
+    - _fieldName: nextNode
+      _node: {fileID: -9179966000787648243}
+      _typeQualifiedName: DialogueNode, Assembly-CSharp, Version=0.0.0.0, Culture=neutral,
+        PublicKeyToken=null
+      connections:
+      - fieldName: incoming
+        node: {fileID: -9216901009441651755}
+        reroutePoints: []
+      _direction: 1
+      _connectionType: 0
+      _typeConstraint: 0
+      _dynamic: 0
+    - _fieldName: choices
+      _node: {fileID: -9179966000787648243}
+      _typeQualifiedName: System.Collections.Generic.List`1[[DialogueChoice, Assembly-CSharp,
+        Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0,
+        Culture=neutral, PublicKeyToken=b77a5c561934e089
+      connections: []
+      _direction: 1
+      _connectionType: 0
+      _typeConstraint: 0
+      _dynamic: 0
+  speaker: {fileID: 11400000, guid: 5e84bdeb8d364ab4187edbacc7a67775, type: 2}
+  portraitIndex: 0
+  dialogueText: That is crazy dawg. You are putting me in charge when i haven't even
+    see you operate the shop?
+  incoming: {fileID: 0}
+  nextNode: {fileID: 0}
+  choices: []
 --- !u!114 &-7328398377705682011
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36,7 +158,10 @@ MonoBehaviour:
       _node: {fileID: -7328398377705682011}
       _typeQualifiedName: DialogueNode, Assembly-CSharp, Version=0.0.0.0, Culture=neutral,
         PublicKeyToken=null
-      connections: []
+      connections:
+      - fieldName: incoming
+        node: {fileID: -9179966000787648243}
+        reroutePoints: []
       _direction: 1
       _connectionType: 0
       _typeConstraint: 0
@@ -53,8 +178,8 @@ MonoBehaviour:
       _dynamic: 0
   speaker: {fileID: 11400000, guid: 0e4a2801beb382b45b1502ff01d89396, type: 2}
   portraitIndex: 0
-  dialogueText: Here, starter seeds. Tufflet. Grows in one day. Even I can't kill
-    it, and I've tried.
+  dialogueText: Notice that i already gave you a Tufflet Seeds in your pocket while
+    you are asleep.
   incoming: {fileID: 0}
   nextNode: {fileID: 0}
   choices: []
@@ -144,7 +269,7 @@ MonoBehaviour:
         PublicKeyToken=null
       connections:
       - fieldName: nextNode
-        node: {fileID: 3598161065705291913}
+        node: {fileID: 9017965279367143918}
         reroutePoints: []
       _direction: 0
       _connectionType: 0
@@ -174,7 +299,8 @@ MonoBehaviour:
       _dynamic: 0
   speaker: {fileID: 11400000, guid: 0e4a2801beb382b45b1502ff01d89396, type: 2}
   portraitIndex: 0
-  dialogueText: Big day. As of today, the family potion shop is officially YOURS.
+  dialogueText: Lol. Anyway... Big day!! As of today, the family potion shop is officially
+    YOURS.
   incoming: {fileID: 0}
   nextNode: {fileID: 0}
   choices: []
@@ -195,6 +321,12 @@ MonoBehaviour:
   - {fileID: -1242039146710105565}
   - {fileID: -3608110071980598411}
   - {fileID: -7328398377705682011}
+  - {fileID: -9179966000787648243}
+  - {fileID: 9017965279367143918}
+  - {fileID: -9216901009441651755}
+  - {fileID: 7346343044005760262}
+  - {fileID: 3690146594871293318}
+  - {fileID: 6130411466197843739}
 --- !u!114 &3598161065705291913
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -208,7 +340,7 @@ MonoBehaviour:
   m_Name: Dialogue
   m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
   graph: {fileID: 11400000}
-  position: {x: -264, y: -120}
+  position: {x: -504, y: -120}
   ports:
     keys:
     - incoming
@@ -230,7 +362,7 @@ MonoBehaviour:
         PublicKeyToken=null
       connections:
       - fieldName: incoming
-        node: {fileID: -1242039146710105565}
+        node: {fileID: 9017965279367143918}
         reroutePoints: []
       _direction: 1
       _connectionType: 0
@@ -248,8 +380,249 @@ MonoBehaviour:
       _dynamic: 0
   speaker: {fileID: 11400000, guid: 0e4a2801beb382b45b1502ff01d89396, type: 2}
   portraitIndex: 0
-  dialogueText: Natan! You're awake! I was starting to think you'd turned into a
-    potato.
+  dialogueText: '{playerName}! You''re awake! I was starting to think you''d turned
+    into a potato.'
+  incoming: {fileID: 0}
+  nextNode: {fileID: 0}
+  choices: []
+--- !u!114 &3690146594871293318
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f13f779912e7ce747a204390c7705e10, type: 3}
+  m_Name: Dialogue
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
+  graph: {fileID: 11400000}
+  position: {x: 1304, y: -120}
+  ports:
+    keys:
+    - incoming
+    - nextNode
+    - choices
+    values:
+    - _fieldName: incoming
+      _node: {fileID: 3690146594871293318}
+      _typeQualifiedName: DialogueNode, Assembly-CSharp, Version=0.0.0.0, Culture=neutral,
+        PublicKeyToken=null
+      connections:
+      - fieldName: nextNode
+        node: {fileID: 7346343044005760262}
+        reroutePoints: []
+      _direction: 0
+      _connectionType: 0
+      _typeConstraint: 0
+      _dynamic: 0
+    - _fieldName: nextNode
+      _node: {fileID: 3690146594871293318}
+      _typeQualifiedName: DialogueNode, Assembly-CSharp, Version=0.0.0.0, Culture=neutral,
+        PublicKeyToken=null
+      connections:
+      - fieldName: incoming
+        node: {fileID: 6130411466197843739}
+        reroutePoints: []
+      _direction: 1
+      _connectionType: 0
+      _typeConstraint: 0
+      _dynamic: 0
+    - _fieldName: choices
+      _node: {fileID: 3690146594871293318}
+      _typeQualifiedName: System.Collections.Generic.List`1[[DialogueChoice, Assembly-CSharp,
+        Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0,
+        Culture=neutral, PublicKeyToken=b77a5c561934e089
+      connections: []
+      _direction: 1
+      _connectionType: 0
+      _typeConstraint: 0
+      _dynamic: 0
+  speaker: {fileID: 11400000, guid: 0e4a2801beb382b45b1502ff01d89396, type: 2}
+  portraitIndex: 0
+  dialogueText: You will need the first two item while you are exploring the dungeon,
+    and the last two for farming stuff.
+  incoming: {fileID: 0}
+  nextNode: {fileID: 0}
+  choices: []
+--- !u!114 &6130411466197843739
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f13f779912e7ce747a204390c7705e10, type: 3}
+  m_Name: Dialogue
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
+  graph: {fileID: 11400000}
+  position: {x: 1544, y: -120}
+  ports:
+    keys:
+    - incoming
+    - nextNode
+    - choices
+    values:
+    - _fieldName: incoming
+      _node: {fileID: 6130411466197843739}
+      _typeQualifiedName: DialogueNode, Assembly-CSharp, Version=0.0.0.0, Culture=neutral,
+        PublicKeyToken=null
+      connections:
+      - fieldName: nextNode
+        node: {fileID: 3690146594871293318}
+        reroutePoints: []
+      _direction: 0
+      _connectionType: 0
+      _typeConstraint: 0
+      _dynamic: 0
+    - _fieldName: nextNode
+      _node: {fileID: 6130411466197843739}
+      _typeQualifiedName: DialogueNode, Assembly-CSharp, Version=0.0.0.0, Culture=neutral,
+        PublicKeyToken=null
+      connections: []
+      _direction: 1
+      _connectionType: 0
+      _typeConstraint: 0
+      _dynamic: 0
+    - _fieldName: choices
+      _node: {fileID: 6130411466197843739}
+      _typeQualifiedName: System.Collections.Generic.List`1[[DialogueChoice, Assembly-CSharp,
+        Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0,
+        Culture=neutral, PublicKeyToken=b77a5c561934e089
+      connections: []
+      _direction: 1
+      _connectionType: 0
+      _typeConstraint: 0
+      _dynamic: 0
+  speaker: {fileID: 11400000, guid: 0e4a2801beb382b45b1502ff01d89396, type: 2}
+  portraitIndex: 0
+  dialogueText: In front of you is my farm area. Try to tile the farm using your
+    hoe. Then planting it, dont forget to waters it.
+  incoming: {fileID: 0}
+  nextNode: {fileID: 0}
+  choices: []
+--- !u!114 &7346343044005760262
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f13f779912e7ce747a204390c7705e10, type: 3}
+  m_Name: Dialogue
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
+  graph: {fileID: 11400000}
+  position: {x: 1080, y: -120}
+  ports:
+    keys:
+    - incoming
+    - nextNode
+    - choices
+    values:
+    - _fieldName: incoming
+      _node: {fileID: 7346343044005760262}
+      _typeQualifiedName: DialogueNode, Assembly-CSharp, Version=0.0.0.0, Culture=neutral,
+        PublicKeyToken=null
+      connections:
+      - fieldName: nextNode
+        node: {fileID: -9216901009441651755}
+        reroutePoints: []
+      _direction: 0
+      _connectionType: 0
+      _typeConstraint: 0
+      _dynamic: 0
+    - _fieldName: nextNode
+      _node: {fileID: 7346343044005760262}
+      _typeQualifiedName: DialogueNode, Assembly-CSharp, Version=0.0.0.0, Culture=neutral,
+        PublicKeyToken=null
+      connections:
+      - fieldName: incoming
+        node: {fileID: 3690146594871293318}
+        reroutePoints: []
+      _direction: 1
+      _connectionType: 0
+      _typeConstraint: 0
+      _dynamic: 0
+    - _fieldName: choices
+      _node: {fileID: 7346343044005760262}
+      _typeQualifiedName: System.Collections.Generic.List`1[[DialogueChoice, Assembly-CSharp,
+        Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0,
+        Culture=neutral, PublicKeyToken=b77a5c561934e089
+      connections: []
+      _direction: 1
+      _connectionType: 0
+      _typeConstraint: 0
+      _dynamic: 0
+  speaker: {fileID: 11400000, guid: 0e4a2801beb382b45b1502ff01d89396, type: 2}
+  portraitIndex: 0
+  dialogueText: You have 4 items in your inventory. Staff, Pickaxe, Hoe, and Watering
+    Can.
+  incoming: {fileID: 0}
+  nextNode: {fileID: 0}
+  choices: []
+--- !u!114 &9017965279367143918
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f13f779912e7ce747a204390c7705e10, type: 3}
+  m_Name: Dialogue
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueNode
+  graph: {fileID: 11400000}
+  position: {x: -280, y: -120}
+  ports:
+    keys:
+    - incoming
+    - nextNode
+    - choices
+    values:
+    - _fieldName: incoming
+      _node: {fileID: 9017965279367143918}
+      _typeQualifiedName: DialogueNode, Assembly-CSharp, Version=0.0.0.0, Culture=neutral,
+        PublicKeyToken=null
+      connections:
+      - fieldName: nextNode
+        node: {fileID: 3598161065705291913}
+        reroutePoints: []
+      _direction: 0
+      _connectionType: 0
+      _typeConstraint: 0
+      _dynamic: 0
+    - _fieldName: nextNode
+      _node: {fileID: 9017965279367143918}
+      _typeQualifiedName: DialogueNode, Assembly-CSharp, Version=0.0.0.0, Culture=neutral,
+        PublicKeyToken=null
+      connections:
+      - fieldName: incoming
+        node: {fileID: -1242039146710105565}
+        reroutePoints: []
+      _direction: 1
+      _connectionType: 0
+      _typeConstraint: 0
+      _dynamic: 0
+    - _fieldName: choices
+      _node: {fileID: 9017965279367143918}
+      _typeQualifiedName: System.Collections.Generic.List`1[[DialogueChoice, Assembly-CSharp,
+        Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]], mscorlib, Version=4.0.0.0,
+        Culture=neutral, PublicKeyToken=b77a5c561934e089
+      connections: []
+      _direction: 1
+      _connectionType: 0
+      _typeConstraint: 0
+      _dynamic: 0
+  speaker: {fileID: 11400000, guid: 5e84bdeb8d364ab4187edbacc7a67775, type: 2}
+  portraitIndex: 0
+  dialogueText: Ughh, stop nagging me. You know this village is weird, how am i supposed
+    to wake up in time if it's always dark out here?
   incoming: {fileID: 0}
   nextNode: {fileID: 0}
   choices: []

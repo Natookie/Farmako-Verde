@@ -92,13 +92,13 @@ public class DialogueManager : MonoBehaviour
         currentNode = node;
 
         if(node.speaker != null){
-            speakerNameText.Text = node.speaker.speakerName;
+            speakerNameText.Text = DialogueTextFormatter.Resolve(node.speaker.speakerName);
             Sprite portrait = node.speaker.GetPortrait(node.portraitIndex);
             if(portrait != null) characterPortrait.SetImage(portrait);
         }
         else speakerNameText.Text = "";
 
-        BeginReveal(node.dialogueText);
+        BeginReveal(DialogueTextFormatter.Resolve(node.dialogueText));
 
         if(node.HasChoices) SetupChoices(node);
     }
@@ -287,7 +287,7 @@ public class DialogueManager : MonoBehaviour
             choiceObj.name = $"Choice_{i}";
 
             TextBlock choiceText = choiceObj.GetComponentInChildren<TextBlock>();
-            if(choiceText != null) choiceText.Text = choice.choiceText;
+            if(choiceText != null) choiceText.Text = DialogueTextFormatter.Resolve(choice.choiceText);
 
             UIBlock2D block = choiceObj.GetComponent<UIBlock2D>();
             if(block != null){

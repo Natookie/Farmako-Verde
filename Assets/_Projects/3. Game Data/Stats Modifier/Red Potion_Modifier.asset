@@ -16,9 +16,9 @@ MonoBehaviour:
   percentMaxHealth: 0
   flatDefend: 1
   percentDefend: 0
-  flatDamage: 12
+  flatDamage: 0
   percentDamage: 0
-  flatAttackSpeed: 3
+  flatAttackSpeed: 0
   percentAttackSpeed: 0
   flatCritRate: 0
   percentCritRate: 0
