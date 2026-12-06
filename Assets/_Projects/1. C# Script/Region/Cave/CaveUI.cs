@@ -123,14 +123,16 @@ public class CaveUI : MonoBehaviour
     }
 
     void DelveDeeper(){
-        FloorManager.Instance.GenerateFloor();
+        if(CaveRunStats.Instance.FloorLevel < 3) FloorManager.Instance.GenerateFloor();
+        else{
+            ExitCave();
+            return;
+        }
         ToggleCavePanel();
     }
 
     void ExitCave(){
-        if(CaveRunStats.Instance != null)
-            CaveRunStats.Instance.FlushLootToInventory();
-
+        if(CaveRunStats.Instance != null) CaveRunStats.Instance.FlushLootToInventory();
         RegionManager.Instance.Goto_Village();
         ToggleCavePanel();
     }

@@ -2,6 +2,7 @@ using UnityEngine;
 using Unity.Cinemachine;
 using NaughtyAttributes;
 using System.Collections;
+using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CinemachineCamera))]
 public class CameraController : MonoBehaviour
@@ -19,15 +20,29 @@ public class CameraController : MonoBehaviour
     [SerializeField] private float defaultHitStopDuration = 0.05f;
     [SerializeField] private float defaultHitStopScale = 0f;
 
+    [Header("OFFSET")]
+    [SerializeField] private float defaultOffsetLerpSpeed = 5f;
+
     [Header("REFERENCES")]
     [SerializeField] private CinemachineCamera cinemachineCamera;
+    [SerializeField] private CinemachineMouseDeadZone orbitalCamera;
+    [SerializeField] private CinemachineRotationComposer rotationComposer;
+    [Space(10)]
     [SerializeField] private CanvasGroup overlay;
+
+    public CinemachineMouseDeadZone OrbitalCamera => orbitalCamera;
 
     private float shakeTimer;
     private float shakeDuration;
     private float shakeMagnitude;
     private Coroutine hitStopCoroutine;
     private Coroutine flashCoroutine;
+
+    private Vector3 targetOffset;
+    private Vector3 currentOffset;
+    private float offsetLerpSpeed;
+
+    private bool offsetFrozen;
 
     void Awake(){
         if(Instance == null) Instance = this;
@@ -43,16 +58,63 @@ public class CameraController : MonoBehaviour
             noise.AmplitudeGain = 0f;
             noise.FrequencyGain = 1f;
         }
+
+        if(rotationComposer != null){
+            currentOffset = rotationComposer.TargetOffset;
+            targetOffset = currentOffset;
+            offsetLerpSpeed = defaultOffsetLerpSpeed;
+        }
     }
 
     void Update(){
         HandleShake();
+        HandleOffset();
     }
 
     #region TARGET
     public void SetCinemachineTarget(Transform target){
         if(cinemachineCamera == null || target == null) return;
         cinemachineCamera.Follow = target;
+    }
+    #endregion
+
+    #region OFFSET
+    public void SetTargetOffset(Vector3 offset) => SetTargetOffset(offset, defaultOffsetLerpSpeed);
+    public void SetTargetOffset(Vector3 offset, float lerpSpeed){
+        targetOffset = offset;
+        offsetLerpSpeed = Mathf.Max(0.01f, lerpSpeed);
+    }
+    public void SetTargetOffsetInstant(Vector3 offset){
+        targetOffset = offset;
+        currentOffset = offset;
+
+        if(rotationComposer != null){
+            var composer = rotationComposer;
+            composer.TargetOffset = currentOffset;
+            rotationComposer = composer;
+        }
+    }
+    public void ResetTargetOffset() => SetTargetOffset(Vector3.zero);
+    void HandleOffset(){
+        if(rotationComposer == null) return;
+        if(Vector3.SqrMagnitude(currentOffset - targetOffset) < 0.0001f) return;
+        if(offsetFrozen) return;
+
+        currentOffset = Vector3.Lerp(currentOffset, targetOffset, offsetLerpSpeed * Time.deltaTime);
+
+        if(Vector3.SqrMagnitude(currentOffset - targetOffset) < 0.0001f) currentOffset = targetOffset;
+
+        var composer = rotationComposer;
+        composer.TargetOffset = currentOffset;
+        rotationComposer = composer;
+    }
+
+    public void FreezeOffset(bool frozen){
+        offsetFrozen = frozen;
+        if(frozen){
+            targetOffset = currentOffset;
+            offsetLerpSpeed = 0f;
+        }
     }
     #endregion
 

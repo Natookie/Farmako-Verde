@@ -2,11 +2,23 @@ using UnityEngine;
 using NaughtyAttributes;
 using System;
 
+[Serializable]
+public class RegionData
+{
+    public GameObject region;
+    public Transform spawnPoint;
+
+    public string Name => region != null ? region.name : string.Empty;
+}
+
 public class RegionManager : MonoBehaviour
 {
     public static RegionManager Instance {get; private set;}
 
-    public GameObject[] regions;
+    [SerializeField] private RegionData[] regions;
+    public RegionData[] Regions => regions;
+
+    public string CurrentRegion { get; private set; }
 
     void Awake(){
         if(Instance == null) Instance = this;
@@ -17,13 +29,18 @@ public class RegionManager : MonoBehaviour
     }
 
     public void GotoRegion(string dest){
-        foreach(GameObject rn in regions){
-            if(string.Equals(rn.name, dest, StringComparison.OrdinalIgnoreCase)){
-                bool wasActive = rn.activeSelf;
-                rn.SetActive(true);
+        foreach(RegionData entry in regions){
+            if(entry == null || entry.region == null) continue;
+
+            if(string.Equals(entry.Name, dest, StringComparison.OrdinalIgnoreCase)){
+                bool wasActive = entry.region.activeSelf;
+                entry.region.SetActive(true);
+                CurrentRegion = entry.Name;
+
                 if(GameManager.Instance){
                     GameManager.Instance.SetRegion(dest);
-                    GameManager.Instance.ResetPlayerPos();
+                    if(entry.spawnPoint != null) GameManager.Instance.Player.transform.position = entry.spawnPoint.position;
+                    else GameManager.Instance.ResetPlayerPos();
                 }
 
                 switch(dest){
@@ -40,7 +57,7 @@ public class RegionManager : MonoBehaviour
 
                 continue;
             }
-            rn.SetActive(false);
+            entry.region.SetActive(false);
         }
     }
 
@@ -52,10 +69,7 @@ public class RegionManager : MonoBehaviour
     public void Goto_Cave() => GotoRegion("cave");
 
     public bool RegionIsActive(string regionName){
-        foreach(GameObject rn in regions){
-            if(string.Equals(rn.name, regionName, StringComparison.OrdinalIgnoreCase))
-                return rn.activeSelf;
-        }
-        return false;
+        if(string.IsNullOrEmpty(CurrentRegion)) return false;
+        return string.Equals(CurrentRegion, regionName, StringComparison.OrdinalIgnoreCase);
     }
 }

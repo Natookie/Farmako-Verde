@@ -28,6 +28,8 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private float popStartScale = 1.6f;
     [SerializeField] private float popDuration = 0.12f;
 
+    private PanelAnimator panelAnimator;
+
     private class ActivePop{
         public int charIndex;
         public float timer;
@@ -53,6 +55,8 @@ public class DialogueManager : MonoBehaviour
             tmpText = dialogueText.GetComponent<TMP_Text>();
             if(tmpText == null) tmpText = dialogueText.GetComponentInChildren<TMP_Text>();
         }
+
+        panelAnimator = GetComponent<PanelAnimator>();
     }
 
     void Update(){

@@ -86,12 +86,20 @@ public class PlayerMovement : MonoBehaviour
     public void TryStartDash(Vector2 direction) => TryStartDash(new Vector3(direction.x, 0f, direction.y));
     public void TryStartDash(Vector3 direction){
         if(isDashing) return;
-        direction.y = 0f;
-        if(direction.sqrMagnitude < 0.0001f) return;
 
         CacheCameraBasis();
-        Vector3 world = cameraForward * direction.z + cameraRight * direction.x;
-        if(world.sqrMagnitude < 0.0001f) return;
+
+        Vector3 world;
+
+        if(movementInput != Vector3.zero){
+            world = movementInput;
+        }
+        else{
+            direction.y = 0f;
+            if(direction.sqrMagnitude < 0.0001f) return;
+            world = cameraForward * direction.z + cameraRight * direction.x;
+            if(world.sqrMagnitude < 0.0001f) return;
+        }
 
         isDashing = true;
         isTransitioningFromDash = false;

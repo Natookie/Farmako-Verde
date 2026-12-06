@@ -52,7 +52,9 @@ public class RegionManagerWindow : EditorWindow
         EditorGUILayout.ObjectField("Region Manager", regionManager, typeof(RegionManager), true);
         EditorGUILayout.Space(6);
 
-        if(regionManager.regions == null || regionManager.regions.Length == 0){
+        RegionData[] regions = regionManager.Regions;
+
+        if(regions == null || regions.Length == 0){
             EditorGUILayout.HelpBox("No regions assigned on the RegionManager.", MessageType.Info);
             return;
         }
@@ -66,8 +68,10 @@ public class RegionManagerWindow : EditorWindow
 
         scroll = EditorGUILayout.BeginScrollView(scroll);
 
-        foreach(GameObject region in regionManager.regions){
-            if(region == null) continue;
+        foreach(RegionData entry in regions){
+            if(entry == null || entry.region == null) continue;
+
+            GameObject region = entry.region;
 
             bool isActive = region.activeSelf;
             Color prev = GUI.backgroundColor;
@@ -102,10 +106,10 @@ public class RegionManagerWindow : EditorWindow
             return;
         }
 
-        foreach(GameObject rn in regionManager.regions){
-            if(rn == null) continue;
-            bool isTarget = string.Equals(rn.name, dest, System.StringComparison.OrdinalIgnoreCase);
-            rn.SetActive(isTarget);
+        foreach(RegionData entry in regionManager.Regions){
+            if(entry == null || entry.region == null) continue;
+            bool isTarget = string.Equals(entry.region.name, dest, System.StringComparison.OrdinalIgnoreCase);
+            entry.region.SetActive(isTarget);
         }
         MarkSceneDirty();
     }

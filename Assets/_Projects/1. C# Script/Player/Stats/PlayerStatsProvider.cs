@@ -16,6 +16,8 @@ public class PlayerStatsProvider : MonoBehaviour
 
     private PlayerStats runtimeStats;
     private List<PlayerStatModifier> activeModifiers = new List<PlayerStatModifier>();
+    private PlayerStatModifier petModifier;
+    private string petModifierItemName;
 
     void Awake(){
         if(Instance == null) Instance = this;
@@ -52,7 +54,10 @@ public class PlayerStatsProvider : MonoBehaviour
         float flatRegenRate = 0f, percentRegenRate = 0f;
         float flatRegenDelay = 0f, percentRegenDelay = 0f;
 
-        foreach(PlayerStatModifier mod in activeModifiers){
+        List<PlayerStatModifier> allModifiers = new List<PlayerStatModifier>(activeModifiers);
+        if(petModifier != null) allModifiers.Add(petModifier);
+
+        foreach(PlayerStatModifier mod in allModifiers){
             if(mod == null) continue;
 
             flatMaxHealth += mod.flatMaxHealth;           percentMaxHealth += mod.percentMaxHealth;
@@ -94,6 +99,8 @@ public class PlayerStatsProvider : MonoBehaviour
     public void SetEquipment(List<PlayerStatModifier> modifiers, List<string> itemNames){
         activeModifiers.Clear();
         equippedItems.Clear();
+        petModifier = null;
+        petModifierItemName = null;
 
         if(modifiers != null){
             foreach(PlayerStatModifier mod in modifiers)
@@ -117,8 +124,38 @@ public class PlayerStatsProvider : MonoBehaviour
 
     public void RemoveModifier(string itemName){
         if(string.IsNullOrEmpty(itemName)) return;
+
         activeModifiers.RemoveAll(m => m == null);
         equippedItems.Remove(itemName);
+
+        if(petModifierItemName == itemName){
+            petModifier = null;
+            petModifierItemName = null;
+        }
+
+        Recalculate();
+    }
+
+    public void SetPetModifier(PlayerStatModifier modifier, string itemName){
+        if(!string.IsNullOrEmpty(petModifierItemName))
+            equippedItems.RemoveAll(n => n == petModifierItemName);
+
+        petModifier = modifier;
+        petModifierItemName = itemName;
+
+        if(modifier != null && !string.IsNullOrEmpty(itemName))
+            equippedItems.Add(itemName);
+
+        Recalculate();
+    }
+
+    public void ClearPetModifier(){
+        if(!string.IsNullOrEmpty(petModifierItemName))
+            equippedItems.RemoveAll(n => n == petModifierItemName);
+
+        petModifier = null;
+        petModifierItemName = null;
+
         Recalculate();
     }
 

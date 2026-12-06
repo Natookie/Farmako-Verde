@@ -9,7 +9,6 @@ public class PlayerLogic : MonoBehaviour
 {
     [Header("REFERENCES")]
     [SerializeField] private PlayerUI playerUI;
-    [SerializeField] private CinemachineMouseDeadZone cameraControl;
 
     private PlayerInputHandler input;
     private PlayerMovement movement;
@@ -66,8 +65,8 @@ public class PlayerLogic : MonoBehaviour
 
     void HandleCameraFreeze(){
         if(!input.altPressed) return;
-        if(cameraControl == null) return;
-        cameraControl.SetOrbitFrozen(!cameraControl.isFrozen);
+        if(CameraController.Instance.OrbitalCamera == null) return;
+        CameraController.Instance.OrbitalCamera.SetOrbitFrozen(!CameraController.Instance.OrbitalCamera.isFrozen);
     }
 
     Vector3 GetDashDirection(){

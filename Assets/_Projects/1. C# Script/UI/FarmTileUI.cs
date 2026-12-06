@@ -11,6 +11,8 @@ public class FarmTileUI : MonoBehaviour
     [SerializeField] private UIBlock2D iconBlock;
     [SerializeField] private TextBlock titleText;
     [SerializeField] private TextBlock subTitleText;
+    [Space(10)]
+    [SerializeField] private PanelAnimator panelAnimator;
 
     [Header("SETTINGS")]
     [SerializeField] private Sprite noCropSprite;
@@ -53,7 +55,7 @@ public class FarmTileUI : MonoBehaviour
 
         currentTile = tile;
         isVisible = true;
-        rootBlock.gameObject.SetActive(true);
+        if(rootBlock != null) panelAnimator.ShowTarget();
         ApplyContent(tile);
     }
 
@@ -77,7 +79,7 @@ public class FarmTileUI : MonoBehaviour
     public void Hide(){
         isVisible = false;
         currentTile = null;
-        if(rootBlock != null) rootBlock.gameObject.SetActive(false);
+        if(rootBlock != null) panelAnimator.ShowOriginal();
     }
 
     Sprite ResolveIcon(FarmTile tile){
@@ -86,10 +88,7 @@ public class FarmTileUI : MonoBehaviour
         return tile.crop.seedItem != null ? tile.crop.seedItem.itemIcon : noCropSprite;
     }
 
-    string BuildTitle(FarmTile tile){
-        return $"Status: {ResolveStatusLabel(tile)}";
-    }
-
+    string BuildTitle(FarmTile tile) => $"Status: {ResolveStatusLabel(tile)}";
     string ResolveStatusLabel(FarmTile tile){
         switch(tile.state){
             case FarmTileState.Raw: return "Raw Soil";

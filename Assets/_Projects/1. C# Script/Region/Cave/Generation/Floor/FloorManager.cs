@@ -56,9 +56,6 @@ public class FloorManager : MonoBehaviour
 
         FloorGenerator generator = currentFloor.AddComponent<FloorGenerator>();
         generator.Generate(config, player, worldOrigin);
-
-        if(PlayerEffect.Instance != null)
-            PlayerEffect.Instance.PlayFloorTransition();
     }
 
     public void ResetRun(){
