@@ -65,7 +65,10 @@ public class PlayerLogic : MonoBehaviour
 
     void HandleCameraFreeze(){
         if(!input.altPressed) return;
-        if(CameraController.Instance.OrbitalCamera == null) return;
+        if(CameraController.Instance.OrbitalCamera == null 
+            || CameraController.Instance.OrbitalCamera.MoveMode == CinemachineMouseDeadZone.CameraMoveMode.RightMouseDrag) 
+            return;
+            
         CameraController.Instance.OrbitalCamera.SetOrbitFrozen(!CameraController.Instance.OrbitalCamera.isFrozen);
     }
 

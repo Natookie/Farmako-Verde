@@ -23,7 +23,7 @@ public class FarmTileMaker : MonoBehaviour
     [SerializeField] private float gapX = 0.1f;
     [SerializeField] private float gapZ = 0.1f;
 
-    private readonly List<GameObject> spawnedTiles = new List<GameObject>();
+    private Transform Parent => parentOverride != null ? parentOverride : transform;
 
     [Button]
     public void GenerateFarmTiles(){
@@ -66,7 +66,7 @@ public class FarmTileMaker : MonoBehaviour
 
         if(clearPrevious) ClearTiles();
 
-        Transform parent = parentOverride != null ? parentOverride : transform;
+        Transform parent = Parent;
 
         float stepX = gridX > 1 ? (size.x - tileSize) / (gridX - 1) : 0f;
         float stepZ = gridZ > 1 ? (size.z - tileSize) / (gridZ - 1) : 0f;
@@ -88,21 +88,26 @@ public class FarmTileMaker : MonoBehaviour
 
                 GameObject tile = Instantiate(farmTilePrefab, worldPos, parent.rotation, parent);
                 tile.name = $"{farmTilePrefab.name}_{x}_{z}";
-                if(tile.TryGetComponent<FarmTile>(out FarmTile farmTile)) farmTile.SetTileId($"{parent.name}_{x}_{z}");
-                spawnedTiles.Add(tile);
+
+                FarmTile farmTile = tile.GetComponent<FarmTile>();
+                if(farmTile == null) farmTile = tile.GetComponentInChildren<FarmTile>(true);
+                if(farmTile != null) farmTile.SetTileId($"id_{x}_{z}");
             }
         }
     }
 
     [Button]
     public void ClearTiles(){
-        for(int i = spawnedTiles.Count - 1; i >= 0; i--){
-            if(spawnedTiles[i] == null) continue;
+        Transform parent = Parent;
+        List<GameObject> toDestroy = new List<GameObject>();
 
-            if(Application.isPlaying) Destroy(spawnedTiles[i]);
-            else DestroyImmediate(spawnedTiles[i]);
+        for(int i = 0; i < parent.childCount; i++)
+            toDestroy.Add(parent.GetChild(i).gameObject);
+
+        foreach(GameObject go in toDestroy){
+            if(go == null) continue;
+            DestroyImmediate(go);
         }
-        spawnedTiles.Clear();
     }
 
     int GetGridCount(float axisSize, float tileSize, float gap){
@@ -118,8 +123,16 @@ public class FarmTileMaker : MonoBehaviour
         if(farmTilePrefab.TryGetComponent<BoxCollider>(out BoxCollider box))
             return Mathf.Max(box.size.x, box.size.z);
 
+        BoxCollider childBox = farmTilePrefab.GetComponentInChildren<BoxCollider>(true);
+        if(childBox != null)
+            return Mathf.Max(childBox.size.x, childBox.size.z);
+
         if(farmTilePrefab.TryGetComponent<Renderer>(out Renderer rend))
             return Mathf.Max(rend.bounds.size.x, rend.bounds.size.z);
+
+        Renderer childRend = farmTilePrefab.GetComponentInChildren<Renderer>(true);
+        if(childRend != null)
+            return Mathf.Max(childRend.bounds.size.x, childRend.bounds.size.z);
 
         return 0f;
     }

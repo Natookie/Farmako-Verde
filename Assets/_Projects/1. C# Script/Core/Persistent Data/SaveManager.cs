@@ -43,7 +43,7 @@ public class SaveManager : MonoBehaviour
         if(OrderBoard.Instance != null){
             data.orderBoardUpgradeLevel = OrderBoard.Instance.UpgradeLevel;
             data.currentSlots = OrderBoard.Instance.CurrentSlots;
-            data.nextSpawnTimer = OrderBoard.Instance.NextSpawnTimer;
+            data.nextSpawnUnix = OrderBoard.Instance.NextSpawnUnix;
             data.activeOrders = OrderBoard.Instance.GetOrdersForSave();
         }
         
@@ -73,6 +73,11 @@ public class SaveManager : MonoBehaviour
         //Dialogue
         data.dialogueFlags = DialogueFlags.Snapshot();
 
+        //Farm
+        if(FarmManager.Instance != null){
+            data.farmTiles = FarmManager.Instance.GetSaveData();
+        }
+
         string json = JsonUtility.ToJson(data, true);
         if(useEncryption) json = EncryptDecrypt(json);
         File.WriteAllText(SavePath, json);
@@ -100,7 +105,7 @@ public class SaveManager : MonoBehaviour
         if(GameManager.Instance) GameManager.Instance.SetBicol(data.bicol);
         
         if(InventoryManager.Instance) InventoryManager.Instance.LoadFromSave(data.inventoryItems);
-        if(OrderBoard.Instance) OrderBoard.Instance.LoadFromSave(data.orderBoardUpgradeLevel, data.currentSlots, data.nextSpawnTimer, data.activeOrders);
+        if(OrderBoard.Instance) OrderBoard.Instance.LoadFromSave(data.orderBoardUpgradeLevel, data.currentSlots, data.nextSpawnUnix, data.activeOrders);
         if(BrewingManager.Instance) BrewingManager.Instance.LoadFromSave(data.brewing);
 
         if(data.currentDepth > 0 && data.currentSeed != 0 && FloorManager.Instance){
@@ -108,7 +113,7 @@ public class SaveManager : MonoBehaviour
             FloorManager.Instance.GenerateFloor();
         }
 
-        if(FarmManager.Instance) data.farmTiles = FarmManager.Instance.GetSaveData();
+        if(FarmManager.Instance) FarmManager.Instance.LoadSaveData(data.farmTiles);
 
         DialogueFlags.Restore(data.dialogueFlags);
 

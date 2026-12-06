@@ -22,6 +22,10 @@ public class FarmManager : MonoBehaviour
 
     public void Register(FarmTile tile){
         if(tile == null || string.IsNullOrEmpty(tile.TileId)) return;
+
+        if(tiles.TryGetValue(tile.TileId, out FarmTile existing) && existing != tile)
+            Debug.LogWarning($"FarmManager.Register: duplicate tileId '{tile.TileId}' — replacing '{existing.name}' with '{tile.name}'.");
+
         tiles[tile.TileId] = tile;
     }
 
@@ -36,15 +40,35 @@ public class FarmManager : MonoBehaviour
     public List<FarmTileSave> GetSaveData(){
         List<FarmTileSave> list = new List<FarmTileSave>(tiles.Count);
         foreach(FarmTile tile in tiles.Values) list.Add(tile.ToSave());
+        list.Sort((a, b) => string.CompareOrdinal(a.tileId, b.tileId));
         return list;
     }
 
     public void LoadSaveData(List<FarmTileSave> save){
-        if(save == null) return;
+        if(save == null){
+            Debug.LogWarning("FarmManager.LoadSaveData: save is null.");
+            return;
+        }
+
+        HashSet<string> savedIds = new HashSet<string>();
+
         foreach(FarmTileSave entry in save){
             if(entry == null) continue;
-            if(TryGetTile(entry.tileId, out FarmTile tile))
-                tile.FromSave(entry, itemDatabase);
+            if(string.IsNullOrEmpty(entry.tileId)) continue;
+
+            savedIds.Add(entry.tileId);
+
+            if(TryGetTile(entry.tileId, out FarmTile tile)) tile.FromSave(entry, itemDatabase);
+            else Debug.LogWarning($"FarmManager.LoadSaveData: no tile for id '{entry.tileId}'.");
         }
+
+        int resetCount = 0;
+        foreach(KeyValuePair<string, FarmTile> kvp in tiles){
+            if(savedIds.Contains(kvp.Key)) continue;
+            kvp.Value.FromSave(null, itemDatabase);
+            resetCount++;
+        }
+
+        if(resetCount > 0) Debug.Log($"FarmManager.LoadSaveData: {resetCount} tiles not in save, reset to default.");
     }
 }

@@ -295,9 +295,7 @@ public class BrewingUI : MonoBehaviour
             lastBrewingState = brewing;
 
             if(speedUpButton != null){
-                if(brewing){
-                    speedUpButton.Text = "Speed Up";
-                }
+                if(brewing) speedUpButton.Text = "Speed Up";
                 else{
                     speedUpButton.Text = "Speed Up";
                     if(minigame != null) minigame.StopMinigame();

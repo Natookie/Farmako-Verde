@@ -12,7 +12,7 @@ public class SaveData
     [Header("ORDER BOARD")]
     public int orderBoardUpgradeLevel;
     public int currentSlots;
-    public float nextSpawnTimer;
+    public long nextSpawnUnix;
     public List<OrderSaveData> activeOrders = new List<OrderSaveData>();
     
     [Header("INVENTORY")]
@@ -41,9 +41,11 @@ public class SaveData
 [System.Serializable]
 public class OrderSaveData
 {
+    public int slotIndex;
     public string orderName;
     public int orderPrice;
     public string customerName;
+    public string orderDescription;
 }
 
 [System.Serializable]

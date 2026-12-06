@@ -16,9 +16,8 @@ public class FarmTile : MonoBehaviour
     [SerializeField] private float spawnHeight = 0.5f;
 
     [Header("ICONS")]
-    [SerializeField] private SpriteRenderer harvestIconRenderer;
+    [SerializeField] private SpriteRenderer iconRenderer;
     [SerializeField] private Sprite harvestIconSprite;
-    [SerializeField] private SpriteRenderer needsWaterIconRenderer;
     [SerializeField] private Sprite needsWaterIconSprite;
     [SerializeField] private float iconPulseSpeed = 2f;
     [SerializeField] private float iconPulseAmount = 0.1f;
@@ -40,20 +39,12 @@ public class FarmTile : MonoBehaviour
 
     public string TileId => tileId;
 
-    private Vector3 harvestIconBaseScale;
-    private Vector3 needsWaterIconBaseScale;
+    private Vector3 iconBaseScale;
+    private bool isHovered;
 
     void Awake(){
         tileRenderer ??= GetComponent<MeshRenderer>();
-
-        if(harvestIconRenderer != null){
-            harvestIconRenderer.sprite = harvestIconSprite;
-            harvestIconBaseScale = harvestIconRenderer.transform.localScale;
-        }
-        if(needsWaterIconRenderer != null){
-            needsWaterIconRenderer.sprite = needsWaterIconSprite;
-            needsWaterIconBaseScale = needsWaterIconRenderer.transform.localScale;
-        }
+        if(iconRenderer != null) iconBaseScale = iconRenderer.transform.localScale;
     }
 
     void Start(){
@@ -66,7 +57,7 @@ public class FarmTile : MonoBehaviour
     }
 
     void Update(){
-        if(state != FarmTileState.Planted && state != FarmTileState.Growing) {
+        if(state != FarmTileState.Planted && state != FarmTileState.Growing){
             stageProgress01 = 0f;
             return;
         }
@@ -97,30 +88,23 @@ public class FarmTile : MonoBehaviour
 
     #region INTERACTION
     void OnMouseEnter(){
+        isHovered = true;
         if(FarmTileUI.Instance != null) FarmTileUI.Instance.Show(this);
     }
 
     void OnMouseExit(){
+        isHovered = false;
         if(FarmTileUI.Instance != null) FarmTileUI.Instance.Hide();
     }
 
     void OnMouseDown(){
         if(PanelManager.Instance != null && PanelManager.Instance.IsAnyPanelOpen) return;
-        if(!IsMouseOverTile()) return;
+        if(!isHovered) return;
 
         ItemData tool = InventoryUI.Instance.ActiveTool;
         ItemData flex = InventoryUI.Instance.ActiveFlexible;
 
         HandleInteraction(tool, flex);
-    }
-
-    bool IsMouseOverTile(){
-        if(UnityEngine.InputSystem.Mouse.current == null || Camera.main == null) return false;
-
-        Ray ray = Camera.main.ScreenPointToRay(UnityEngine.InputSystem.Mouse.current.position.ReadValue());
-        if(!Physics.Raycast(ray, out RaycastHit hit, 100f)) return false;
-
-        return hit.collider != null && hit.collider.gameObject == gameObject;
     }
 
     void HandleInteraction(ItemData tool, ItemData flex){
@@ -214,7 +198,7 @@ public class FarmTile : MonoBehaviour
     #region GROWTH
     void CompleteStage(){
         if(crop == null){
-            WipeToRaw();
+            ResetToDefault();
             return;
         }
 
@@ -223,27 +207,13 @@ public class FarmTile : MonoBehaviour
         if(currentStage >= crop.StageCount){
             currentStage = crop.MaxStage;
             state = FarmTileState.Ready;
-            isWatered = false;
-            stageStartUnix = 0;
-            stageProgress01 = 0f;
         }
-        else{
-            state = FarmTileState.Growing;
-            isWatered = false;
-            stageStartUnix = 0;
-            stageProgress01 = 0f;
-        }
+        else state = FarmTileState.Growing;
 
-        RefreshVisual();
-    }
-
-    void WipeToRaw(){
-        crop = null;
-        currentStage = 0;
         isWatered = false;
         stageStartUnix = 0;
         stageProgress01 = 0f;
-        state = FarmTileState.Raw;
+
         RefreshVisual();
     }
     #endregion
@@ -275,24 +245,35 @@ public class FarmTile : MonoBehaviour
     }
 
     void RefreshIcons(){
+        if(iconRenderer == null) return;
+
         bool showHarvest = state == FarmTileState.Ready && crop != null;
         bool showNeedsWater = (state == FarmTileState.Planted || state == FarmTileState.Growing) && crop != null && !isWatered;
 
-        if(harvestIconRenderer != null){
-            harvestIconRenderer.enabled = showHarvest;
-            harvestIconRenderer.transform.localScale = harvestIconBaseScale;
+        if(showHarvest){
+            iconRenderer.enabled = true;
+            iconRenderer.sprite = harvestIconSprite;
+            iconRenderer.transform.localScale = iconBaseScale;
+            return;
         }
 
-        if(needsWaterIconRenderer != null){
-            needsWaterIconRenderer.enabled = showNeedsWater;
-            needsWaterIconRenderer.transform.localScale = needsWaterIconBaseScale;
+        if(showNeedsWater){
+            iconRenderer.enabled = true;
+            iconRenderer.sprite = needsWaterIconSprite;
+            iconRenderer.transform.localScale = iconBaseScale;
+            return;
         }
+
+        iconRenderer.enabled = false;
+        iconRenderer.transform.localScale = iconBaseScale;
     }
 
     void LateUpdate(){
-        if(needsWaterIconRenderer == null || !needsWaterIconRenderer.enabled) return;
+        if(iconRenderer == null || !iconRenderer.enabled) return;
+        if(iconRenderer.sprite != needsWaterIconSprite) return;
+
         float pulse = 1f + Mathf.Sin(Time.time * iconPulseSpeed) * iconPulseAmount;
-        needsWaterIconRenderer.transform.localScale = needsWaterIconBaseScale * pulse;
+        iconRenderer.transform.localScale = iconBaseScale * pulse;
     }
     #endregion
 
@@ -309,7 +290,10 @@ public class FarmTile : MonoBehaviour
     }
 
     public void FromSave(FarmTileSave save, ItemDatabase items){
-        if(save == null) return;
+        if(save == null){
+            ResetToDefault();
+            return;
+        }
 
         state = (FarmTileState)save.state;
         currentStage = save.currentStage;
@@ -320,8 +304,20 @@ public class FarmTile : MonoBehaviour
             ? items.GetCrop(save.cropName)
             : null;
 
+        if(!string.IsNullOrEmpty(save.cropName) && crop == null)
+            Debug.LogWarning($"FarmTile.FromSave '{name}' ({tileId}): crop '{save.cropName}' not found in ItemDatabase.");
+
         RefreshVisual();
-        RefreshIcons();
+    }
+
+    void ResetToDefault(){
+        state = FarmTileState.Raw;
+        crop = null;
+        currentStage = 0;
+        isWatered = false;
+        stageStartUnix = 0;
+        stageProgress01 = 0f;
+        RefreshVisual();
     }
     #endregion
 }
