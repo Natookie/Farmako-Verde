@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: Charger_Skeleton
   m_EditorClassIdentifier: Assembly-CSharp::ChargerBehavior
   attackRange: 1.5
-  attackCooldown: 1
+  attackCooldown: 3
   behaviorWeight: 1
-  windupTime: 0.5
-  dashSpeed: 12
-  dashDuration: 0.45
-  returnSpeed: 6
+  windupTime: 0.6
+  dashSpeed: 10
+  dashDuration: 0.35
+  returnSpeed: 5
   returnTimeout: 3
-  recoveryTime: 0.6
-  contactRadius: 3
-  contactDamageMultiplier: 1.5
+  recoveryTime: 0.8
+  contactRadius: 1
+  contactDamageMultiplier: 1.2
   arriveThreshold: 0.25
-  triggerRange: 7
-  minRange: 2
+  triggerRange: 6
+  minRange: 2.5
