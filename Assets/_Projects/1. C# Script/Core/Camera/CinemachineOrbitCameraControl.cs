@@ -3,7 +3,7 @@ using Unity.Cinemachine;
 using UnityEngine.InputSystem;
 using NaughtyAttributes;
 
-public class CinemachineMouseDeadZone : MonoBehaviour
+public class CinemachineOrbitCameraControl : MonoBehaviour
 {
     public enum CameraMoveMode { DeadZone, RightMouseDrag }
 
@@ -14,28 +14,47 @@ public class CinemachineMouseDeadZone : MonoBehaviour
     [SerializeField] private CinemachineOrbitalFollow orbitalFollow;
 
     [Header("DEAD ZONE")]
+    [ShowIf(nameof(IsDeadZoneMode))]
     [SerializeField, Range(0f, 0.9f)] private float deadZoneHalfWidthPercent = 0.14f;
+    [ShowIf(nameof(IsDeadZoneMode))]
     [SerializeField, Range(0f, 0.9f)] private float deadZoneHalfHeightPercent = 0.14f;
+    [ShowIf(nameof(IsDeadZoneMode))]
     [SerializeField, Range(0.01f, 1f)] private float maxInputWidthPercent = 0.9f;
+    [ShowIf(nameof(IsDeadZoneMode))]
     [SerializeField, Range(0.01f, 1f)] private float maxInputHeightPercent = 0.9f;
+    [ShowIf(nameof(IsDeadZoneMode))]
     [SerializeField] private bool showDeadZoneGizmo = true;
+    [ShowIf(nameof(IsDeadZoneMode))]
     [SerializeField] private Color deadZoneColor = new Color(1f, 1f, 1f, 0.25f);
 
     [Header("MOUSE ROTATION")]
+    [ShowIf(nameof(IsDeadZoneMode))]
     [SerializeField] private float horizontalSpeed = 120f;
+    [ShowIf(nameof(IsDeadZoneMode))]
     [SerializeField] private float verticalSpeed = 90f;
-    [SerializeField] private bool invertVertical;
 
     [Header("RIGHT MOUSE DRAG")]
+    [ShowIf(nameof(IsDragMode))]
     [SerializeField] private float dragHorizontalSpeed = 0.25f;
+    [ShowIf(nameof(IsDragMode))]
     [SerializeField] private float dragVerticalSpeed = 0.25f;
+    [ShowIf(nameof(IsDragMode))]
+    [SerializeField] private float lookHorizontalSpeed = 0.12f;
+    [ShowIf(nameof(IsDragMode))]
+    [SerializeField] private float lookVerticalSpeed = 0.12f;
 
     [Header("ARROW ROTATION")]
+    [ShowIf(nameof(IsDeadZoneMode))]
     [SerializeField] private bool enableArrowKeys = true;
+    [ShowIf(nameof(IsDeadZoneMode))]
     [SerializeField] private float arrowKeySpeed = 90f;
+
+    [Header("VERTICAL")]
+    [SerializeField] private bool invertVertical;
 
     [Header("FREEZE")]
     [ReadOnly] public bool isFrozen;
+    [ReadOnly] public bool isCursorLocked;
     [ReadOnly] public bool isMouseDriving;
     [ReadOnly] public bool isDragging;
     [ReadOnly] public float defaultHorizontal;
@@ -43,8 +62,15 @@ public class CinemachineMouseDeadZone : MonoBehaviour
 
     private bool hasCapturedDefault;
     private Vector2 lastDragPosition;
+    private bool cursorManaged;
+
+    private bool IsDeadZoneMode => moveMode == CameraMoveMode.DeadZone;
+    private bool IsDragMode => moveMode == CameraMoveMode.RightMouseDrag;
 
     void Start() => CaptureDefault();
+
+    void OnEnable() => ApplyCursorState();
+    void OnDisable() => RestoreCursor();
 
     public void CaptureDefault(){
         if(orbitalFollow == null) return;
@@ -54,8 +80,24 @@ public class CinemachineMouseDeadZone : MonoBehaviour
     }
 
     public void SetOrbitFrozen(bool frozen) => isFrozen = frozen;
-    public void SetMoveMode(CameraMoveMode mode) => moveMode = mode;
+
+    public void SetCursorLocked(bool locked){
+        isCursorLocked = locked;
+        ApplyCursorState();
+    }
+
+    public void ToggleCursorLocked() => SetCursorLocked(!isCursorLocked);
+
     public CameraMoveMode MoveMode => moveMode;
+
+    public void SetMoveMode(CameraMoveMode mode){
+        if(moveMode == mode) return;
+        moveMode = mode;
+        isDragging = false;
+        isMouseDriving = false;
+        isFrozen = false;
+        ApplyCursorState();
+    }
 
     public void ResetToDefault(){
         if(orbitalFollow == null) return;
@@ -71,14 +113,38 @@ public class CinemachineMouseDeadZone : MonoBehaviour
         orbitalFollow.VerticalAxis = verticalAxis;
     }
 
+    void ApplyCursorState(){
+        bool wantLock = IsDragMode && isCursorLocked;
+
+        if(wantLock){
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+            cursorManaged = true;
+        }
+        else if(cursorManaged){
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            cursorManaged = false;
+        }
+    }
+
+    void RestoreCursor(){
+        if(!cursorManaged) return;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        cursorManaged = false;
+    }
+
     void Update(){
-        if(isFrozen) return;
         if(orbitalFollow == null) return;
 
         float dt = Time.deltaTime;
 
-        if(moveMode == CameraMoveMode.DeadZone) TickDeadZone(dt);
-        else                                    TickRightMouseDrag(dt);
+        if(IsDeadZoneMode){
+            if(isFrozen) return;
+            TickDeadZone(dt);
+        }
+        else TickRightMouseDrag(dt);
     }
 
     #region DEAD ZONE MODE
@@ -141,6 +207,11 @@ public class CinemachineMouseDeadZone : MonoBehaviour
             return;
         }
 
+        if(isCursorLocked){
+            TickLockedLook();
+            return;
+        }
+
         bool rightPressed = Mouse.current.rightButton.isPressed;
         Vector2 mousePosition = Mouse.current.position.ReadValue();
 
@@ -165,6 +236,25 @@ public class CinemachineMouseDeadZone : MonoBehaviour
 
         float horizontal = delta.x * dragHorizontalSpeed;
         float vertical = delta.y * dragVerticalSpeed;
+
+        if(invertVertical) vertical *= -1f;
+
+        ApplyAxesRaw(horizontal, vertical);
+    }
+
+    void TickLockedLook(){
+        Vector2 delta = Mouse.current.delta.ReadValue();
+
+        if(delta.sqrMagnitude < 0.0001f){
+            isMouseDriving = false;
+            return;
+        }
+
+        isMouseDriving = true;
+        isDragging = false;
+
+        float horizontal = delta.x * lookHorizontalSpeed;
+        float vertical = delta.y * lookVerticalSpeed;
 
         if(invertVertical) vertical *= -1f;
 
@@ -217,8 +307,8 @@ public class CinemachineMouseDeadZone : MonoBehaviour
 
     void OnGUI(){
         if(!showDeadZoneGizmo) return;
+        if(!IsDeadZoneMode) return;
         if(isFrozen) return;
-        if(moveMode != CameraMoveMode.DeadZone) return;
 
         float halfW = deadZoneHalfWidthPercent * Screen.width;
         float halfH = deadZoneHalfHeightPercent * Screen.height;

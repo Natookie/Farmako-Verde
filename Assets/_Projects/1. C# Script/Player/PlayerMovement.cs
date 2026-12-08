@@ -2,7 +2,7 @@ using UnityEngine;
 using NaughtyAttributes;
 
 [RequireComponent(typeof(Rigidbody))]
-public class PlayerMovement : MonoBehaviour
+public class PlayerMovement : MonoBehaviour, ISpeedProvider
 {
     [Header("RUNTIME STATS")]
     [SerializeField] private float runSpeed = 5f;
@@ -212,4 +212,6 @@ public class PlayerMovement : MonoBehaviour
             rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
         }
     }
+
+    float ISpeedProvider.FlatSpeed => FlatSpeed;
 }

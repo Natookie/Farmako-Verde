@@ -20,6 +20,9 @@ public class PlayerUI : MonoBehaviour
     [SerializeField] private float delayHoldTime = 0.25f;
     [SerializeField] private float fillLerpDuration = 0.4f;
 
+    [Header("REFERENCES")]
+    [SerializeField] private PlayerCombat playerCombat;
+
     void Awake(){
         respawnButton.OnClick.AddListener(OnRespawnButton);
     }
@@ -84,10 +87,13 @@ public class PlayerUI : MonoBehaviour
     }
     #endregion
 
-    #region 
+    #region DEATH PANEL
     public void ShowDeathPanel(bool value) => deathPanel.SetActive(value);
     void OnRespawnButton(){
         if(RegionManager.Instance != null) RegionManager.Instance.Goto_House();
+        playerCombat.isDead = false;
+        playerCombat.MaxHeal();
+        
         ShowDeathPanel(false);
         CameraController.Instance.SetTargetOffset(Vector3.zero, 1f);
     }

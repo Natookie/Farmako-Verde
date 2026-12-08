@@ -16,7 +16,6 @@ public class FarmTileUI : MonoBehaviour
 
     [Header("SETTINGS")]
     [SerializeField] private Sprite noCropSprite;
-    [SerializeField] private string timerFormat = "{0:mm\\:ss}";
 
     [Header("QUICK DEBUG")]
     [ReadOnly] public bool isVisible;

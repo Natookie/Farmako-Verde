@@ -53,7 +53,6 @@ public class DaySystem : MonoBehaviour
     }
 
     void Update(){
-        if(Keyboard.current.pKey.wasPressedThisFrame) AdvanceDay();
         HandleDayProgression();
 
         //if(CrossedMinute(TimeOfDay.At(12, 0))) Debug.Log("Noon!");
@@ -62,8 +61,7 @@ public class DaySystem : MonoBehaviour
         //if(CrossedMinute(TimeOfDay.At(7, 30))) Debug.Log("Morning!");
     }
 
-    [Button("Advance Day", EButtonEnableMode.Playmode)]
-    public void AdvanceDay(){
+    void AdvanceDay(){
         currentDay++;
         OnDayChanged?.Invoke(currentDay);
     }

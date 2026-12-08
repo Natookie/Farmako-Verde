@@ -20,6 +20,14 @@ public class FarmManager : MonoBehaviour
         }
     }
 
+    void OnEnable(){
+        if(DaySystem.Instance != null) DaySystem.Instance.OnDayChanged += OnDayChanged;
+    }
+    void OnDisable(){
+        if(DaySystem.Instance != null) DaySystem.Instance.OnDayChanged -= OnDayChanged;
+    }
+    void OnDayChanged(int day) => RevertTilledTiles();
+
     public void Register(FarmTile tile){
         if(tile == null || string.IsNullOrEmpty(tile.TileId)) return;
 
@@ -59,7 +67,7 @@ public class FarmManager : MonoBehaviour
             savedIds.Add(entry.tileId);
 
             if(TryGetTile(entry.tileId, out FarmTile tile)) tile.FromSave(entry, itemDatabase);
-            else Debug.LogWarning($"FarmManager.LoadSaveData: no tile for id '{entry.tileId}'.");
+            // else Debug.LogWarning($"FarmManager.LoadSaveData: no tile for id '{entry.tileId}'.");
         }
 
         int resetCount = 0;
@@ -70,5 +78,13 @@ public class FarmManager : MonoBehaviour
         }
 
         if(resetCount > 0) Debug.Log($"FarmManager.LoadSaveData: {resetCount} tiles not in save, reset to default.");
+    }
+
+    public void RevertTilledTiles(){
+        foreach(FarmTile tile in tiles.Values){
+            if(tile == null) continue;
+            if(tile.state != FarmTileState.Tilled) continue;
+            tile.ResetToDefault();
+        }
     }
 }

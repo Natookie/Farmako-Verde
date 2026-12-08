@@ -31,7 +31,7 @@ public class PlayerLogic : MonoBehaviour
         input.Poll();
         HandlePanels();
         HandleHotbar();
-        HandleCameraFreeze();
+        HandleCameraControl();
 
         movement.SetInput(input.movementInput);
         movement.Tick(Time.deltaTime);
@@ -63,13 +63,21 @@ public class PlayerLogic : MonoBehaviour
         if(input.scrollDelta != 0) InventoryUI.Instance.CycleFlex(input.scrollDelta);
     }
 
-    void HandleCameraFreeze(){
+    void HandleCameraControl(){
         if(!input.altPressed) return;
-        if(CameraController.Instance.OrbitalCamera == null 
-            || CameraController.Instance.OrbitalCamera.MoveMode == CinemachineMouseDeadZone.CameraMoveMode.RightMouseDrag) 
-            return;
-            
-        CameraController.Instance.OrbitalCamera.SetOrbitFrozen(!CameraController.Instance.OrbitalCamera.isFrozen);
+
+        CinemachineOrbitCameraControl cam = CameraController.Instance.OrbitalCamera;
+        if(cam == null) return;
+
+        switch(cam.MoveMode){
+            case CinemachineOrbitCameraControl.CameraMoveMode.DeadZone:
+                cam.SetOrbitFrozen(!cam.isFrozen);
+                break;
+
+            case CinemachineOrbitCameraControl.CameraMoveMode.RightMouseDrag:
+                cam.ToggleCursorLocked();
+                break;
+        }
     }
 
     Vector3 GetDashDirection(){
@@ -84,4 +92,11 @@ public class PlayerLogic : MonoBehaviour
     }
 
     public bool IsInvincible() => movement.IsInvincible;
+    public bool IsTpsMode(){
+        CinemachineOrbitCameraControl cam = CameraController.Instance != null
+            ? CameraController.Instance.OrbitalCamera
+            : null;
+
+        return cam != null && cam.isCursorLocked;
+    }
 }

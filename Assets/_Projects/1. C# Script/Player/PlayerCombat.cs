@@ -13,7 +13,7 @@ public class PlayerCombat : MonoBehaviour, IDamageable
     [SerializeField] private float regenPercentPerSecond = 0.02f;
 
     [Header("RANGED")]
-    [SerializeField] private PlayerProjectile projectilePrefab;
+    [SerializeField] private GameObject projectilePrefab;
     [SerializeField] private float spawnOffset = 0.6f;
 
     #pragma warning disable CS0414
@@ -98,7 +98,16 @@ public class PlayerCombat : MonoBehaviour, IDamageable
     }
 
     void HandleAim(){
-        if(Mouse.current == null || Camera.main == null) return;
+        if(Camera.main == null) return;
+
+        bool cursorLocked = playerLogic != null && playerLogic.IsTpsMode();
+
+        if(cursorLocked) HandleAimCameraForward();
+        else             HandleAimCursor();
+    }
+
+    void HandleAimCursor(){
+        if(Mouse.current == null) return;
 
         Plane groundPlane = new Plane(Vector3.up, transform.position);
         Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
@@ -110,6 +119,23 @@ public class PlayerCombat : MonoBehaviour, IDamageable
         if(dir.sqrMagnitude < 0.0001f) return;
 
         aimDirection = new Vector2(dir.x, dir.z).normalized;
+    }
+
+    void HandleAimCameraForward(){
+        Transform cam = Camera.main.transform;
+
+        Vector3 camForward = cam.forward;
+        camForward.y = 0f;
+
+        if(camForward.sqrMagnitude < 0.0001f){
+            Vector3 flat = transform.position - cam.position;
+            flat.y = 0f;
+            if(flat.sqrMagnitude < 0.0001f) return;
+            camForward = flat;
+        }
+
+        camForward.Normalize();
+        aimDirection = new Vector2(camForward.x, camForward.z).normalized;
     }
 
     void HandleAttack(){
@@ -125,7 +151,7 @@ public class PlayerCombat : MonoBehaviour, IDamageable
         Vector3 aim3 = new Vector3(aimDirection.x, 0f, aimDirection.y);
         Vector3 spawnPos = transform.position + aim3 * spawnOffset;
 
-        PlayerProjectile proj = ProjectilePool.Instance.Get(projectilePrefab, spawnPos);
+        PlayerProjectile proj = UniversalPool.Instance.Get<PlayerProjectile>(projectilePrefab, spawnPos);
         if(proj == null) return;
 
         float finalDamage = RollDamage(out bool isCrit);
@@ -173,6 +199,7 @@ public class PlayerCombat : MonoBehaviour, IDamageable
         health = Mathf.Min(stats.maxHealth, health + amount);
         OnHealthChanged?.Invoke(health, stats.maxHealth);
     }
+    public void MaxHeal() => Heal(MaxHealth);
 
     void Die(){
         if(isDead) return;

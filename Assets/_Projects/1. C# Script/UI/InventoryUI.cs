@@ -68,6 +68,8 @@ public class InventoryUI : MonoBehaviour
     private List<ItemSlotUI> spawnedSlots = new List<ItemSlotUI>();
     private ItemSlotUI selectedSlot;
 
+    private bool hasRenderedOnce;
+
     void Awake(){
         if(Instance == null) Instance = this;
         else{
@@ -119,6 +121,7 @@ public class InventoryUI : MonoBehaviour
         UpdateUI();
         RefreshActiveItems();
         UpdateHotbarUI();
+        hasRenderedOnce = true;
     }
 
     void OnDestroy(){
@@ -139,7 +142,7 @@ public class InventoryUI : MonoBehaviour
     }
 
     void HandleInventoryChanged(){
-        PruneEmptyFlexEntries();
+        if(hasRenderedOnce) PruneEmptyFlexEntries();
         UpdateHotbarUI();
         RefreshInUseBorders();
 

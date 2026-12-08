@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameAssets
   playerStats: {fileID: 11400000, guid: 8f45a802f0e8ae249a0aacd9e9f6101e, type: 2}
   playerIdentity: {fileID: 11400000, guid: dd1b974b5da09f941b043b33d140843a, type: 2}
+  fadeMat: {fileID: 2100000, guid: 7da8a059c67889346a4ee6f0ef0d19df, type: 2}
   genericWallPrefab: {fileID: 8428323216573153415, guid: 5f35bad8b8aedc1458b488d26f570c7d, type: 3}
   genericFloorPrefab: {fileID: 7981237226001113414, guid: b8ef3e5531db504408fbcac2ccbd8a5a, type: 3}
   mineralNodePrefab: {fileID: 854208565076925805, guid: 480c4a072a8481646be7928201e96e29, type: 3}

@@ -60,9 +60,7 @@ public class EnemySorter
             prefab.layer = layerIndex;
             changed = true;
         }
-        else if(layerIndex == -1){
-            Debug.LogWarning($"[EnemySorter] Layer '{ENEMY_LAYER}' does not exist. Create it in Project Settings → Tags and Layers.");
-        }
+        else if(layerIndex == -1) Debug.LogWarning($"[EnemySorter] Layer '{ENEMY_LAYER}' does not exist. Create it in Project Settings → Tags and Layers.");
 
         //Sprite Renderer
         SpriteRenderer sr = prefab.GetComponent<SpriteRenderer>();

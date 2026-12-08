@@ -25,12 +25,12 @@ public class CameraController : MonoBehaviour
 
     [Header("REFERENCES")]
     [SerializeField] private CinemachineCamera cinemachineCamera;
-    [SerializeField] private CinemachineMouseDeadZone orbitalCamera;
+    [SerializeField] private CinemachineOrbitCameraControl orbitalCamera;
     [SerializeField] private CinemachineRotationComposer rotationComposer;
     [Space(10)]
     [SerializeField] private CanvasGroup overlay;
 
-    public CinemachineMouseDeadZone OrbitalCamera => orbitalCamera;
+    public CinemachineOrbitCameraControl OrbitalCamera => orbitalCamera;
 
     private float shakeTimer;
     private float shakeDuration;

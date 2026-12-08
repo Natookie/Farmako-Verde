@@ -310,7 +310,7 @@ public class FarmTile : MonoBehaviour
         RefreshVisual();
     }
 
-    void ResetToDefault(){
+    public void ResetToDefault(){
         state = FarmTileState.Raw;
         crop = null;
         currentStage = 0;

@@ -15,6 +15,9 @@ public class GameAssets : ScriptableObject
     public PlayerStats playerStats;
     public PlayerIdentity playerIdentity;
 
+    [Header("SHADER / MATERIAL")]
+    public Material fadeMat;
+
     [Header("CAVE ASSETS")]
     public GameObject genericWallPrefab;
     public GameObject genericFloorPrefab;

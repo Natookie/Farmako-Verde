@@ -10,17 +10,25 @@ public class PlayerMining : MonoBehaviour
     [SerializeField] private float miningRange = 1.2f;
     [SerializeField] private float miningRadius = 0.6f;
 
+    [Header("VISUAL")]
+    [SerializeField] private GameObject hitVfxPrefab;
+
     #pragma warning disable CS0414
     [Header("QUICK DEBUG")]
     [SerializeField] private bool enableDebugInfo = true;
     [ShowIf("enableDebugInfo")] public float cooldownTimer;
     [ShowIf("enableDebugInfo")] public Vector2 aimDirection;
     [ShowIf("enableDebugInfo")] public Vector2 hitPoint;
+    [ShowIf("enableDebugInfo")] public bool lastHit;
     #pragma warning restore CS0414
 
     private Transform player;
+    private PlayerLogic playerLogic;
 
-    void Awake() => player = transform;
+    void Awake(){
+        player = transform;
+        playerLogic = GetComponentInParent<PlayerLogic>();
+    }
 
     void Update(){
         if(!IsPickaxeActive()) return;
@@ -44,6 +52,12 @@ public class PlayerMining : MonoBehaviour
     }
 
     Vector3 GetAimDirection(){
+        bool cursorLocked = playerLogic != null && playerLogic.IsTpsMode();
+        if(cursorLocked) return GetAimCameraForward();
+        return GetAimCursor();
+    }
+
+    Vector3 GetAimCursor(){
         Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
         Plane groundPlane = new Plane(Vector3.up, new Vector3(0f, transform.position.y, 0f));
         if(groundPlane.Raycast(ray, out float dist)){
@@ -55,24 +69,58 @@ public class PlayerMining : MonoBehaviour
         return Vector3.forward;
     }
 
+    Vector3 GetAimCameraForward(){
+        Transform cam = Camera.main.transform;
+        Vector3 fwd = cam.forward;
+        fwd.y = 0f;
+
+        if(fwd.sqrMagnitude < 0.0001f){
+            Vector3 flat = transform.position - cam.position;
+            flat.y = 0f;
+            if(flat.sqrMagnitude < 0.0001f) return Vector3.forward;
+            fwd = flat;
+        }
+
+        return fwd.normalized;
+    }
+
     void TryMine(Vector3 dir){
         Vector3 center = transform.position + dir * miningRange;
         hitPoint = new Vector2(center.x, center.z);
 
         Collider[] hits = Physics.OverlapSphere(center, miningRadius);
 
+        bool didHit = false;
         foreach(Collider hit in hits){
             if(hit.gameObject == gameObject) continue;
 
             IMineable target = hit.GetComponent<IMineable>();
             if(target != null){
                 target.TakeDamage(miningDamage);
-                cooldownTimer = miningCooldown;
-                return;
+                didHit = true;
+                break;
             }
         }
 
+        lastHit = didHit;
+
+        SpawnHitVfx(center, dir, didHit);
+
         cooldownTimer = miningCooldown;
+    }
+
+    void SpawnHitVfx(Vector3 position, Vector3 dir, bool didHit){
+        if(hitVfxPrefab == null) return;
+        if(UniversalPool.Instance == null) return;
+
+        Quaternion rot = dir.sqrMagnitude > 0.0001f
+            ? Quaternion.LookRotation(dir, Vector3.up)
+            : Quaternion.identity;
+
+        MiningVfxController vfx = UniversalPool.Instance.Get<MiningVfxController>(hitVfxPrefab, position, rot);
+        if(vfx == null) return;
+
+        vfx.Play(dir, didHit);
     }
 
     void OnDrawGizmosSelected(){

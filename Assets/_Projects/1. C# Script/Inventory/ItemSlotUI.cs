@@ -1,6 +1,7 @@
 using UnityEngine;
 using Nova;
 using NaughtyAttributes;
+using System.Collections;
 using TMPro;
 
 public enum SlotType { Inventory, Ingredient, Brewing, ShrineOffer, FlexHotbar, ToolHotbar, PetHotbar }
@@ -155,15 +156,16 @@ public class ItemSlotUI : MonoBehaviour
         SlotItemView slotView = itemView.Visuals as SlotItemView;
         if(slotView == null) return false;
 
-        slotView.itemNameText.Text = showItemName && itemData != null ? itemData.itemName : "";
-        slotView.itemIcon.SetImage(itemData != null ? itemData.itemIcon : nullSprite);
+        if(slotView.itemNameText != null) slotView.itemNameText.Text = showItemName && itemData != null ? itemData.itemName : "";
+        if(slotView.itemIcon != null) slotView.itemIcon.SetImage(itemData != null ? itemData.itemIcon : nullSprite);
 
-        if(!IsHotbar)
-            slotView.itemBlock.Color = itemData != null ? GetCategoryColor(itemData.category) : Color.white;
+        if(!IsHotbar && slotView.itemBlock != null) slotView.itemBlock.Color = itemData != null ? GetCategoryColor(itemData.category) : Color.white;
 
-        if(!string.IsNullOrEmpty(overrideCountText)) slotView.itemCountText.Text = overrideCountText;
-        else if(saveData != null) slotView.itemCountText.Text = saveData.quantity.ToString();
-        else slotView.itemCountText.Text = "";
+        if(slotView.itemCountText != null){
+            if(!string.IsNullOrEmpty(overrideCountText)) slotView.itemCountText.Text = overrideCountText;
+            else if(saveData != null) slotView.itemCountText.Text = saveData.quantity.ToString();
+            else slotView.itemCountText.Text = "";
+        }
 
         if(qtyBlock != null) qtyBlock.SetActive(ShouldShowCountBlock());
 
@@ -234,5 +236,15 @@ public class ItemSlotUI : MonoBehaviour
 
     public void ShowCountBlock(bool value){
         if(qtyBlock != null) qtyBlock.SetActive(value);
+    }
+
+    [Button("AUTO INIT ITEM VIEW")]
+    void InitItemView(){
+        SlotItemView slotView = itemView.Visuals as SlotItemView;
+        slotView.itemBlock = transform.GetChild(0).GetComponent<UIBlock2D>();
+        slotView.itemIcon = slotView.itemBlock.GetChild(0).GetComponent<UIBlock2D>();
+        slotView.qtyBlock = slotView.itemBlock.GetChild(1).gameObject;
+        slotView.itemCountText = qtyBlock.transform.GetChild(0).GetComponent<TextBlock>();
+        slotView.itemNameText = transform.GetChild(1).GetComponent<TextBlock>();
     }
 }

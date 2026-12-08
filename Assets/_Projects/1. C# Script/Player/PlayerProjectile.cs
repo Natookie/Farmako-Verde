@@ -43,13 +43,13 @@ public class PlayerProjectile : MonoBehaviour
         currentDamage = dmg;
         isCrit = crit;
         despawnTimer = lifetime;
+        dying = false;
 
         if(deathRoutine != null){
             StopCoroutine(deathRoutine);
             deathRoutine = null;
         }
 
-        dying = false;
         transform.localScale = baseScale;
 
         if(spriteRenderer != null){
@@ -63,18 +63,19 @@ public class PlayerProjectile : MonoBehaviour
 
     void FixedUpdate(){
         if(dying){
-            rb.linearVelocity = Vector3.zero;
+            if(rb != null) rb.linearVelocity = Vector3.zero;
             return;
         }
 
-        rb.linearVelocity = new Vector3(direction.x, 0f, direction.y) * speed;
+        if(rb != null)
+            rb.linearVelocity = new Vector3(direction.x, 0f, direction.y) * speed;
     }
 
     void Update(){
         if(dying) return;
 
         despawnTimer -= Time.deltaTime;
-        if(despawnTimer <= 0f) ReturnToPool();
+        if(despawnTimer <= 0f) BeginDeath();
     }
 
     void OnTriggerEnter(Collider other){
@@ -84,7 +85,7 @@ public class PlayerProjectile : MonoBehaviour
         EnemyHitbox3DProxy proxy = other.GetComponent<EnemyHitbox3DProxy>();
         if(proxy != null){
             proxy.ApplyDamage(currentDamage);
-            ReturnToPool();
+            BeginDeath();
             return;
         }
     }
@@ -92,14 +93,15 @@ public class PlayerProjectile : MonoBehaviour
     void OnCollisionEnter(Collision collision){
         if(dying) return;
         if(collision.collider.CompareTag("Player")) return;
-        ReturnToPool();
+        BeginDeath();
     }
 
-    void ReturnToPool(){
+    void BeginDeath(){
         if(dying) return;
         dying = true;
 
         if(rb != null) rb.linearVelocity = Vector3.zero;
+
         if(deathRoutine != null) StopCoroutine(deathRoutine);
         deathRoutine = StartCoroutine(DeathRoutine());
     }
@@ -123,6 +125,24 @@ public class PlayerProjectile : MonoBehaviour
         }
 
         deathRoutine = null;
-        ProjectilePool.Instance.Release(this);
+
+        if(UniversalPool.Instance != null)
+            UniversalPool.Instance.Release(this);
+    }
+
+    void OnDisable(){
+        if(deathRoutine != null){
+            StopCoroutine(deathRoutine);
+            deathRoutine = null;
+        }
+
+        dying = false;
+        transform.localScale = baseScale;
+
+        if(spriteRenderer != null){
+            Color c = spriteRenderer.color;
+            c.a = 1f;
+            spriteRenderer.color = c;
+        }
     }
 }
