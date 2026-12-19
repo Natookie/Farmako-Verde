@@ -10,7 +10,7 @@ public class InventoryUI : MonoBehaviour
     public static InventoryUI Instance {get; private set;}
 
     [Header("TWEAK")]
-    [SerializeField] private Transform inventoryParent;
+    [SerializeField] private SlotRowList rowList;
     [SerializeField] ItemDatabase itemDatabase;
     [ReadOnly] public ItemCategory currentCategory = ItemCategory.All;
 
@@ -65,7 +65,6 @@ public class InventoryUI : MonoBehaviour
     private ItemData activePet;
 
     private InventoryManager IM;
-    private List<ItemSlotUI> spawnedSlots = new List<ItemSlotUI>();
     private ItemSlotUI selectedSlot;
 
     private bool hasRenderedOnce;
@@ -194,7 +193,7 @@ public class InventoryUI : MonoBehaviour
         UpdateUI();
 
         panelCategory.Text = value.ToString();
-        panelCount.Text = $"{spawnedSlots.Count} items";
+        panelCount.Text = $"{rowList.Slots.Count} items";
     }
 
     public void UpdateUI(){
@@ -203,38 +202,33 @@ public class InventoryUI : MonoBehaviour
             return;
         }
 
-        GameObject slotPrefab = GameAssets.Instance != null ? GameAssets.Instance.itemSlotPrefab : null;
-        if(slotPrefab == null){
-            Debug.LogError("GameAssets.itemSlotPrefab is not assigned!");
+        if(rowList == null){
+            Debug.LogError("InventoryUI: rowList is not assigned!");
             return;
         }
 
-        ClearSlots();
+        ClearSelection();
 
         List<InventorySaveData> items = IM.GetItemsByCategory(currentCategory);
+        List<InventorySaveData> valid = new List<InventorySaveData>(items.Count);
+
         for(int i = 0; i < items.Count; i++){
             InventorySaveData data = items[i];
             ItemData item = IM.GetItemData(data.itemName);
             if(item == null) continue;
-
-            GameObject slotObj = Instantiate(slotPrefab, inventoryParent);
-            slotObj.name = "Inventory Slot";
-            ItemSlotUI slotUI = slotObj.GetComponent<ItemSlotUI>();
-            if(slotUI != null){
-                slotUI.Setup(item, data, SlotType.Inventory);
-                slotUI.SetSlotIndex(i);
-                spawnedSlots.Add(slotUI);
-            }
+            valid.Add(data);
         }
+
+        rowList.SetItems(valid.Count, (slot, i) => {
+            InventorySaveData data = valid[i];
+            ItemData item = IM.GetItemData(data.itemName);
+            slot.Setup(item, data, SlotType.Inventory);
+        });
 
         selectedSlot = null;
         RefreshInUseBorders();
-    }
 
-    void ClearSlots(){
-        foreach(ItemSlotUI slot in spawnedSlots)
-            if(slot != null) Destroy(slot.gameObject);
-        spawnedSlots.Clear();
+        if(panelCount != null) panelCount.Text = $"{rowList.Slots.Count} items";
     }
 
     #region SELECTION
@@ -481,7 +475,11 @@ public class InventoryUI : MonoBehaviour
     }
 
     void RefreshInUseBorders(){
-        foreach(ItemSlotUI slot in spawnedSlots){
+        if(rowList == null) return;
+
+        IReadOnlyList<ItemSlotUI> slots = rowList.Slots;
+        for(int i = 0; i < slots.Count; i++){
+            ItemSlotUI slot = slots[i];
             if(slot == null || slot.ItemData == null) continue;
             slot.BaseArea.Border.Color = IsItemInUse(slot.ItemData) ? inUseBorderColor : Color.cyan;
         }

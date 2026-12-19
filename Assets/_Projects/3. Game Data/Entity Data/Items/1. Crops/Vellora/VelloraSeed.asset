@@ -17,6 +17,7 @@ MonoBehaviour:
   itemIcon: {fileID: 21300000, guid: 3d7f1bc27d1e4f042be1944989cf0060, type: 3}
   category: 1
   statModifier: {fileID: 0}
+  tier: 0
   toolType: 0
   cropData: {fileID: 11400000, guid: c6a61b1a53836dd459bb6cb078816217, type: 2}
   brewingDuration: 0
@@ -24,7 +25,7 @@ MonoBehaviour:
   eggDropPool: {fileID: 0}
   isStackable: 1
   maxStackSize: 999
-  sellPrice: 0
+  sellPriceOverride: 0
   buyPrice: 12
   recipe: []
   itemID: velloraseed

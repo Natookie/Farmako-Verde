@@ -13,7 +13,6 @@ public class OrderBoard : MonoBehaviour, IInteractable
     [SerializeField] private CustomerDatabase customerDatabase;
     [SerializeField] private Transform orderParent;
     [SerializeField] private GameObject orderListPrefab;
-    [SerializeField] private GameObject emptySlotPrefab;
 
     [Header("ORDER SETTINGS")]
     [SerializeField] private ItemCategory orderCategory = ItemCategory.Potions;
@@ -24,38 +23,29 @@ public class OrderBoard : MonoBehaviour, IInteractable
     [SerializeField] private int upgradeLevel;
 
     [Header("ORDER SPAWNING")]
-    [SerializeField] private float minSpawnInterval;
-    [SerializeField] private float maxSpawnInterval;
-    [SerializeField] private float minSpawnChance;
-    [SerializeField] private float maxSpawnChance;
-    [SerializeField] private int maxSpawnRolls;
+    [SerializeField] private float[] spawnIntervalMinutes = new float[] { 3f, 5f, 10f };
+    [SerializeField] private float minSpawnChance = 10f;
+    [SerializeField] private float maxSpawnChance = 100f;
 
     [Header("QUICK DEBUG")]
     [SerializeField] private bool showDebug;
     [ReadOnly] public int orderCount;
-    [ReadOnly] public long nextSpawnUnix;
     [ReadOnly] public bool isSpawnRollActive;
     [ReadOnly] public int currentSpawnRoll;
 
-    private readonly List<OrderList> orderSlots = new List<OrderList>();
-    private readonly List<GameObject> emptySlots = new List<GameObject>();
-    private readonly bool[] slotOccupied = new bool[0];
-
-    private float spawnRollTimer;
-    private string lastCustomerName;
-
+    private readonly List<OrderList> slots = new List<OrderList>();
     private bool[] occupied = new bool[0];
+    private long[] nextSpawnUnix = new long[0];
+
+    private string lastCustomerName;
 
     [Button("Reset Value", EButtonEnableMode.Always)]
     public void ResetValue(){
         orderCategory = ItemCategory.Potions;
         currentSlots = 5;
         upgradeLevel = 0;
-        minSpawnInterval = 300f;
-        maxSpawnInterval = 900f;
         minSpawnChance = 10f;
         maxSpawnChance = 100f;
-        maxSpawnRolls = 4;
     }
 
     void Awake(){
@@ -65,80 +55,33 @@ public class OrderBoard : MonoBehaviour, IInteractable
             return;
         }
 
-        if(currentSlots <= 0) currentSlots = 5;
         if(maxSlots < currentSlots) maxSlots = currentSlots;
+        if(maxSlots < 1) maxSlots = 1;
 
         occupied = new bool[maxSlots];
+        nextSpawnUnix = new long[maxSlots];
 
         BuildPool();
-        ScheduleNextSpawn();
+
+        long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        for(int i = 0; i < maxSlots; i++){
+            if(i >= currentSlots) continue;
+            nextSpawnUnix[i] = now + GetRandomIntervalSeconds();
+        }
     }
 
     void Update(){
-        HandleOrderSpawning();
-
-        if(isSpawnRollActive){
-            spawnRollTimer -= Time.deltaTime;
-            if(spawnRollTimer <= 0f) RollForSpawn();
-        }
-    }
-
-    void HandleOrderSpawning(){
-        if(orderCount >= currentSlots) return;
-        if(isSpawnRollActive) return;
-
         long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        if(now < nextSpawnUnix) return;
 
-        ScheduleNextSpawn();
-        StartSpawnRoll();
+        for(int i = 0; i < currentSlots; i++){
+            if(occupied[i]) continue;
+            if(now < nextSpawnUnix[i]) continue;
+
+            TrySpawnAt(i);
+        }
     }
 
-    void ScheduleNextSpawn(){
-        float interval = Random.Range(minSpawnInterval, maxSpawnInterval);
-        nextSpawnUnix = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds() + (long)interval;
-    }
-
-    void StartSpawnRoll(){
-        isSpawnRollActive = true;
-        currentSpawnRoll = 0;
-        spawnRollTimer = 0f;
-        RollForSpawn();
-    }
-
-    void RollForSpawn(){
-        if(!isActiveAndEnabled){
-            isSpawnRollActive = false;
-            return;
-        }
-
-        if(orderCount >= currentSlots){
-            isSpawnRollActive = false;
-            return;
-        }
-
-        float emptyRatio = 1f - ((float)orderCount / currentSlots);
-        float spawnChance = Mathf.Lerp(minSpawnChance, maxSpawnChance, emptyRatio);
-        float roll = Random.Range(0f, 100f);
-
-        if(showDebug) Debug.Log($"Spawn roll {currentSpawnRoll + 1}: {roll:F1}% / {spawnChance:F1}% (empty: {emptyRatio * 100:F0}%)");
-
-        if(roll <= spawnChance){
-            CreateOrder();
-            isSpawnRollActive = false;
-            return;
-        }
-
-        currentSpawnRoll++;
-        if(currentSpawnRoll >= maxSpawnRolls){
-            isSpawnRollActive = false;
-            if(showDebug) Debug.Log("All spawn rolls failed!");
-            return;
-        }
-
-        spawnRollTimer = Random.Range(1f, 3f);
-    }
-
+    #region POOL
     void BuildPool(){
         if(orderParent == null){
             Debug.LogWarning("OrderBoard: orderParent is not assigned!");
@@ -150,93 +93,72 @@ public class OrderBoard : MonoBehaviour, IInteractable
             return;
         }
 
-        if(emptySlotPrefab == null){
-            Debug.LogWarning("OrderBoard: emptySlotPrefab is not assigned!");
-            return;
-        }
+        long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
         for(int i = 0; i < maxSlots; i++){
-            GameObject orderObj = Instantiate(orderListPrefab, orderParent);
-            orderObj.name = $"OrderSlot_{i}";
-            OrderList orderList = orderObj.GetComponent<OrderList>();
+            GameObject obj = Instantiate(orderListPrefab, orderParent);
+            obj.name = $"OrderSlot_{i}";
 
-            if(orderList != null){
-                orderList.SetBoard(this);
-                orderSlots.Add(orderList);
+            OrderList slot = obj.GetComponent<OrderList>();
+            if(slot == null){
+                Debug.LogWarning($"OrderBoard: slot prefab missing OrderList.");
+                Destroy(obj);
+                continue;
             }
 
-            orderObj.SetActive(false);
-        }
-
-        for(int i = 0; i < maxSlots; i++){
-            GameObject emptyObj = Instantiate(emptySlotPrefab, orderParent);
-            emptyObj.name = $"EmptySlot_{i}";
-            emptySlots.Add(emptyObj);
+            slot.SetBoard(this);
+            slot.SetEmpty(now + GetRandomIntervalSeconds());
+            slots.Add(slot);
         }
 
         RefreshSlotVisibility();
     }
 
     void RefreshSlotVisibility(){
-        for(int i = 0; i < maxSlots; i++){
+        for(int i = 0; i < slots.Count; i++){
+            if(slots[i] == null) continue;
+
             bool inPlay = i < currentSlots;
-            bool isOccupied = occupied != null && i < occupied.Length && occupied[i];
-
-            if(i < orderSlots.Count && orderSlots[i] != null)
-                orderSlots[i].gameObject.SetActive(inPlay && isOccupied);
-
-            if(i < emptySlots.Count && emptySlots[i] != null)
-                emptySlots[i].SetActive(inPlay && !isOccupied);
+            slots[i].gameObject.SetActive(inPlay);
         }
     }
+    #endregion
 
-    int FindFirstEmptySlot(){
-        for(int i = 0; i < currentSlots; i++){
-            if(i >= occupied.Length) return -1;
-            if(!occupied[i]) return i;
+    #region SPAWNING
+    long GetRandomIntervalSeconds(){
+        if(spawnIntervalMinutes == null || spawnIntervalMinutes.Length == 0) return 300;
+
+        float minutes = spawnIntervalMinutes[Random.Range(0, spawnIntervalMinutes.Length)];
+        return (long)(minutes * 60f);
+    }
+
+    void TrySpawnAt(int slot){
+        if(slot < 0 || slot >= currentSlots) return;
+        if(occupied[slot]) return;
+
+        float emptyRatio = 1f - ((float)orderCount / currentSlots);
+        float spawnChance = Mathf.Lerp(minSpawnChance, maxSpawnChance, emptyRatio);
+        float roll = Random.Range(0f, 100f);
+
+        if(showDebug) Debug.Log($"Slot {slot} spawn roll: {roll:F1}% / {spawnChance:F1}% (empty ratio: {emptyRatio * 100:F0}%)");
+
+        if(roll <= spawnChance){
+            FillSlot(slot);
+            return;
         }
-        return -1;
+
+        nextSpawnUnix[slot] = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds() + GetRandomIntervalSeconds();
+        if(slots[slot] != null) slots[slot].SetEmpty(nextSpawnUnix[slot]);
     }
 
-    int FindSlotIndex(OrderList order){
-        for(int i = 0; i < orderSlots.Count; i++){
-            if(orderSlots[i] == order) return i;
-        }
-        return -1;
-    }
-
-    void RecountOrders(){
-        int count = 0;
-        for(int i = 0; i < occupied.Length; i++) if(occupied[i]) count++;
-        orderCount = count;
-    }
-
-    string PickCustomerName(){
-        if(customerDatabase == null) return "Customer";
-
-        string name = customerDatabase.GetRandomName();
-        if(customerDatabase.Count > 1 && name == lastCustomerName)
-            name = customerDatabase.GetRandomName();
-
-        lastCustomerName = name;
-        return name;
-    }
-
-    [Button("Force Create Order", EButtonEnableMode.Playmode)]
-    public void CreateOrder(){
+    void FillSlot(int slot){
+        if(slot < 0 || slot >= currentSlots) return;
         if(itemDatabase == null){
             Debug.LogWarning("Item database is not assigned!");
             return;
         }
-
         if(customerDatabase == null){
             Debug.LogWarning("Customer database is not assigned!");
-            return;
-        }
-
-        int slot = FindFirstEmptySlot();
-        if(slot < 0){
-            if(showDebug) Debug.Log("Board is full!");
             return;
         }
 
@@ -249,22 +171,69 @@ public class OrderBoard : MonoBehaviour, IInteractable
         ItemData randomItem = availableItems[Random.Range(0, availableItems.Count)];
         string customerName = PickCustomerName();
 
-        OrderList orderList = orderSlots[slot];
-        if(orderList == null){
-            Debug.LogWarning($"OrderBoard: slot {slot} has no OrderList.");
-            return;
-        }
+        OrderList slotList = slots[slot];
+        if(slotList == null) return;
+
+        int price = itemDatabase.GetItemSellPrice(randomItem);
 
         occupied[slot] = true;
-        orderList.SetOrderItem(customerName, randomItem.itemName, randomItem.sellPrice, randomItem.itemIcon);
-        orderList.SetOrderData(randomItem, this);
+        slotList.SetFilled(customerName, randomItem.itemName, price, randomItem.itemIcon);
+        slotList.SetOrderData(randomItem, this);
 
         RecountOrders();
-        RefreshSlotVisibility();
 
-        if(showDebug) Debug.Log($"Order created in slot {slot}: {randomItem.itemName} for {customerName} (${randomItem.sellPrice})");
+        if(showDebug) Debug.Log($"Order created in slot {slot}: {randomItem.itemName} for {customerName} (${price})");
     }
 
+    string PickCustomerName(){
+        if(customerDatabase == null) return "Customer";
+
+        string name = customerDatabase.GetRandomName();
+        if(customerDatabase.Count > 1 && name == lastCustomerName)
+            name = customerDatabase.GetRandomName();
+
+        lastCustomerName = name;
+        return name;
+    }
+    #endregion
+
+    #region HELPERS
+    int FindSlotIndex(OrderList order){
+        for(int i = 0; i < slots.Count; i++){
+            if(slots[i] == order) return i;
+        }
+        return -1;
+    }
+
+    void RecountOrders(){
+        int count = 0;
+        for(int i = 0; i < occupied.Length; i++) if(occupied[i]) count++;
+        orderCount = count;
+    }
+
+    int SlotsForLevel(int level){
+        return level switch{
+            0 => 5,
+            1 => 6,
+            2 => 8,
+            _ => 5
+        };
+    }
+
+    [Button("Force Create Order", EButtonEnableMode.Playmode)]
+    public void CreateOrder(){
+        for(int i = 0; i < currentSlots; i++){
+            if(!occupied[i]){
+                FillSlot(i);
+                return;
+            }
+        }
+
+        if(showDebug) Debug.Log("Board is full!");
+    }
+    #endregion
+
+    #region COMPLETE / DISCARD
     public void CompleteOrder(OrderList order){
         if(order == null) return;
 
@@ -280,27 +249,12 @@ public class OrderBoard : MonoBehaviour, IInteractable
             GameManager.Instance.AddBicol(order.GetPrice());
 
         occupied[slot] = false;
+        nextSpawnUnix[slot] = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds() + GetRandomIntervalSeconds();
+        order.SetEmpty(nextSpawnUnix[slot]);
+
         RecountOrders();
-        RefreshSlotVisibility();
 
         if(showDebug) Debug.Log($"Order completed in slot {slot}! +${order.GetPrice()}");
-    }
-
-    public void CompleteOrder(int index){
-        if(index >= 0 && index < orderSlots.Count) CompleteOrder(orderSlots[index]);
-        else Debug.LogWarning($"Invalid order index: {index}");
-    }
-
-    public void CompleteAllOrders(){
-        List<OrderList> snapshot = GetActiveOrders();
-        if(snapshot.Count == 0){
-            if(showDebug) Debug.Log("No orders to complete!");
-            return;
-        }
-
-        foreach(OrderList order in snapshot) CompleteOrder(order);
-
-        if(showDebug) Debug.Log($"Completed all {snapshot.Count} orders!");
     }
 
     public void DiscardOrder(OrderList order){
@@ -315,17 +269,28 @@ public class OrderBoard : MonoBehaviour, IInteractable
         if(!occupied[slot]) return;
 
         occupied[slot] = false;
+        nextSpawnUnix[slot] = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds() + GetRandomIntervalSeconds();
+        order.SetEmpty(nextSpawnUnix[slot]);
+
         RecountOrders();
-        RefreshSlotVisibility();
 
         if(showDebug) Debug.Log($"Order discarded in slot {slot} (no penalty)");
     }
 
-    public void DiscardOrder(int index){
-        if(index >= 0 && index < orderSlots.Count) DiscardOrder(orderSlots[index]);
-        else Debug.LogWarning($"Invalid order index: {index}");
-    }
+    public void CompleteAllOrders(){
+        List<OrderList> snapshot = GetActiveOrders();
+        if(snapshot.Count == 0){
+            if(showDebug) Debug.Log("No orders to complete!");
+            return;
+        }
 
+        foreach(OrderList order in snapshot) CompleteOrder(order);
+
+        if(showDebug) Debug.Log($"Completed all {snapshot.Count} orders!");
+    }
+    #endregion
+
+    #region UPGRADE
     public void UpgradeSlots(){
         if(upgradeLevel >= 2){
             if(showDebug) Debug.Log("Max upgrade level reached!");
@@ -333,88 +298,104 @@ public class OrderBoard : MonoBehaviour, IInteractable
         }
 
         upgradeLevel++;
-        currentSlots = upgradeLevel switch{
-            0 => 5,
-            1 => 6,
-            2 => 8,
-            _ => 8
-        };
+        int newSlots = SlotsForLevel(upgradeLevel);
+        if(newSlots > maxSlots) newSlots = maxSlots;
 
-        if(currentSlots > maxSlots) currentSlots = maxSlots;
+        long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
+        for(int i = currentSlots; i < newSlots; i++){
+            if(i < nextSpawnUnix.Length && nextSpawnUnix[i] <= now){
+                nextSpawnUnix[i] = now + GetRandomIntervalSeconds();
+                if(i < slots.Count && slots[i] != null) slots[i].SetEmpty(nextSpawnUnix[i]);
+            }
+        }
+
+        currentSlots = newSlots;
         RefreshSlotVisibility();
 
         if(showDebug) Debug.Log($"Order board upgraded! Slots: {currentSlots} (Level {upgradeLevel})");
     }
+    #endregion
 
-    #region SAVE/LOAD
-    public List<OrderSaveData> GetOrdersForSave(){
-        List<OrderSaveData> saveList = new List<OrderSaveData>();
+    #region SAVE / LOAD
+    public List<OrderSlotSave> GetSlotsForSave(){
+        List<OrderSlotSave> list = new List<OrderSlotSave>();
 
-        for(int i = 0; i < currentSlots; i++){
-            if(i >= occupied.Length || !occupied[i]) continue;
+        for(int i = 0; i < slots.Count; i++){
+            OrderList slot = slots[i];
+            if(slot == null) continue;
 
-            OrderList order = orderSlots[i];
-            if(order == null) continue;
-
-            saveList.Add(new OrderSaveData{
+            OrderSlotSave data = new OrderSlotSave{
                 slotIndex = i,
-                orderName = order.OrderName,
-                orderPrice = order.GetPrice(),
-                customerName = order.CustomerName,
-                orderDescription = order.OrderDescription
-            });
+                isFilled = occupied[i],
+                nextSpawnUnix = nextSpawnUnix[i]
+            };
+
+            if(occupied[i]){
+                data.orderName = slot.OrderName;
+                data.orderPrice = slot.GetPrice();
+                data.customerName = slot.CustomerName;
+                data.orderDescription = slot.OrderDescription;
+            }
+
+            list.Add(data);
         }
 
-        return saveList;
+        return list;
     }
 
-    public void LoadFromSave(int level, int slots, long savedNextSpawnUnix, List<OrderSaveData> orders){
-        isSpawnRollActive = false;
-        currentSpawnRoll = 0;
-        spawnRollTimer = 0f;
-
+    public void LoadFromSave(int level, List<OrderSlotSave> saveSlots){
         upgradeLevel = Mathf.Clamp(level, 0, 2);
-        currentSlots = Mathf.Clamp(slots, 1, maxSlots);
+        currentSlots = SlotsForLevel(upgradeLevel);
+        if(currentSlots > maxSlots) currentSlots = maxSlots;
 
-        for(int i = 0; i < occupied.Length; i++) occupied[i] = false;
+        for(int i = 0; i < occupied.Length; i++){
+            occupied[i] = false;
+            nextSpawnUnix[i] = 0;
+        }
 
-        if(orders != null){
-            foreach(OrderSaveData orderData in orders){
-                if(orderData == null) continue;
-                if(orderData.slotIndex < 0 || orderData.slotIndex >= maxSlots) continue;
+        long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
-                OrderList order = orderSlots[orderData.slotIndex];
-                if(order == null) continue;
+        if(saveSlots != null){
+            foreach(OrderSlotSave entry in saveSlots){
+                if(entry == null) continue;
+                if(entry.slotIndex < 0 || entry.slotIndex >= currentSlots) continue;
+                if(entry.slotIndex >= slots.Count) continue;
 
-                Sprite icon = ResolveItemIcon(orderData.orderName);
-                order.RestoreOrder(orderData.customerName, orderData.orderName, orderData.orderPrice, icon, orderData.orderDescription);
+                OrderList slot = slots[entry.slotIndex];
+                if(slot == null) continue;
 
-                occupied[orderData.slotIndex] = true;
+                if(entry.isFilled){
+                    occupied[entry.slotIndex] = true;
+                    Sprite icon = ResolveItemIcon(entry.orderName);
+                    slot.RestoreFilled(entry.customerName, entry.orderName, entry.orderPrice, icon, entry.orderDescription);
+                    nextSpawnUnix[entry.slotIndex] = 0;
+                }
+                else{
+                    long next = entry.nextSpawnUnix;
+                    if(next <= now) next = now + GetRandomIntervalSeconds();
+
+                    nextSpawnUnix[entry.slotIndex] = next;
+                    slot.SetEmpty(next);
+                }
             }
+        }
+
+        for(int i = 0; i < currentSlots; i++){
+            if(nextSpawnUnix[i] > 0) continue;
+
+            if(occupied[i]) continue;
+
+            nextSpawnUnix[i] = now + GetRandomIntervalSeconds();
+            if(slots[i] != null) slots[i].SetEmpty(nextSpawnUnix[i]);
         }
 
         RecountOrders();
         RefreshSlotVisibility();
-
-        long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        if(savedNextSpawnUnix <= now){
-            if(orderCount < currentSlots && FindFirstEmptySlot() >= 0){
-                ScheduleNextSpawn();
-                StartSpawnRoll();
-            }
-            else{
-                nextSpawnUnix = savedNextSpawnUnix;
-            }
-        }
-        else{
-            nextSpawnUnix = savedNextSpawnUnix;
-        }
     }
 
     Sprite ResolveItemIcon(string itemName){
         if(itemDatabase == null || string.IsNullOrEmpty(itemName)) return null;
-
         ItemData item = itemDatabase.GetItem(itemName);
         return item != null ? item.itemIcon : null;
     }
@@ -422,20 +403,19 @@ public class OrderBoard : MonoBehaviour, IInteractable
 
     public int UpgradeLevel => upgradeLevel;
     public int CurrentSlots => currentSlots;
-    public long NextSpawnUnix => nextSpawnUnix;
 
     public List<OrderList> GetActiveOrders(){
         List<OrderList> list = new List<OrderList>();
         for(int i = 0; i < currentSlots; i++){
             if(i >= occupied.Length || !occupied[i]) continue;
-            if(orderSlots[i] != null) list.Add(orderSlots[i]);
+            if(slots[i] != null) list.Add(slots[i]);
         }
         return list;
     }
 
     public OrderList GetOrder(int index){
-        if(index < 0 || index >= orderSlots.Count) return null;
-        return orderSlots[index];
+        if(index < 0 || index >= slots.Count) return null;
+        return slots[index];
     }
 
     void IInteractable.Interact(){
@@ -447,6 +427,8 @@ public class OrderBoard : MonoBehaviour, IInteractable
 
     void OnDestroy(){
         if(Instance == this) Instance = null;
-        isSpawnRollActive = false;
     }
+
+    void IInteractable.OnHoverEnter() { }
+    void IInteractable.OnHoverExit() { }
 }

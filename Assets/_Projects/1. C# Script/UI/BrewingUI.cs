@@ -8,7 +8,7 @@ public class BrewingUI : MonoBehaviour
     public static BrewingUI Instance { get; private set; }
 
     [Header("RECIPE LIST")]
-    [SerializeField] private Transform recipeListParent;
+    [SerializeField] private SlotRowList recipeRowList;
     [SerializeField] private ItemDatabase itemDatabase;
     [SerializeField] private Color craftableBorderColor = new Color(0.3f, 1f, 0.3f);
     [SerializeField] private Color notCraftableBorderColor = new Color(0.5f, 0.5f, 0.5f);
@@ -18,7 +18,7 @@ public class BrewingUI : MonoBehaviour
     [SerializeField] private TextBlock potionNameText;
     [SerializeField] private TextBlock potionDescriptionText;
     [SerializeField] private TextBlock potionDurationText;
-    [SerializeField] private Transform ingredientParent;
+    [SerializeField] private SlotRowList ingredientRowList;
     [SerializeField] private Color ingredientOkColor = new Color(0.4f, 0.9f, 0.4f);
     [SerializeField] private Color ingredientMissingColor = new Color(0.9f, 0.4f, 0.4f);
 
@@ -50,13 +50,13 @@ public class BrewingUI : MonoBehaviour
     [Header("MINIGAME")]
     [SerializeField] private BrewingMinigame minigame;
 
-    private GameObject cachedSlotPrefab;
-    private List<ItemSlotUI> spawnedRecipes = new List<ItemSlotUI>();
-    private List<ItemSlotUI> spawnedIngredientRows = new List<ItemSlotUI>();
     private ItemData selectedRecipe;
     private float statusTimer;
     private int lastStatusIndex = -1;
     private bool lastBrewingState;
+
+    private readonly List<ItemData> validPotions = new List<ItemData>();
+    private readonly List<IngredientRequirement> validIngredients = new List<IngredientRequirement>();
 
     void Awake(){
         if(Instance == null) Instance = this;
@@ -69,9 +69,6 @@ public class BrewingUI : MonoBehaviour
     }
 
     void Start(){
-        if(GameAssets.Instance != null) cachedSlotPrefab = GameAssets.Instance.itemSlotPrefab;
-        if(cachedSlotPrefab == null) Debug.LogError("GameAssets.itemSlotPrefab is not assigned!");
-
         if(PanelManager.Instance != null) PanelManager.Instance.OnPanelToggled += HandlePanelToggled;
         if(InventoryManager.Instance != null) InventoryManager.Instance.OnInventoryChanged += UpdateRecipeBorders;
 
@@ -100,8 +97,8 @@ public class BrewingUI : MonoBehaviour
         if(BrewingManager.Instance != null && BrewingManager.Instance.isBrewing)
             autoSelect = BrewingManager.Instance.CurrentRecipe;
 
-        if(autoSelect == null && spawnedRecipes.Count > 0 && spawnedRecipes[0] != null)
-            autoSelect = spawnedRecipes[0].ItemData;
+        if(autoSelect == null && recipeRowList != null && recipeRowList.Slots.Count > 0 && recipeRowList.Slots[0] != null)
+            autoSelect = recipeRowList.Slots[0].ItemData;
 
         if(autoSelect != null) OnRecipeClicked(autoSelect);
         else{
@@ -122,38 +119,42 @@ public class BrewingUI : MonoBehaviour
 
     #region RECIPE LIST
     public void RefreshRecipeList(){
-        ClearRecipeList();
+        if(recipeRowList == null) return;
 
-        if(itemDatabase == null) return;
+        validPotions.Clear();
+
+        if(itemDatabase == null){
+            recipeRowList.Clear();
+            return;
+        }
 
         List<ItemData> potions = itemDatabase.GetItemsByCategory(ItemCategory.Potions);
-        if(potions == null || potions.Count == 0) return;
-
-        foreach(ItemData potion in potions){
-            if(potion == null) continue;
-            if(potion.recipe == null || potion.recipe.Count == 0) continue;
-            if(cachedSlotPrefab == null) return;
-
-            GameObject btn = Instantiate(cachedSlotPrefab, recipeListParent);
-            ItemSlotUI slotUI = btn.GetComponent<ItemSlotUI>();
-            if(slotUI == null) continue;
-
-            slotUI.Setup(potion, null, SlotType.Brewing);
-
-            bool canBrew = BrewingManager.Instance.CanBrew(potion);
-            slotUI.SetBorderColor(canBrew ? craftableBorderColor : notCraftableBorderColor);
-
-            spawnedRecipes.Add(slotUI);
+        if(potions != null){
+            for(int i = 0; i < potions.Count; i++){
+                ItemData potion = potions[i];
+                if(potion == null) continue;
+                if(potion.recipe == null || potion.recipe.Count == 0) continue;
+                validPotions.Add(potion);
+            }
         }
+
+        recipeRowList.SetItems(validPotions.Count, (slot, i) => {
+            ItemData potion = validPotions[i];
+            slot.Setup(potion, null, SlotType.Brewing);
+            bool canBrew = BrewingManager.Instance != null && BrewingManager.Instance.CanBrew(potion);
+            slot.SetBorderColor(canBrew ? craftableBorderColor : notCraftableBorderColor);
+        });
 
         UpdateRecipeLock();
     }
 
     void UpdateRecipeBorders(){
-        if(spawnedRecipes.Count > 0){
-            foreach(ItemSlotUI slot in spawnedRecipes){
+        if(recipeRowList != null){
+            IReadOnlyList<ItemSlotUI> slots = recipeRowList.Slots;
+            for(int i = 0; i < slots.Count; i++){
+                ItemSlotUI slot = slots[i];
                 if(slot == null || slot.ItemData == null) continue;
-                bool canBrew = BrewingManager.Instance.CanBrew(slot.ItemData);
+                bool canBrew = BrewingManager.Instance != null && BrewingManager.Instance.CanBrew(slot.ItemData);
                 slot.SetBorderColor(canBrew ? craftableBorderColor : notCraftableBorderColor);
             }
         }
@@ -163,24 +164,20 @@ public class BrewingUI : MonoBehaviour
 
     void UpdateRecipeLock(){
         if(BrewingManager.Instance == null) return;
+        if(recipeRowList == null) return;
 
         bool brewing = BrewingManager.Instance.isBrewing;
         ItemData current = BrewingManager.Instance.CurrentRecipe;
 
-        for(int i = 0; i < spawnedRecipes.Count; i++){
-            ItemSlotUI slot = spawnedRecipes[i];
+        IReadOnlyList<ItemSlotUI> slots = recipeRowList.Slots;
+        for(int i = 0; i < slots.Count; i++){
+            ItemSlotUI slot = slots[i];
             if(slot == null) continue;
 
             bool isCurrent = brewing && current != null && slot.ItemData == current;
             bool enable = !brewing || isCurrent;
             slot.SetInteractable(enable);
         }
-    }
-
-    void ClearRecipeList(){
-        foreach(ItemSlotUI s in spawnedRecipes)
-            if(s != null) Destroy(s.gameObject);
-        spawnedRecipes.Clear();
     }
 
     public void OnRecipeClicked(ItemData recipe){
@@ -213,38 +210,42 @@ public class BrewingUI : MonoBehaviour
     #region DETAIL PANEL
     void ShowRecipeDetail(ItemData recipe){
         if(potionPanel == null) return;
+        if(recipe == null) return;
 
         potionPanel.SetActive(true);
-        ClearIngredientRows();
 
         if(potionNameText != null) potionNameText.Text = recipe.itemName;
         if(potionDescriptionText != null) potionDescriptionText.Text = recipe.itemDescription;
         if(potionDurationText != null) potionDurationText.Text = $"Duration: {BrewingManager.Instance.GetBaseDuration(recipe):F0}s";
 
-        foreach(IngredientRequirement req in recipe.recipe){
-            if(req.ingredient == null) continue;
-
-            int have = InventoryManager.Instance.GetItemQuantity(req.ingredient.itemName);
-            bool ok = have >= req.amount;
-
-            if(cachedSlotPrefab == null) break;
-
-            GameObject row = Instantiate(cachedSlotPrefab, ingredientParent);
-            ItemSlotUI slotUI = row.GetComponent<ItemSlotUI>();
-            if(slotUI == null) continue;
-
-            slotUI.SetupIngredient(req.ingredient, have, req.amount);
-            slotUI.SetBorderColor(ok ? ingredientOkColor : ingredientMissingColor);
-            slotUI.SetBlockSize(100f);
-
-            spawnedIngredientRows.Add(slotUI);
-        }
+        RefreshIngredientList(recipe);
     }
 
-    void ClearIngredientRows(){
-        foreach(ItemSlotUI s in spawnedIngredientRows)
-            if(s != null) Destroy(s.gameObject);
-        spawnedIngredientRows.Clear();
+    void RefreshIngredientList(ItemData recipe){
+        if(ingredientRowList == null) return;
+
+        validIngredients.Clear();
+
+        if(recipe.recipe != null){
+            for(int i = 0; i < recipe.recipe.Count; i++){
+                IngredientRequirement req = recipe.recipe[i];
+                if(req.ingredient == null) continue;
+                validIngredients.Add(req);
+            }
+        }
+
+        ingredientRowList.SetItems(validIngredients.Count, (slot, i) => {
+            IngredientRequirement req = validIngredients[i];
+
+            int have = InventoryManager.Instance != null
+                ? InventoryManager.Instance.GetItemQuantity(req.ingredient.itemName)
+                : 0;
+            bool ok = have >= req.amount;
+
+            slot.SetupIngredient(req.ingredient, have, req.amount);
+            slot.SetBorderColor(ok ? ingredientOkColor : ingredientMissingColor);
+            slot.SetBlockSize(100f);
+        });
     }
     #endregion
 

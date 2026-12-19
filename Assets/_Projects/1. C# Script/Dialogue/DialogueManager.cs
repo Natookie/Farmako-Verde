@@ -1,8 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using System.Collections;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Nova;
+using NaughtyAttributes;
 using TMPro;
 
 public class DialogueManager : MonoBehaviour
@@ -12,10 +13,21 @@ public class DialogueManager : MonoBehaviour
     [Header("UI REFERENCES")]
     [SerializeField] private GameObject dialoguePanel;
     [SerializeField] private TextBlock speakerNameText;
-    [SerializeField] private TextBlock dialogueText;
     [SerializeField] private UIBlock2D characterPortrait;
     [SerializeField] private Transform choicesContainer;
     [SerializeField] private GameObject choiceButtonPrefab;
+
+    [Header("LETTER ROWS")]
+    [SerializeField] private Transform row1Parent;
+    [SerializeField] private Transform row2Parent;
+    [SerializeField] private Transform row3Parent;
+    [SerializeField] private GameObject letterPrefab;
+    [SerializeField] private int letterCount = 10;
+
+    [Header("LETTER ARRAYS")]
+    [SerializeField, ReadOnly] private GameObject[] row1Letters;
+    [SerializeField, ReadOnly] private GameObject[] row2Letters;
+    [SerializeField, ReadOnly] private GameObject[] row3Letters;
 
     [Header("TYPING")]
     [SerializeField] private float textRevealSpeed = 0.05f;
@@ -23,27 +35,96 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private float periodDelayMultiplier = 5f;
     [SerializeField] private float tildeDelayMultiplier = 8f;
 
-    [Header("POP EFFECT")]
-    [SerializeField] private bool enablePop = true;
-    [SerializeField] private float popStartScale = 1.6f;
-    [SerializeField] private float popDuration = 0.12f;
+    [Header("INPUT")]
+    [SerializeField] private float continueCooldown = 0.25f;
 
-    private PanelAnimator panelAnimator;
+    [Header("QUICK DEBUG")]
+    [SerializeField, ReadOnly] private int revealedCount;
+    [SerializeField, ReadOnly] private int totalVisibleChars;
 
-    private class ActivePop{
-        public int charIndex;
-        public float timer;
+    private static readonly Regex tagPattern = new Regex(@"<[^>]+>", RegexOptions.Compiled);
+
+    private struct RevealStep {
+        public int row;
+        public int col;
+        public char ch;
     }
 
     private DialogueNode currentNode;
-    private string fullText;
+    private string visibleText;
     private int revealIndex;
     private float revealTimer;
     private bool isRevealing;
+    private float continueArmedAt;
 
-    private TMP_Text tmpText;
-    private readonly List<ActivePop> activePops = new List<ActivePop>();
+    private GameObject[][] rows;
+    private TMP_Text[][] rowTexts;
+    private PanelItem[][] rowPanelItems;
 
+    private readonly List<RevealStep> revealQueue = new List<RevealStep>();
+    private readonly List<GameObject> choiceInstances = new List<GameObject>();
+
+    #region EDITOR BUTTONS
+    [Button("Initialize Letters", EButtonEnableMode.Editor)]
+    void InitializeLettersEditor(){
+        InitializeLetters();
+        MarkDirty();
+    }
+
+    [Button("Spawn Letters", EButtonEnableMode.Editor)]
+    void SpawnLettersEditor(){
+        if(letterPrefab == null){
+            Debug.LogWarning("DialogueManager: letterPrefab is not assigned.");
+            return;
+        }
+
+        if(letterCount <= 0){
+            Debug.LogWarning("DialogueManager: letterCount must be > 0.");
+            return;
+        }
+
+        ClearChildren(row1Parent);
+        ClearChildren(row2Parent);
+        ClearChildren(row3Parent);
+
+        SpawnInto(row1Parent, letterCount);
+        SpawnInto(row2Parent, letterCount);
+        SpawnInto(row3Parent, letterCount);
+
+        InitializeLetters();
+        MarkDirty();
+    }
+
+    void ClearChildren(Transform parent){
+        if(parent == null) return;
+
+        List<GameObject> toRemove = new List<GameObject>();
+        for(int i = 0; i < parent.childCount; i++)
+            toRemove.Add(parent.GetChild(i).gameObject);
+
+        foreach(GameObject go in toRemove)
+            DestroyImmediate(go);
+    }
+
+    void SpawnInto(Transform parent, int count){
+        if(parent == null) return;
+
+        for(int i = 0; i < count; i++){
+            GameObject instance = Instantiate(letterPrefab, parent);
+            instance.name = $"{letterPrefab.name}_{i}";
+        }
+    }
+
+    void MarkDirty(){
+#if UNITY_EDITOR
+        UnityEditor.EditorUtility.SetDirty(this);
+        if(gameObject.scene.IsValid())
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
+#endif
+    }
+    #endregion
+
+    #region LIFECYCLE
     void Awake(){
         if(Instance == null) Instance = this;
         else{
@@ -51,31 +132,62 @@ public class DialogueManager : MonoBehaviour
             return;
         }
 
-        if(dialogueText != null){
-            tmpText = dialogueText.GetComponent<TMP_Text>();
-            if(tmpText == null) tmpText = dialogueText.GetComponentInChildren<TMP_Text>();
-        }
+        InitializeLetters();
+    }
 
-        panelAnimator = GetComponent<PanelAnimator>();
+    void InitializeLetters(){
+        row1Letters = CollectChildren(row1Parent);
+        row2Letters = CollectChildren(row2Parent);
+        row3Letters = CollectChildren(row3Parent);
+
+        rows = new GameObject[][] { row1Letters, row2Letters, row3Letters };
+        CacheLetterComponents();
+        HideAllLetters();
+    }
+
+    GameObject[] CollectChildren(Transform parent){
+        if(parent == null) return new GameObject[0];
+
+        GameObject[] result = new GameObject[parent.childCount];
+        for(int i = 0; i < parent.childCount; i++)
+            result[i] = parent.GetChild(i).gameObject;
+
+        return result;
+    }
+
+    void CacheLetterComponents(){
+        rowTexts = new TMP_Text[rows.Length][];
+        rowPanelItems = new PanelItem[rows.Length][];
+
+        for(int r = 0; r < rows.Length; r++){
+            GameObject[] rowLetters = rows[r];
+            int count = rowLetters != null ? rowLetters.Length : 0;
+
+            rowTexts[r] = new TMP_Text[count];
+            rowPanelItems[r] = new PanelItem[count];
+
+            for(int c = 0; c < count; c++){
+                GameObject letter = rowLetters[c];
+                if(letter == null) continue;
+
+                rowTexts[r][c] = letter.GetComponentInChildren<TMP_Text>(true);
+                rowPanelItems[r][c] = letter.GetComponent<PanelItem>();
+                if(rowPanelItems[r][c] == null)
+                    rowPanelItems[r][c] = letter.GetComponentInChildren<PanelItem>(true);
+            }
+        }
     }
 
     void Update(){
         if(dialoguePanel == null || !dialoguePanel.activeSelf) return;
 
         if(isRevealing) TickReveal();
-
         if(Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
             HandleLeftClick();
     }
+    #endregion
 
-    void LateUpdate(){
-        if(dialoguePanel == null || !dialoguePanel.activeSelf) return;
-        if(tmpText == null) return;
-        if(activePops.Count == 0) return;
-
-        TickPops();
-    }
-
+    #region DIALOGUE FLOW
     public void StartDialogue(DialogueGraph graph){
         currentNode = graph.GetStartNode();
         if(currentNode == null){
@@ -102,80 +214,158 @@ public class DialogueManager : MonoBehaviour
 
         if(node.HasChoices) SetupChoices(node);
     }
+    #endregion
 
     #region TYPEWRITER
     void BeginReveal(string rawText){
-        fullText = rawText ?? "";
+        visibleText = StripTags(rawText ?? "");
         revealIndex = 0;
         revealTimer = 0f;
         isRevealing = true;
+        revealedCount = 0;
+        totalVisibleChars = visibleText.Length;
+        continueArmedAt = Time.unscaledTime + continueCooldown;
 
-        ClearPops();
+        HideAllLetters();
+        BuildRevealQueue();
 
-        if(tmpText != null){
-            tmpText.text = fullText;
-            tmpText.maxVisibleCharacters = 0;
-            tmpText.ForceMeshUpdate();
+        if(revealQueue.Count == 0){
+            isRevealing = false;
+            continueArmedAt = Time.unscaledTime + continueCooldown;
+            return;
         }
-        else dialogueText.Text = "";
+
+        RevealNextChar();
+    }
+
+    void BuildRevealQueue(){
+        revealQueue.Clear();
+
+        int rowCapacity = GetRowCapacity();
+        if(rowCapacity <= 0){
+            Debug.LogWarning("DialogueManager: row capacity is 0, no letters to reveal.");
+            return;
+        }
+
+        List<string> chunks = ChunkText(visibleText, rowCapacity, rows.Length);
+
+        for(int r = 0; r < chunks.Count; r++){
+            string chunk = chunks[r];
+            for(int c = 0; c < chunk.Length; c++)
+                revealQueue.Add(new RevealStep { row = r, col = c, ch = chunk[c] });
+        }
+    }
+
+    int GetRowCapacity(){
+        if(rows == null || rows.Length == 0) return 0;
+        if(rows[0] == null) return 0;
+        return rows[0].Length;
+    }
+
+    List<string> ChunkText(string text, int rowCapacity, int maxRows){
+        List<string> result = new List<string>();
+        if(string.IsNullOrEmpty(text)) return result;
+        if(rowCapacity <= 0 || maxRows <= 0) return result;
+
+        string[] words = text.Split(' ');
+        string current = "";
+
+        for(int w = 0; w < words.Length; w++){
+            string word = words[w];
+            if(string.IsNullOrEmpty(word)) continue;
+
+            int needed = word.Length + (current.Length > 0 ? 1 : 0);
+
+            if(current.Length + needed <= rowCapacity){
+                if(current.Length > 0) current += " ";
+                current += word;
+                continue;
+            }
+
+            if(current.Length > 0){
+                result.Add(current);
+                if(result.Count >= maxRows) return result;
+                current = "";
+            }
+
+            if(word.Length > rowCapacity){
+                int offset = 0;
+                while(offset < word.Length){
+                    int take = Mathf.Min(rowCapacity, word.Length - offset);
+                    string chunk = word.Substring(offset, take);
+                    offset += take;
+
+                    if(offset < word.Length){
+                        result.Add(chunk);
+                        if(result.Count >= maxRows) return result;
+                    }
+                    else current = chunk;
+                }
+            }
+            else{
+                current = word;
+            }
+        }
+
+        if(current.Length > 0 && result.Count < maxRows)
+            result.Add(current);
+
+        return result;
     }
 
     void TickReveal(){
-        if(tmpText == null){
-            FallbackReveal();
-            return;
-        }
-
-        int total = tmpText.textInfo.characterCount;
-        if(tmpText.maxVisibleCharacters >= total){
-            tmpText.maxVisibleCharacters = total;
+        if(!isRevealing) return;
+        if(revealIndex >= revealQueue.Count){
             isRevealing = false;
+            continueArmedAt = Time.unscaledTime + continueCooldown;
             return;
         }
 
         revealTimer -= Time.deltaTime;
         if(revealTimer > 0f) return;
 
-        int visible = tmpText.maxVisibleCharacters;
-
-        if(visible >= total){
-            isRevealing = false;
-            return;
-        }
-
-        int sourceIndex = tmpText.textInfo.characterInfo[visible].index;
-        char c = sourceIndex < fullText.Length ? fullText[sourceIndex] : ' ';
-
-        visible++;
-        tmpText.maxVisibleCharacters = visible;
-
-        if(enablePop) TriggerPop(visible - 1);
-
-        revealTimer = GetCharDelay(c);
+        RevealNextChar();
     }
 
-    void FallbackReveal(){
-        if(revealIndex >= fullText.Length){
-            dialogueText.Text = fullText;
+    void RevealNextChar(){
+        if(revealIndex >= revealQueue.Count){
             isRevealing = false;
+            continueArmedAt = Time.unscaledTime + continueCooldown;
             return;
         }
 
-        revealTimer -= Time.deltaTime;
-        if(revealTimer > 0f) return;
+        RevealStep step = revealQueue[revealIndex];
+        revealIndex++;
+        revealedCount = revealIndex;
 
-        char c = fullText[revealIndex];
+        ApplyStep(step, animate: true);
 
-        if(c == '<'){
-            int close = fullText.IndexOf('>', revealIndex);
-            revealIndex = close >= 0 ? close + 1 : fullText.Length;
-            dialogueText.Text = fullText.Substring(0, revealIndex);
-            revealTimer = 0f;
+        revealTimer = GetCharDelay(step.ch);
+
+        if(revealIndex >= revealQueue.Count){
+            isRevealing = false;
+            continueArmedAt = Time.unscaledTime + continueCooldown;
         }
-        else{
-            revealIndex++;
-            dialogueText.Text = fullText.Substring(0, revealIndex);
-            revealTimer = GetCharDelay(c);
+    }
+
+    void ApplyStep(RevealStep step, bool animate){
+        if(step.row < 0 || step.row >= rows.Length) return;
+        GameObject[] rowLetters = rows[step.row];
+        if(rowLetters == null || step.col < 0 || step.col >= rowLetters.Length) return;
+
+        GameObject letter = rowLetters[step.col];
+        if(letter == null) return;
+
+        TMP_Text text = rowTexts[step.row][step.col];
+        if(text != null)
+            text.text = step.ch == ' ' ? "\u00A0" : step.ch.ToString();
+
+        letter.SetActive(true);
+
+        PanelItem panelItem = rowPanelItems[step.row][step.col];
+        if(panelItem != null){
+            if(animate) panelItem.PopIn();
+            else panelItem.SnapToScale(Vector3.one);
         }
     }
 
@@ -188,76 +378,56 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
-    bool IsTextFullyRevealed(){
-        if(tmpText != null) return !isRevealing && tmpText.maxVisibleCharacters >= tmpText.textInfo.characterCount;
-        return !isRevealing && dialogueText.Text == fullText;
-    }
+    bool IsTextFullyRevealed() => !isRevealing && revealIndex >= revealQueue.Count;
 
     void SkipReveal(){
-        if(tmpText != null){
-            tmpText.maxVisibleCharacters = tmpText.textInfo.characterCount;
-        }
-        else{
-            revealIndex = fullText.Length;
-            dialogueText.Text = fullText;
+        for(int i = 0; i < revealQueue.Count; i++){
+            RevealStep step = revealQueue[i];
+
+            if(step.row < 0 || step.row >= rows.Length) continue;
+            GameObject[] rowLetters = rows[step.row];
+            if(rowLetters == null || step.col < 0 || step.col >= rowLetters.Length) continue;
+
+            GameObject letter = rowLetters[step.col];
+            if(letter == null) continue;
+
+            TMP_Text text = rowTexts[step.row][step.col];
+            if(text != null) text.text = step.ch == ' ' ? "\u00A0" : step.ch.ToString();
+
+            if(!letter.activeSelf) letter.SetActive(true);
+
+            PanelItem panelItem = rowPanelItems[step.row][step.col];
+            if(panelItem != null) panelItem.SnapToScale(Vector3.one);
         }
 
+        revealIndex = revealQueue.Count;
+        revealedCount = revealIndex;
         isRevealing = false;
-        ClearPops();
-    }
-    #endregion
-
-    #region POP
-    void TriggerPop(int charIndex){
-        activePops.Add(new ActivePop{ charIndex = charIndex, timer = 0f });
+        continueArmedAt = Time.unscaledTime + continueCooldown;
     }
 
-    void TickPops(){
-        tmpText.ForceMeshUpdate();
+    void HideAllLetters(){
+        if(rows == null) return;
 
-        float dt = Time.deltaTime;
+        for(int r = 0; r < rows.Length; r++){
+            GameObject[] rowLetters = rows[r];
+            if(rowLetters == null) continue;
 
-        for(int i = activePops.Count - 1; i >= 0; i--){
-            ActivePop pop = activePops[i];
-            pop.timer += dt;
+            for(int c = 0; c < rowLetters.Length; c++){
+                GameObject letter = rowLetters[c];
+                if(letter == null) continue;
 
-            float t = Mathf.Clamp01(pop.timer / Mathf.Max(0.01f, popDuration));
+                if(rowPanelItems != null && r < rowPanelItems.Length && rowPanelItems[r] != null && c < rowPanelItems[r].Length && rowPanelItems[r][c] != null)
+                    rowPanelItems[r][c].SnapToScale(Vector3.zero);
 
-            if(t >= 1f){
-                activePops.RemoveAt(i);
-                continue;
+                letter.SetActive(false);
             }
-
-            float scale = Mathf.Lerp(popStartScale, 1f, t);
-            ApplyCharScale(pop.charIndex, scale);
-        }
-
-        tmpText.UpdateVertexData(TMP_VertexDataUpdateFlags.Vertices);
-    }
-
-    void ApplyCharScale(int charIndex, float scale){
-        if(tmpText == null) return;
-        if(charIndex < 0 || charIndex >= tmpText.textInfo.characterCount) return;
-
-        TMP_TextInfo textInfo = tmpText.textInfo;
-        TMP_CharacterInfo charInfo = textInfo.characterInfo[charIndex];
-        if(!charInfo.isVisible) return;
-
-        int materialIndex = charInfo.materialReferenceIndex;
-        int vertexIndex = charInfo.vertexIndex;
-        Vector3[] vertices = textInfo.meshInfo[materialIndex].vertices;
-
-        Vector3 center = (vertices[vertexIndex] + vertices[vertexIndex + 2]) * 0.5f;
-
-        for(int i = 0; i < 4; i++){
-            Vector3 offset = vertices[vertexIndex + i] - center;
-            vertices[vertexIndex + i] = center + offset * scale;
         }
     }
 
-    void ClearPops(){
-        activePops.Clear();
-        if(tmpText != null) tmpText.UpdateVertexData(TMP_VertexDataUpdateFlags.Vertices);
+    string StripTags(string input){
+        if(string.IsNullOrEmpty(input)) return "";
+        return tagPattern.Replace(input, "");
     }
     #endregion
 
@@ -269,6 +439,8 @@ public class DialogueManager : MonoBehaviour
             SkipReveal();
             return;
         }
+
+        if(Time.unscaledTime < continueArmedAt) return;
 
         if(currentNode.HasChoices) return;
 
@@ -295,6 +467,8 @@ public class DialogueManager : MonoBehaviour
                 DialogueNode capturedNode = node;
                 block.AddGestureHandler<Gesture.OnClick>(_ => SelectChoice(capturedNode, capturedIndex));
             }
+
+            choiceInstances.Add(choiceObj);
         }
     }
 
@@ -306,18 +480,24 @@ public class DialogueManager : MonoBehaviour
     }
 
     void ClearChoices(){
-        foreach(Transform child in choicesContainer)
-            Destroy(child.gameObject);
+        for(int i = 0; i < choiceInstances.Count; i++){
+            if(choiceInstances[i] != null) Destroy(choiceInstances[i]);
+        }
+        choiceInstances.Clear();
     }
     #endregion
 
     void EndDialogue(){
         dialoguePanel.SetActive(false);
         ClearChoices();
-        ClearPops();
+        HideAllLetters();
+
         currentNode = null;
-        fullText = "";
+        visibleText = "";
         revealIndex = 0;
         isRevealing = false;
+        revealedCount = 0;
+        totalVisibleChars = 0;
+        revealQueue.Clear();
     }
 }

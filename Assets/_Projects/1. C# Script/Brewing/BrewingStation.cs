@@ -6,4 +6,7 @@ public class BrewingStation : MonoBehaviour, IInteractable
 
     void IInteractable.Interact() => PanelManager.Instance.ToggleBrewing();
     string IInteractable.GetPrompt() => prompt;
+
+    void IInteractable.OnHoverEnter() { }
+    void IInteractable.OnHoverExit() { }
 }

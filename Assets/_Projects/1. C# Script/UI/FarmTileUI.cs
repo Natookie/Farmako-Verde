@@ -91,6 +91,15 @@ public class FarmTileUI : MonoBehaviour
         return tile.crop.seedItem != null ? tile.crop.seedItem.itemIcon : noCropSprite;
     }
 
+    string GetCropName(CropData crop){
+        if(crop == null) return "";
+        if(crop.harvestItem != null && !string.IsNullOrEmpty(crop.harvestItem.itemName))
+            return crop.harvestItem.itemName;
+        if(crop.seedItem != null && !string.IsNullOrEmpty(crop.seedItem.itemName))
+            return crop.seedItem.itemName;
+        return "Crop";
+    }
+
     string BuildTitle(FarmTile tile) => $"Status: {ResolveStatusLabel(tile)}";
 
     string ResolveStatusLabel(FarmTile tile){
@@ -99,7 +108,7 @@ public class FarmTileUI : MonoBehaviour
             case FarmTileState.Tilled: return "Tilled";
             case FarmTileState.Planted:
             case FarmTileState.Growing:
-                return tile.crop != null ? $"Growing {tile.crop.cropName}" : "Growing";
+                return tile.crop != null ? $"Growing {GetCropName(tile.crop)}" : "Growing";
             case FarmTileState.Ready: return "Ready";
             default: return "Unknown";
         }
@@ -116,7 +125,7 @@ public class FarmTileUI : MonoBehaviour
                 return BuildGrowingSubtitle(tile);
             case FarmTileState.Ready:
                 return tile.crop != null
-                    ? $"{tile.crop.cropName} · Harvest {tile.crop.harvestYieldMin}–{tile.crop.harvestYieldMax}"
+                    ? $"{GetCropName(tile.crop)} · Harvest {tile.crop.harvestYieldMin}–{tile.crop.harvestYieldMax}"
                     : "Ready to harvest";
             default:
                 return "";

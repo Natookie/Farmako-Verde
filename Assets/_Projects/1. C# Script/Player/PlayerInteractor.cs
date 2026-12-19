@@ -1,26 +1,50 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using System.Collections.Generic;
+using NaughtyAttributes;
 
 public class PlayerInteractor : MonoBehaviour
 {
-    [Header("DETECTION")]
+    [Header("PROXIMITY")]
     [SerializeField] private float range = 2f;
     [SerializeField] private float height = 2f;
     [SerializeField] private LayerMask interactableMask = ~0;
     [SerializeField] private float scanInterval = 0.1f;
 
+    [Header("MOUSE")]
+    [SerializeField] private Camera mainCamera;
+    [SerializeField] private float clickRange = 3f;
+    [SerializeField] private bool enableMouseClick = true;
+
     [Header("REFERENCES")]
     [SerializeField] private PromptUI promptUI;
+
+    [Header("QUICK DEBUG")]
+    [SerializeField, ReadOnly] private string currentProximityTarget;
+    [SerializeField, ReadOnly] private string currentClickTarget;
 
     private readonly Collider[] hits = new Collider[16];
     private readonly Dictionary<Collider, IInteractable> interactableCache = new Dictionary<Collider, IInteractable>();
     private readonly HashSet<Collider> seenThisScan = new HashSet<Collider>();
+    private readonly List<Collider> cachedPruneBuffer = new List<Collider>();
 
     private IInteractable currentTarget;
     private float scanTimer;
     private Vector3 lastScanPos;
 
+    private IInteractable currentClickInteractable;
+    private Collider currentClickCollider;
+
     void Update(){
+        UpdateProximity();
+        UpdateMouseHover();
+
+        if(enableMouseClick && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            TryInteractClicked();
+    }
+
+    #region PROXIMITY
+    void UpdateProximity(){
         scanTimer -= Time.deltaTime;
 
         bool moved = (transform.position - lastScanPos).sqrMagnitude > 0.0001f;
@@ -61,8 +85,11 @@ public class PlayerInteractor : MonoBehaviour
             if(dist < bestDist){
                 bestDist = dist;
                 currentTarget = interactable;
+                currentProximityTarget = interactable.GetPrompt();
             }
         }
+
+        if(currentTarget == null) currentProximityTarget = "";
 
         PruneCache();
     }
@@ -77,12 +104,63 @@ public class PlayerInteractor : MonoBehaviour
         for(int i = 0; i < cachedPruneBuffer.Count; i++) interactableCache.Remove(cachedPruneBuffer[i]);
     }
 
-    private readonly List<Collider> cachedPruneBuffer = new List<Collider>();
-
     void UpdatePrompt(){
         if(promptUI == null) return;
         promptUI.SetInteraction(currentTarget != null ? currentTarget.GetPrompt() : "");
     }
+    #endregion
+
+    #region MOUSE
+    void UpdateMouseHover(){
+        IInteractable hitInteractable = null;
+        Collider hitCollider = null;
+
+        if(mainCamera != null && Mouse.current != null){
+            Ray ray = mainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
+            if(Physics.Raycast(ray, out RaycastHit hit, 100f, interactableMask, QueryTriggerInteraction.Collide)){
+                hitInteractable = hit.collider.GetComponentInParent<IInteractable>();
+                hitCollider = hit.collider;
+
+                if(hitInteractable != null && !IsWithinRange(hitCollider, clickRange)){
+                    hitInteractable = null;
+                    hitCollider = null;
+                }
+            }
+        }
+
+        if(hitInteractable == currentClickInteractable) return;
+
+        if(currentClickInteractable != null)
+            currentClickInteractable.OnHoverExit();
+
+        currentClickInteractable = hitInteractable;
+        currentClickCollider = hitCollider;
+
+        if(currentClickInteractable != null){
+            currentClickInteractable.OnHoverEnter();
+            currentClickTarget = currentClickCollider != null ? currentClickCollider.name : "(unknown)";
+        }
+        else{
+            currentClickTarget = "";
+        }
+    }
+
+    void TryInteractClicked(){
+        if(currentClickInteractable == null) return;
+        if(PanelManager.Instance != null && PanelManager.Instance.IsAnyPanelOpen) return;
+        if(!IsWithinRange(currentClickCollider, clickRange)) return;
+
+        currentClickInteractable.Interact();
+    }
+
+    bool IsWithinRange(Collider collider, float maxRange){
+        if(collider == null) return false;
+        if(maxRange <= 0f) return true;
+
+        Vector3 closest = collider.bounds.ClosestPoint(transform.position);
+        return Vector3.Distance(transform.position, closest) <= maxRange;
+    }
+    #endregion
 
     public void TryInteract(){
         if(currentTarget != null){

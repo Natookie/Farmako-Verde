@@ -25,6 +25,7 @@ public class ItemStatsUI : MonoBehaviour
     [SerializeField] private GameObject statPanel;
     [SerializeField] private TextBlock statsText;
     [SerializeField] private TextBlock valueText;
+    
 
     public void ShowBanner(string bannerID){
         foreach(Banners b in banners){
@@ -32,13 +33,13 @@ public class ItemStatsUI : MonoBehaviour
         }
     }
 
-    public void RefreshVisual(ItemData item, PlayerStatModifier modifier = null){
+    public void RefreshVisual(ItemData item, PlayerStatModifier modifier = null, ItemTierTable tierTable = null){
         if(item == null) return;
 
         itemIconBlock.SetImage(item.itemIcon);
         itemNameText.Text = item.itemName;
         itemDescriptionText.Text = item.itemDescription.Equals("") ? item.itemDescription : "No Description Available";
-        sellPriceText.Text = item.sellPrice.ToString();
+        sellPriceText.Text = item.GetSellPrice(tierTable).ToString();
         buyPriceText.Text = (item.buyPrice > 0) ? item.buyPrice.ToString() : "Unavailable";
 
         HideAllBanners();

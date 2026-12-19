@@ -6,4 +6,7 @@ public class ShrineStation : MonoBehaviour, IInteractable
 
     void IInteractable.Interact() => PanelManager.Instance.ToggleShrine();
     string IInteractable.GetPrompt() => prompt;
+
+    void IInteractable.OnHoverEnter() { }
+    void IInteractable.OnHoverExit() { }
 }

@@ -8,4 +8,7 @@ public class Doorway : MonoBehaviour, IInteractable
     public UnityEvent evt;
     void IInteractable.Interact() => evt.Invoke();
     string IInteractable.GetPrompt() => prompt;
+
+    void IInteractable.OnHoverEnter() { }
+    void IInteractable.OnHoverExit() { }
 }

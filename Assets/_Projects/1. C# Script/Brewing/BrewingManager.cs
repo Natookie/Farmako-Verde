@@ -20,6 +20,9 @@ public class BrewingManager : MonoBehaviour
     [ReadOnly] public float lastPurity;
     [ReadOnly] public float lastQuality;
 
+    [ReadOnly] public long brewingStartUnix;
+    [ReadOnly] public long brewingEndUnix;
+
     private ItemData currentRecipe;
 
     public float MinSpeedReductionPercent => minSpeedReductionPercent;
@@ -38,11 +41,16 @@ public class BrewingManager : MonoBehaviour
     void Update(){
         if(!isBrewing) return;
 
-        remainingBrewingTime -= Time.deltaTime;
-        if(remainingBrewingTime <= 0f){
+        long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        long remainingSeconds = brewingEndUnix - now;
+
+        if(remainingSeconds <= 0){
             remainingBrewingTime = 0f;
             CompleteBrewing();
+            return;
         }
+
+        remainingBrewingTime = remainingSeconds;
     }
 
     public bool CanBrew(ItemData recipe){
@@ -67,6 +75,10 @@ public class BrewingManager : MonoBehaviour
         currentRecipeName = recipe.itemName;
         baseBrewingDuration = GetBaseDuration(recipe);
         remainingBrewingTime = baseBrewingDuration;
+
+        brewingStartUnix = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        brewingEndUnix = brewingStartUnix + (long)baseBrewingDuration;
+
         successfulHits = 0;
         missedHits = 0;
         isBrewing = true;
@@ -80,14 +92,16 @@ public class BrewingManager : MonoBehaviour
         successfulHits++;
 
         float percent = Random.Range(minSpeedReductionPercent, maxSpeedReductionPercent);
-        float reduction = percent * remainingBrewingTime;
-        remainingBrewingTime -= reduction;
+        long reduction = (long)(percent * (brewingEndUnix - System.DateTimeOffset.UtcNow.ToUnixTimeSeconds()));
+        brewingEndUnix -= reduction;
 
-        if(remainingBrewingTime < minRemainingTime)
-            remainingBrewingTime = minRemainingTime;
+        long remaining = brewingEndUnix - System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        if(remaining < (long)minRemainingTime)
+            brewingEndUnix = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds() + (long)minRemainingTime;
 
-        if(remainingBrewingTime <= 0f)
-            CompleteBrewing();
+        remainingBrewingTime = brewingEndUnix - System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        if(remainingBrewingTime <= 0f) CompleteBrewing();
     }
 
     public void RegisterMiss(){
@@ -135,11 +149,18 @@ public class BrewingManager : MonoBehaviour
 
         currentRecipe = recipe;
         currentRecipeName = save.recipeName;
-        remainingBrewingTime = save.remainingBrewingTime;
         baseBrewingDuration = save.baseBrewingDuration;
         successfulHits = save.successfulHits;
         missedHits = save.missedHits;
+        brewingEndUnix = save.brewingEndUnix;
+        brewingStartUnix = save.brewingStartUnix;
+
+        long now = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        remainingBrewingTime = Mathf.Max(0, brewingEndUnix - now);
+
         isBrewing = true;
+
+        if(remainingBrewingTime <= 0f) CompleteBrewing();
     }
 
     public BrewingSaveData GetSaveData(){
@@ -150,6 +171,8 @@ public class BrewingManager : MonoBehaviour
         s.baseBrewingDuration = baseBrewingDuration;
         s.successfulHits = successfulHits;
         s.missedHits = missedHits;
+        s.brewingStartUnix = brewingStartUnix;
+        s.brewingEndUnix = brewingEndUnix;
         return s;
     }
 }

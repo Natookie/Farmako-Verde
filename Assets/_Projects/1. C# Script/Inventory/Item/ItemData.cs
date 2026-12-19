@@ -14,6 +14,8 @@ public class ItemData : ScriptableObject
     public ItemCategory category;
     public PlayerStatModifier statModifier;
 
+    public ItemTier tier = ItemTier.Common;
+
     //Category Specific
     [Header("TOOL")]
     public ToolType toolType = ToolType.None;
@@ -34,7 +36,8 @@ public class ItemData : ScriptableObject
     public int maxStackSize = 999;
 
     [Header("VALUE")]
-    public int sellPrice;
+    [Tooltip("Override the tier default sell price. 0 = use tier default.")]
+    public int sellPriceOverride;
     public int buyPrice;
 
     [Header("RECIPE (Optional)")]
@@ -43,14 +46,22 @@ public class ItemData : ScriptableObject
     [Header("QUICK DEBUG")]
     [ReadOnly] public string itemID;
 
+    public bool HasRecipe => recipe != null && recipe.Count > 0;
+
     public bool CanCraft(){
         if(recipe.Count == 0) return false;
-        
+
         foreach(IngredientRequirement req in recipe){
             if(req.ingredient == null) return false;
             if(!InventoryManager.Instance.HasItem(req.ingredient.itemName, req.amount)) return false;
         }
         return true;
+    }
+
+    public int GetSellPrice(ItemTierTable table){
+        if(sellPriceOverride > 0) return sellPriceOverride;
+        if(table == null) return 0;
+        return table.GetDefaultSellPrice(tier);
     }
 }
 

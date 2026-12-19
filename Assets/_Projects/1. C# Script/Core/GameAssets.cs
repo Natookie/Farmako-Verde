@@ -30,4 +30,5 @@ public class GameAssets : ScriptableObject
     [Header("UI ASSETS")]
     public GameObject damageNumberPrefab;
     public GameObject itemSlotPrefab;
+    public GameObject itemRowPrefab;
 }

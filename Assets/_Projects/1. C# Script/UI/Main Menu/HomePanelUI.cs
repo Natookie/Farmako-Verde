@@ -11,6 +11,6 @@ public class HomePanelUI : MonoBehaviour
     }
 
     void OnPlay(){
-        SceneHandler.Instance.ShowSecondary();
+        SceneHandler.Instance.ToggleScene();
     }
 }

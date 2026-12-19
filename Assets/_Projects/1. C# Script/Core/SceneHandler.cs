@@ -2,15 +2,15 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using NaughtyAttributes;
 using System.Collections;
+using NUnit.Framework.Constraints;
 
 public class SceneHandler : MonoBehaviour
 {
     public static SceneHandler Instance { get; private set; }
 
     [Header("SCENES")]
-    [SerializeField] private string primarySceneName = "Menu";
-    [SerializeField] private string secondarySceneName = "Game";
-    [SerializeField] private bool startWithMainMenu = true;
+    [SerializeField] private string primarySceneName = "1_MainMenu";
+    [SerializeField] private string secondarySceneName = "2_Game";
 
     #pragma warning disable CS0414
     [Header("QUICK DEBUG")]
@@ -18,12 +18,14 @@ public class SceneHandler : MonoBehaviour
     [ShowIf("enableDebugInfo")] [ReadOnly] public bool isPrimaryActive;
     [ShowIf("enableDebugInfo")] [ReadOnly] public bool isLoading;
     [ShowIf("enableDebugInfo")] [ReadOnly] public bool secondaryLoaded;
+    [ShowIf("enableDebugInfo")] [ReadOnly] public bool startWithMainMenu;
     #pragma warning restore CS0414
 
     private Scene _primaryScene;
     private Scene _secondaryScene;
     private bool _primaryLoaded;
     private bool _secondaryLoaded;
+    private bool _secondaryLoading;
 
     void Awake(){
         if(Instance == null){
@@ -34,9 +36,13 @@ public class SceneHandler : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+
     }
 
-    void Start() => StartCoroutine(LoadPrimaryRoutine());
+    void Start(){
+        startWithMainMenu = SceneManager.GetSceneByName(primarySceneName).isLoaded;
+        StartCoroutine(LoadPrimaryRoutine());
+    }
 
     IEnumerator LoadPrimaryRoutine(){
         isLoading = true;
@@ -51,20 +57,24 @@ public class SceneHandler : MonoBehaviour
         if(startWithMainMenu){
             SetSceneActive(_primaryScene, true);
             isPrimaryActive = true;
+            isLoading = false;
         }
         else{
             SetSceneActive(_primaryScene, false);
             isPrimaryActive = false;
             yield return StartCoroutine(LoadSecondaryRoutine());
-        }
 
-        isLoading = false;
+            if(_secondaryLoaded)
+                ApplySwitch(false);
+
+            isLoading = false;
+        }
     }
 
     IEnumerator LoadSecondaryRoutine(){
-        if(_secondaryLoaded) yield break;
+        if(_secondaryLoaded || _secondaryLoading) yield break;
 
-        isLoading = true;
+        _secondaryLoading = true;
 
         if(!SceneManager.GetSceneByName(secondarySceneName).isLoaded){
             AsyncOperation op = SceneManager.LoadSceneAsync(secondarySceneName, LoadSceneMode.Additive);
@@ -73,19 +83,13 @@ public class SceneHandler : MonoBehaviour
         _secondaryScene = SceneManager.GetSceneByName(secondarySceneName);
         _secondaryLoaded = true;
         secondaryLoaded = true;
-
-        isLoading = false;
+        _secondaryLoading = false;
     }
 
     public void ToggleScene(){
         if(isLoading) return;
         SwitchTo(!isPrimaryActive);
     }
-
-    [Button("Show Primary Scene", EButtonEnableMode.Playmode)]
-    public void ShowPrimary() => SwitchTo(true);
-    [Button("Show Secondary Scene", EButtonEnableMode.Playmode)]
-    public void ShowSecondary() => SwitchTo(false);
 
     void SwitchTo(bool primary){
         if(isLoading) return;

@@ -103,6 +103,27 @@ public class PanelItem : MonoBehaviour, IPanelAnimatable
         }.Run(animDuration);
     }
 
+    #region LETTER POP
+    public void SnapToScale(Vector3 scale){
+        if(block == null) return;
+        scaleHandle.Cancel();
+        block.transform.localScale = scale;
+    }
+
+    public void PopIn(){
+        if(block == null) return;
+
+        scaleHandle.Cancel();
+        block.transform.localScale = Vector3.zero;
+
+        scaleHandle = new LocalScaleAnimation{
+            Target = block.transform,
+            From = Vector3.zero,
+            To = Vector3.one
+        }.Run(animDuration);
+    }
+    #endregion
+
     #region EDITOR HELPERS
     [Button("CAPTURE TARGET")]
     public void CaptureTargetsEditor(){

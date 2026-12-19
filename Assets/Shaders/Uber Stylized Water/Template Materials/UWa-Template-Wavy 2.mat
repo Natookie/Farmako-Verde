@@ -29,6 +29,7 @@ Material:
   - _ENABLEPLANERREFLECTION
   - _ENABLEREFRACTION
   - _ENABLEWAVE
+  - _ENABLE_UNDERWATERLAYER
   m_InvalidKeywords: []
   m_LightmapFlags: 2
   m_EnableInstancingVariants: 0
@@ -183,11 +184,11 @@ Material:
     m_Ints: []
     m_Floats:
     - _1st_Wave_Height: 0.01
-    - _1st_Wave_Length: 3
+    - _1st_Wave_Length: 100
     - _1st_Wave_Sharpness: 0.1
     - _1st_Wave_Speed: 0.1
     - _2nd_Wave_Height: 0.015
-    - _2nd_Wave_Length: 5
+    - _2nd_Wave_Length: 15
     - _2nd_Wave_Sharpness: 0
     - _2nd_Wave_Speed: 0.2
     - _A: 11.3
@@ -241,7 +242,7 @@ Material:
     - _ENABLESURFACEFOAM: 1
     - _ENABLEUNDERWATERLAYER: 0
     - _ENABLEWAVE: 1
-    - _ENABLE_UNDERWATERLAYER: 0
+    - _ENABLE_UNDERWATERLAYER: 1
     - _ENVIRONMENTREFLECTIONS_OFF: 1
     - _Enable_Intersection: 1
     - _Enable_SurfaceFoam: 1
@@ -323,7 +324,7 @@ Material:
     - _SL_EnableTrail: 0
     - _SL_ExplandNearShore: 1
     - _SL_GradientDissolve: 0
-    - _SL_MaskScale: 4
+    - _SL_MaskScale: 1
     - _SL_Speed: 1
     - _SL_Thickness: 0.071
     - _SL_TrailFade: 1
@@ -352,19 +353,19 @@ Material:
     - _ShoreLine_Cutoff: 0.27
     - _Smoothness: 1
     - _Specular_Hardness: 1
-    - _Specular_Size: 0.077
-    - _Specular_Spread: 0.412
+    - _Specular_Size: 0.4
+    - _Specular_Spread: 0.167
     - _Specular_Strength: 100
     - _SrcBlend: 5
     - _SurfFoam_AlphaBlend: 1
-    - _SurfFoam_Edge: 0.1
-    - _SurfFoam_EdgeSmooth: 0.2
-    - _SurfFoam_Scale: 3
+    - _SurfFoam_Edge: 0.55
+    - _SurfFoam_EdgeSmooth: 0.4
+    - _SurfFoam_Scale: 3.5
     - _Surface: 1
     - _SurfaceDistortionScale: 1
     - _SurfaceDistortionStrength: 0.08
     - _SurfaceDistortion_Scale: 1
-    - _SurfaceDistortion_Strength: 0.3
+    - _SurfaceDistortion_Strength: 2
     - _SurfaceFoamDistortion: 0.1
     - _SurfaceFoamScale: 2
     - _SurfaceFomShaodwDepth: 24.99
@@ -382,7 +383,7 @@ Material:
     - _Underwater_Fade: 15
     - _WORLDSPACEDEPTH: 1
     - _WaterDepth: 0.3
-    - _Water_Depth: 0.3
+    - _Water_Depth: -0.6
     - _WaveHeight: 0.01
     - _WaveHeight2nd: 0.01
     - _WaveLength: 10
@@ -420,8 +421,8 @@ Material:
     m_Colors:
     - _1st_Wave_Direction: {r: 1, g: 0, b: 0, a: 0}
     - _2nd_Wave_Direction: {r: -1, g: 0, b: 1, a: 0}
-    - _Color_Deep: {r: 0, g: 0.20331088, b: 0.461, a: 1}
-    - _Color_Shallow: {r: 0.080322154, g: 0.8962264, b: 0.87848926, a: 0}
+    - _Color_Deep: {r: 0.1472482, g: 0, b: 0.4627451, a: 1}
+    - _Color_Shallow: {r: 0.8980392, g: 0.07843137, b: 0.3331327, a: 0}
     - _Deep_Color: {r: 0, g: 0.084048375, b: 0.341, a: 1}
     - _DistanceColor: {r: 1, g: 1, b: 1, a: 1}
     - _FarColor: {r: 0.15966535, g: 0.6787135, b: 0.8679245, a: 0}
@@ -448,9 +449,9 @@ Material:
     - _ShoreLineMaskPan: {r: 0.01, g: 0.02, b: 0, a: 0}
     - _ShoreLineMaskPanning: {r: 0, g: 0, b: 0, a: 0}
     - _ShoreLineMaskTile: {r: 3, g: 3, b: 0, a: 0}
-    - _Specular_Color: {r: 63.999996, g: 63.999996, b: 63.999996, a: 1}
+    - _Specular_Color: {r: 7.657806, g: 6.8270063, b: 7.4355774, a: 1}
     - _SurfFoam_Color: {r: 1, g: 1, b: 1, a: 0.105882354}
-    - _SurfFoam_Pan: {r: 0.01, g: 0.01, b: 0, a: 0}
+    - _SurfFoam_Pan: {r: 1, g: 1, b: 0, a: 0}
     - _SurfFoam_Tile: {r: 1, g: 1, b: 0, a: 0}
     - _Surface: {r: 1, g: 1, b: 1, a: 1}
     - _SurfaceDistortionSpeed: {r: 0.1, g: 0.02, b: 0, a: 0}
@@ -461,7 +462,7 @@ Material:
     - _SurfaceFoamPanning: {r: -0.01, g: 0.02, b: 0, a: 0}
     - _SurfaceFoamShadowColor: {r: 0, g: 0, b: 0, a: 0.4745098}
     - _UnderwaterLayerColor: {r: 0.15131569, g: 0.65789497, b: 1, a: 1}
-    - _Underwater_Color: {r: 0, g: 0, b: 0, a: 0.5019608}
+    - _Underwater_Color: {r: 0.08786047, g: 0.03426487, b: 0.25943398, a: 0.5019608}
     - _WaveDirection: {r: 1, g: 0, b: 0, a: 0}
     - _WaveDirection2nd: {r: 0.64, g: 0, b: 1, a: 0}
     - _WaveTopColor: {r: 0, g: 1, b: 0.2200641, a: 0}

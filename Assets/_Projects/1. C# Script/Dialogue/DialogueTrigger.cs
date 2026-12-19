@@ -49,4 +49,7 @@ public class DialogueTrigger : MonoBehaviour, IInteractable
 
     string GetInstanceKey() => $"{gameObject.scene.name}_{gameObject.name}";
     string IInteractable.GetPrompt() => $"Talk to {npcName}";
+
+    void IInteractable.OnHoverEnter() { }
+    void IInteractable.OnHoverExit() { }
 }

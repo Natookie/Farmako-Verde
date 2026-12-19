@@ -4,7 +4,7 @@ using NaughtyAttributes;
 public enum FarmTileState { Raw, Tilled, Planted, Growing, Ready }
 
 [RequireComponent(typeof(Collider))]
-public class FarmTile : MonoBehaviour
+public class FarmTile : MonoBehaviour, IInteractable
 {
     [Header("MATERIALS")]
     [SerializeField] private Material rawMaterial;
@@ -40,7 +40,6 @@ public class FarmTile : MonoBehaviour
     public string TileId => tileId;
 
     private Vector3 iconBaseScale;
-    private bool isHovered;
 
     void Awake(){
         tileRenderer ??= GetComponent<MeshRenderer>();
@@ -87,25 +86,22 @@ public class FarmTile : MonoBehaviour
     }
 
     #region INTERACTION
-    void OnMouseEnter(){
-        isHovered = true;
-        if(FarmTileUI.Instance != null) FarmTileUI.Instance.Show(this);
-    }
-
-    void OnMouseExit(){
-        isHovered = false;
-        if(FarmTileUI.Instance != null) FarmTileUI.Instance.Hide();
-    }
-
-    void OnMouseDown(){
-        if(PanelManager.Instance != null && PanelManager.Instance.IsAnyPanelOpen) return;
-        if(!isHovered) return;
-
+    void IInteractable.Interact(){
         ItemData tool = InventoryUI.Instance.ActiveTool;
         ItemData flex = InventoryUI.Instance.ActiveFlexible;
 
         HandleInteraction(tool, flex);
     }
+
+    void IInteractable.OnHoverEnter(){
+        if(FarmTileUI.Instance != null) FarmTileUI.Instance.Show(this);
+    }
+
+    void IInteractable.OnHoverExit(){
+        if(FarmTileUI.Instance != null) FarmTileUI.Instance.Hide();
+    }
+
+    string IInteractable.GetPrompt() => "";
 
     void HandleInteraction(ItemData tool, ItemData flex){
         if(tool != null && tool.toolType == ToolType.Hoe){
@@ -282,7 +278,7 @@ public class FarmTile : MonoBehaviour
         return new FarmTileSave{
             tileId = tileId,
             state = (int)state,
-            cropName = crop != null ? crop.cropName : "",
+            cropName = crop != null && crop.harvestItem != null ? crop.harvestItem.itemName : "",
             currentStage = currentStage,
             isWatered = isWatered,
             stageStartUnix = stageStartUnix
@@ -300,9 +296,11 @@ public class FarmTile : MonoBehaviour
         isWatered = save.isWatered;
         stageStartUnix = save.stageStartUnix;
 
-        crop = !string.IsNullOrEmpty(save.cropName) && items != null
-            ? items.GetCrop(save.cropName)
-            : null;
+        crop = null;
+        if(!string.IsNullOrEmpty(save.cropName) && items != null){
+            ItemData item = items.GetItem(save.cropName);
+            if(item != null) crop = item.cropData;
+        }
 
         if(!string.IsNullOrEmpty(save.cropName) && crop == null)
             Debug.LogWarning($"FarmTile.FromSave '{name}' ({tileId}): crop '{save.cropName}' not found in ItemDatabase.");

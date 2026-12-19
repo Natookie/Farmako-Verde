@@ -6,7 +6,6 @@ using NaughtyAttributes;
 public class CropData : ScriptableObject
 {
     [Header("IDENTITY")]
-    public string cropName;
     public ItemData seedItem;
     public ItemData harvestItem;
 

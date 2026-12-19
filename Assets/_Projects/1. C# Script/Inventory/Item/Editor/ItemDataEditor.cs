@@ -16,7 +16,8 @@ public class ItemDataEditor : Editor
             "brewingDuration",
             "ritualDuration",
             "eggDropPool",
-            "itemID"
+            "itemID",
+            "tier"
         );
 
         switch(item.category){
@@ -33,6 +34,24 @@ public class ItemDataEditor : Editor
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("ritualDuration"));
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("eggDropPool"));
                 break;
+        }
+
+        EditorGUILayout.Space(5);
+        EditorGUILayout.LabelField("Tier", EditorStyles.boldLabel);
+
+        if(item.HasRecipe){
+            EditorGUILayout.HelpBox("Tier is derived from the recipe ingredients. Press Compute Tier to recalculate.", MessageType.Info);
+
+            using(new EditorGUI.DisabledScope(true))
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("tier"));
+
+            if(GUILayout.Button("Compute Tier")){
+                item.tier = ItemTierCalculator.ComputeFromRecipe(item);
+                EditorUtility.SetDirty(item);
+            }
+        }
+        else{
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("tier"));
         }
 
         EditorGUILayout.Space(5);

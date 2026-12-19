@@ -17,6 +17,7 @@ MonoBehaviour:
   itemIcon: {fileID: 21300000, guid: 41236cea98019154a9ff2bcfffec9b2a, type: 3}
   category: 4
   statModifier: {fileID: 0}
+  tier: 1
   toolType: 0
   cropData: {fileID: 0}
   brewingDuration: 25
@@ -24,7 +25,7 @@ MonoBehaviour:
   eggDropPool: {fileID: 0}
   isStackable: 1
   maxStackSize: 999
-  sellPrice: 260
+  sellPriceOverride: 0
   buyPrice: 0
   recipe:
   - ingredient: {fileID: 11400000, guid: 0fc1e1fa0b535a240a1111e072919dad, type: 2}

@@ -105,7 +105,17 @@ public class PanelManager : MonoBehaviour
     void SetPanelActive(string panelName, GameObject panel, bool active){
         if(panel.activeSelf == active) return;
 
-        if(active) panel.SetActive(true);
+        if(active){
+            foreach(Panel p in panels){
+                if(p.panelObj == null) continue;
+                if(p.panelObj == panel) continue;
+                if(p.panelObj.activeSelf){
+                    ClosePanel(p.panelName, p.panelObj);
+                    OnPanelToggled?.Invoke(p.panelName, false);
+                }
+            }
+            panel.SetActive(true);
+        }
         else ClosePanel(panelName, panel);
 
         UpdatePanelState();

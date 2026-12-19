@@ -64,7 +64,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1982324534783200143, guid: 13d62a71ad8042c46b008af65b7c114e, type: 2}
+  - {fileID: 3512675650753613729, guid: 9ab33a54091c1284fb25045fd2c79948, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -119,7 +119,7 @@ MonoBehaviour:
         Raw: 0.35
         Type: 1
       Y:
-        Raw: 28.125002
+        Raw: 29.250002
         Type: 0
       Z:
         Raw: 0
@@ -299,8 +299,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 100
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 13d62a71ad8042c46b008af65b7c114e, type: 2}
-  m_sharedMaterial: {fileID: 1982324534783200143, guid: 13d62a71ad8042c46b008af65b7c114e, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 9ab33a54091c1284fb25045fd2c79948, type: 2}
+  m_sharedMaterial: {fileID: 3512675650753613729, guid: 9ab33a54091c1284fb25045fd2c79948, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1063,7 +1063,7 @@ Transform:
   m_GameObject: {fileID: 6615704988297472853}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -22.4375, z: 0}
+  m_LocalPosition: {x: 0, y: -26.142002, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1396,7 +1396,7 @@ MonoBehaviour:
         Raw: 1
         Type: 1
       Y:
-        Raw: 34.875
+        Raw: 42.284004
         Type: 0
       Z:
         Raw: 0
@@ -1687,7 +1687,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 1982324534783200143, guid: 13d62a71ad8042c46b008af65b7c114e, type: 2}
+  - {fileID: -8232903261261657317, guid: f1eaba59f4eef0646af1d2c27a22cde8, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1742,7 +1742,7 @@ MonoBehaviour:
         Raw: 0.45
         Type: 1
       Y:
-        Raw: 34.875
+        Raw: 42.284004
         Type: 0
       Z:
         Raw: 0
@@ -1922,8 +1922,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Max Health
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 13d62a71ad8042c46b008af65b7c114e, type: 2}
-  m_sharedMaterial: {fileID: 1982324534783200143, guid: 13d62a71ad8042c46b008af65b7c114e, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: f1eaba59f4eef0646af1d2c27a22cde8, type: 2}
+  m_sharedMaterial: {fileID: -8232903261261657317, guid: f1eaba59f4eef0646af1d2c27a22cde8, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

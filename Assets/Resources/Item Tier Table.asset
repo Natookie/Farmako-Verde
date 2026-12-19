@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e605b0e7ce890542b5c3fdd42247e7d, type: 3}
+  m_Name: Item Tier Table
+  m_EditorClassIdentifier: Assembly-CSharp::ItemTierTable
+  tiers:
+  - tier: 0
+    points: 1
+    defaultSellPrice: 10
+    displayColor: {r: 0.8, g: 0.8, b: 0.8, a: 1}
+  - tier: 1
+    points: 3
+    defaultSellPrice: 25
+    displayColor: {r: 0.3, g: 0.8, b: 0.3, a: 1}
+  - tier: 2
+    points: 9
+    defaultSellPrice: 60
+    displayColor: {r: 0.3, g: 0.5, b: 1, a: 1}
+  - tier: 3
+    points: 27
+    defaultSellPrice: 150
+    displayColor: {r: 0.7, g: 0.3, b: 0.9, a: 1}
+  - tier: 4
+    points: 81
+    defaultSellPrice: 400
+    displayColor: {r: 1, g: 0.7, b: 0.2, a: 1}
+  thresholdPoints: 03000000090000001b00000051000000

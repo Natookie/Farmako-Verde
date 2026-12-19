@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Custom_URP_InteriorMapping
+  m_Shader: {fileID: 4800000, guid: 8c2c87dbe3c619c488b8b01891beab80, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BackTex:
+        m_Texture: {fileID: 2800000, guid: 8b1921426bea3084d8a8008c48e9b6ce, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WallTex:
+        m_Texture: {fileID: 2800000, guid: ddcaa6cb05170b64c86ef89fca4559c7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _CenterBrightness: 1
+    - _CenterY: -0.12
+    - _Cutoff: 1
+    - _Depth: 2
+    - _EdgeBrightness: 0.49
+    - _EdgeSoftness: 0.095
+    - _FogStart: 1
+    - _FogStrength: 1
+    - _FollowStrength: 1
+    - _OpeningRadius: 0.5
+    - _Parallax: 0.05
+    - _ParallaxFollow: 0.15
+    - _RingContrast: 0.51
+    - _Rings: 2
+    - _TexPanSpeed: 0.15
+    - _TexScale: 1
+    - _TunnelDepth: 4
+    - _TunnelRadius: 0.5
+    - _VignettePower: 2.16
+    - _VignetteRadius: 0.383
+    - _VignetteSoftness: 0.5
+    - _VignetteStrength: 1
+    m_Colors:
+    - _BackColor: {r: 0.254717, g: 0.254717, b: 0.254717, a: 1}
+    - _DeepColor: {r: 0.8537736, g: 0.8537736, b: 0.8537736, a: 1}
+    - _WallColor: {r: 0.58093095, g: 0, b: 0.5849056, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -11,9 +11,7 @@ public class SaveData
 
     [Header("ORDER BOARD")]
     public int orderBoardUpgradeLevel;
-    public int currentSlots;
-    public long nextSpawnUnix;
-    public List<OrderSaveData> activeOrders = new List<OrderSaveData>();
+    public List<OrderSlotSave> orderSlots = new List<OrderSlotSave>();
 
     [Header("INVENTORY")]
     public List<InventorySaveData> inventoryItems = new List<InventorySaveData>();
@@ -46,9 +44,12 @@ public class SaveData
 }
 
 [System.Serializable]
-public class OrderSaveData
+public class OrderSlotSave
 {
     public int slotIndex;
+    public bool isFilled;
+    public long nextSpawnUnix;
+
     public string orderName;
     public int orderPrice;
     public string customerName;
@@ -71,6 +72,8 @@ public class BrewingSaveData
     public float baseBrewingDuration;
     public int successfulHits;
     public int missedHits;
+    public long brewingStartUnix;
+    public long brewingEndUnix;
 }
 
 [System.Serializable]

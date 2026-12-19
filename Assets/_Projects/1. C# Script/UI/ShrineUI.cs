@@ -8,7 +8,7 @@ public class ShrineUI : MonoBehaviour
     public static ShrineUI Instance { get; private set; }
 
     [Header("OFFER LIST")]
-    [SerializeField] private Transform offerListParent;
+    [SerializeField] private SlotRowList offerRowList;
     [SerializeField] private Color offerableBorderColor = new Color(0.3f, 1f, 0.3f);
     [SerializeField] private Color selectedBorderColor = new Color(0.4f, 0.9f, 0.4f);
     [SerializeField] private Color ritualBorderColor = new Color(0.5f, 0.5f, 0.5f);
@@ -17,7 +17,7 @@ public class ShrineUI : MonoBehaviour
     [SerializeField] private UIBlock2D eggIconBlock;
     [SerializeField] private TextBlock eggNameText;
     [SerializeField] private TextBlock ritualTimeText;
-    [SerializeField] private Transform ritualLootParent;
+    [SerializeField] private SlotRowList lootRowList;
     [SerializeField] private CoreButton collectButton;
 
     [Header("LOOT SLOT")]
@@ -28,13 +28,20 @@ public class ShrineUI : MonoBehaviour
     [ReadOnly] public int offerableCount;
     [ReadOnly] public int lastDisplayedSeconds;
 
-    private GameObject cachedSlotPrefab;
-    private List<ItemSlotUI> spawnedOffers = new List<ItemSlotUI>();
-    private List<ItemSlotUI> spawnedLootSlots = new List<ItemSlotUI>();
     private ItemSlotUI selectedOffer;
     private bool isPanelOpen;
     private int lastSecondsCache = -1;
     private bool lastReadyState;
+
+    private struct OfferEntry{
+        public ItemData item;
+        public InventorySaveData data;
+        public bool isRitualEgg;
+    }
+
+    private readonly List<OfferEntry> offerEntries = new List<OfferEntry>();
+    private readonly List<WeightedLootTable.Entry> lootEntries = new List<WeightedLootTable.Entry>();
+    private float lootTotalWeight;
 
     void Awake(){
         if(Instance == null) Instance = this;
@@ -45,9 +52,6 @@ public class ShrineUI : MonoBehaviour
     }
 
     void Start(){
-        if(GameAssets.Instance != null) cachedSlotPrefab = GameAssets.Instance.itemSlotPrefab;
-        if(cachedSlotPrefab == null) Debug.LogError("GameAssets.itemSlotPrefab is not assigned!");
-
         if(PanelManager.Instance != null) PanelManager.Instance.OnPanelToggled += HandlePanelToggled;
         if(ShrineManager.Instance != null) ShrineManager.Instance.OnShrineChanged += HandleShrineChanged;
         if(InventoryManager.Instance != null) InventoryManager.Instance.OnInventoryChanged += HandleInventoryChanged;
@@ -128,11 +132,15 @@ public class ShrineUI : MonoBehaviour
 
     #region OFFER LIST
     void RefreshOffers(){
-        if(offerListParent == null) return;
-        ClearOffers();
+        if(offerRowList == null) return;
 
-        if(InventoryManager.Instance == null) return;
-        if(cachedSlotPrefab == null) return;
+        offerEntries.Clear();
+
+        if(InventoryManager.Instance == null){
+            offerRowList.Clear();
+            offerableCount = 0;
+            return;
+        }
 
         ShrineManager sm = ShrineManager.Instance;
         bool ritualActive = sm != null && sm.isRitualActive;
@@ -140,67 +148,61 @@ public class ShrineUI : MonoBehaviour
         string ritualEggName = ritual != null ? ritual.itemName : null;
 
         List<InventorySaveData> items = InventoryManager.Instance.GetItemsByCategory(ItemCategory.Eggs);
-        offerableCount = items.Count;
+        offerableCount = items != null ? items.Count : 0;
 
         if(ritualActive && !string.IsNullOrEmpty(ritualEggName)){
             bool inInventory = false;
-            foreach(InventorySaveData data in items){
-                if(data.itemName == ritualEggName){ inInventory = true; break; }
+
+            if(items != null){
+                for(int i = 0; i < items.Count; i++){
+                    if(items[i].itemName == ritualEggName){ inInventory = true; break; }
+                }
             }
 
             if(!inInventory){
                 ItemData ritualEgg = InventoryManager.Instance.GetItemData(ritualEggName);
-                if(ritualEgg != null) SpawnOfferSlot(ritualEgg, null, true);
+                if(ritualEgg != null)
+                    offerEntries.Add(new OfferEntry{ item = ritualEgg, data = null, isRitualEgg = true });
             }
         }
 
-        foreach(InventorySaveData data in items){
-            ItemData item = InventoryManager.Instance.GetItemData(data.itemName);
-            if(item == null) continue;
+        if(items != null){
+            for(int i = 0; i < items.Count; i++){
+                InventorySaveData data = items[i];
+                ItemData item = InventoryManager.Instance.GetItemData(data.itemName);
+                if(item == null) continue;
 
-            bool isRitualEgg = ritualActive && data.itemName == ritualEggName;
-            SpawnOfferSlot(item, data, isRitualEgg);
-        }
-    }
-
-    void SpawnOfferSlot(ItemData item, InventorySaveData data, bool isRitualEgg){
-        GameObject slot = Instantiate(cachedSlotPrefab, offerListParent);
-        ItemSlotUI slotUI = slot.GetComponent<ItemSlotUI>();
-        if(slotUI == null){
-            Destroy(slot);
-            return;
+                bool isRitualEgg = ritualActive && data.itemName == ritualEggName;
+                offerEntries.Add(new OfferEntry{ item = item, data = data, isRitualEgg = isRitualEgg });
+            }
         }
 
-        slotUI.Setup(item, data, SlotType.ShrineOffer);
-        slotUI.SetSlotIndex(spawnedOffers.Count);
+        offerRowList.SetItems(offerEntries.Count, (slot, i) => {
+            OfferEntry entry = offerEntries[i];
+            slot.Setup(entry.item, entry.data, SlotType.ShrineOffer);
+            slot.SetSlotIndex(i);
 
-        ShrineManager sm = ShrineManager.Instance;
-        bool ritualActive = sm != null && sm.isRitualActive;
+            ShrineManager sm2 = ShrineManager.Instance;
+            bool ritualActive2 = sm2 != null && sm2.isRitualActive;
 
-        if(ritualActive){
-            slotUI.SetInteractable(false);
-            slotUI.SetBorderColor(ritualBorderColor);
-        }
-        else{
-            slotUI.SetInteractable(true);
-            slotUI.SetBorderColor(offerableBorderColor);
-        }
+            if(ritualActive2){
+                slot.SetInteractable(false);
+                slot.SetBorderColor(ritualBorderColor);
+            }
+            else{
+                slot.SetInteractable(true);
+                slot.SetBorderColor(offerableBorderColor);
+            }
+        });
 
-        spawnedOffers.Add(slotUI);
-    }
-
-    void ClearOffers(){
-        foreach(ItemSlotUI slot in spawnedOffers)
-            if(slot != null) Destroy(slot.gameObject);
-        spawnedOffers.Clear();
         selectedOffer = null;
     }
 
     void AutoSelectOnOpen(){
         ShrineManager sm = ShrineManager.Instance;
         if(sm != null && sm.isRitualActive) return;
-        if(spawnedOffers.Count == 0) return;
-        SelectOffer(spawnedOffers[0]);
+        if(offerRowList == null || offerRowList.Slots.Count == 0) return;
+        SelectOffer(offerRowList.Slots[0]);
     }
 
     void AutoSelectAfterChange(){
@@ -211,17 +213,25 @@ public class ShrineUI : MonoBehaviour
             return;
         }
 
-        if(spawnedOffers.Count == 0){
+        if(offerRowList == null || offerRowList.Slots.Count == 0){
             selectedOffer = null;
             return;
         }
 
-        if(selectedOffer != null && spawnedOffers.Contains(selectedOffer)){
+        if(selectedOffer != null && ContainsSlot(selectedOffer)){
             SelectOffer(selectedOffer);
             return;
         }
 
-        SelectOffer(spawnedOffers[0]);
+        SelectOffer(offerRowList.Slots[0]);
+    }
+
+    bool ContainsSlot(ItemSlotUI slot){
+        if(offerRowList == null) return false;
+        IReadOnlyList<ItemSlotUI> slots = offerRowList.Slots;
+        for(int i = 0; i < slots.Count; i++)
+            if(slots[i] == slot) return true;
+        return false;
     }
 
     void SelectOffer(ItemSlotUI slot){
@@ -230,10 +240,13 @@ public class ShrineUI : MonoBehaviour
 
         selectedOffer = slot;
 
-        for(int i = 0; i < spawnedOffers.Count; i++){
-            ItemSlotUI s = spawnedOffers[i];
-            if(s == null) continue;
-            s.SetBorderColor(s == selectedOffer ? selectedBorderColor : offerableBorderColor);
+        if(offerRowList != null){
+            IReadOnlyList<ItemSlotUI> slots = offerRowList.Slots;
+            for(int i = 0; i < slots.Count; i++){
+                ItemSlotUI s = slots[i];
+                if(s == null) continue;
+                s.SetBorderColor(s == selectedOffer ? selectedBorderColor : offerableBorderColor);
+            }
         }
 
         RefreshRitual();
@@ -242,10 +255,15 @@ public class ShrineUI : MonoBehaviour
 
     void ClearSelection(){
         selectedOffer = null;
-        for(int i = 0; i < spawnedOffers.Count; i++){
-            if(spawnedOffers[i] != null)
-                spawnedOffers[i].SetBorderColor(offerableBorderColor);
+
+        if(offerRowList != null){
+            IReadOnlyList<ItemSlotUI> slots = offerRowList.Slots;
+            for(int i = 0; i < slots.Count; i++){
+                if(slots[i] != null)
+                    slots[i].SetBorderColor(offerableBorderColor);
+            }
         }
+
         RefreshRitual();
     }
 
@@ -311,52 +329,40 @@ public class ShrineUI : MonoBehaviour
         if(eggNameText != null) eggNameText.Text = "";
         if(ritualTimeText != null) ritualTimeText.Text = "";
 
-        ClearLootSlots();
+        if(lootRowList != null) lootRowList.Clear();
     }
 
     void RefreshLootSlots(WeightedLootTable pool){
-        ClearLootSlots();
+        if(lootRowList == null) return;
 
-        if(pool == null) return;
-        if(pool.entries == null || pool.entries.Count == 0) return;
-        if(ritualLootParent == null) return;
-        if(cachedSlotPrefab == null) return;
+        lootEntries.Clear();
+        lootTotalWeight = 0f;
 
-        int total = 0;
-        foreach(WeightedLootTable.Entry e in pool.entries) total += e.weight;
-
-        foreach(WeightedLootTable.Entry e in pool.entries){
-            if(e.item == null) continue;
-
-            float pct = total > 0 ? (e.weight / (float)total) * 100f : 0f;
-            SpawnLootSlot(e.item, pct);
-        }
-    }
-
-    void SpawnLootSlot(ItemData item, float percent){
-        GameObject slot = Instantiate(cachedSlotPrefab, ritualLootParent);
-        ItemSlotUI slotUI = slot.GetComponent<ItemSlotUI>();
-        if(slotUI == null){
-            Destroy(slot);
+        if(pool == null || pool.entries == null || pool.entries.Count == 0){
+            lootRowList.Clear();
             return;
         }
 
-        slotUI.Setup(item, null, SlotType.Inventory);
-        slotUI.SetInteractable(false);
+        for(int i = 0; i < pool.entries.Count; i++){
+            WeightedLootTable.Entry e = pool.entries[i];
+            if(e.item == null) continue;
+            lootEntries.Add(e);
+            lootTotalWeight += e.weight;
+        }
 
-        if(slotUI.BaseArea != null)
-            slotUI.BaseArea.Size.X.Value = lootSlotWidth;
+        lootRowList.SetItems(lootEntries.Count, (slot, i) => {
+            WeightedLootTable.Entry e = lootEntries[i];
+            float pct = lootTotalWeight > 0f ? (e.weight / lootTotalWeight) * 100f : 0f;
 
-        if(slotUI.QtyTextBlock != null)
-            slotUI.QtyTextBlock.Text = $"<size={lootTextSize}>{percent:F0}%</size>";
+            slot.Setup(e.item, null, SlotType.Inventory);
+            slot.SetInteractable(false);
 
-        spawnedLootSlots.Add(slotUI);
-    }
+            if(slot.BaseArea != null)
+                slot.BaseArea.Size.X.Value = lootSlotWidth;
 
-    void ClearLootSlots(){
-        foreach(ItemSlotUI slot in spawnedLootSlots)
-            if(slot != null) Destroy(slot.gameObject);
-        spawnedLootSlots.Clear();
+            if(slot.QtyTextBlock != null)
+                slot.QtyTextBlock.Text = $"<size={lootTextSize}>{pct:F0}%</size>";
+        });
     }
     #endregion
 

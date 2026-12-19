@@ -23,3 +23,4 @@ MonoBehaviour:
   stairsPrefab: {fileID: 9163286322609643546, guid: 1eb822c40fe4b344695b9b04048064ba, type: 3}
   damageNumberPrefab: {fileID: 0}
   itemSlotPrefab: {fileID: 4927155651005328149, guid: 9ab2aac90b30e434586bf1e0e6531a87, type: 3}
+  itemRowPrefab: {fileID: 1643813645134350114, guid: 100b078e96e85d54cb9e6c76883c00ae, type: 3}

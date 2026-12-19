@@ -42,9 +42,7 @@ public class SaveManager : MonoBehaviour
         //Order Board
         if(OrderBoard.Instance != null){
             data.orderBoardUpgradeLevel = OrderBoard.Instance.UpgradeLevel;
-            data.currentSlots = OrderBoard.Instance.CurrentSlots;
-            data.nextSpawnUnix = OrderBoard.Instance.NextSpawnUnix;
-            data.activeOrders = OrderBoard.Instance.GetOrdersForSave();
+            data.orderSlots = OrderBoard.Instance.GetSlotsForSave();
         }
 
         //Inventory + Hotbar
@@ -126,7 +124,9 @@ public class SaveManager : MonoBehaviour
             );
         }
 
-        if(OrderBoard.Instance) OrderBoard.Instance.LoadFromSave(data.orderBoardUpgradeLevel, data.currentSlots, data.nextSpawnUnix, data.activeOrders);
+        if(OrderBoard.Instance)
+            OrderBoard.Instance.LoadFromSave(data.orderBoardUpgradeLevel, data.orderSlots);
+
         if(BrewingManager.Instance) BrewingManager.Instance.LoadFromSave(data.brewing);
 
         if(data.currentDepth > 0 && data.currentSeed != 0 && FloorManager.Instance){

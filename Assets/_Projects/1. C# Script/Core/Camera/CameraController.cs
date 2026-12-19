@@ -66,6 +66,10 @@ public class CameraController : MonoBehaviour
         }
     }
 
+    void Start(){
+        if(SettingManager.Instance != null) SettingManager.Instance.ApplyCameraControl();
+    }
+
     void Update(){
         HandleShake();
         HandleOffset();

@@ -63,10 +63,10 @@ MonoBehaviour:
   layout:
     Size:
       X:
-        Raw: 60
+        Raw: 50
         Type: 0
       Y:
-        Raw: 60
+        Raw: 50
         Type: 0
       Z:
         Raw: 0
@@ -355,10 +355,10 @@ MonoBehaviour:
   layout:
     Size:
       X:
-        Raw: 60
+        Raw: 50
         Type: 0
       Y:
-        Raw: 60
+        Raw: 50
         Type: 0
       Z:
         Raw: 0
@@ -652,10 +652,10 @@ MonoBehaviour:
   layout:
     Size:
       X:
-        Raw: 80
+        Raw: 60
         Type: 0
       Y:
-        Raw: 80
+        Raw: 60
         Type: 0
       Z:
         Raw: 0
