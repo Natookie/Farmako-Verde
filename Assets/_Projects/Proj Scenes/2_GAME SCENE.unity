@@ -16746,6 +16746,7 @@ MonoBehaviour:
   qtyBlock: {fileID: 191162964}
   qtyTextBlock: {fileID: 372966923}
   type: 4
+  countVisibility: 0
   showItemName: 1
   nullSprite: {fileID: 21300000, guid: fa1171ac69e031643a01ea09f3cafb98, type: 3}
   blockSize: 100
@@ -59150,6 +59151,7 @@ MonoBehaviour:
   qtyBlock: {fileID: 564605124}
   qtyTextBlock: {fileID: 1403756835}
   type: 4
+  countVisibility: 0
   showItemName: 1
   nullSprite: {fileID: 21300000, guid: fa1171ac69e031643a01ea09f3cafb98, type: 3}
   blockSize: 100
@@ -87710,7 +87712,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &510565544
 Transform:
   m_ObjectHideFlags: 0
@@ -104674,6 +104676,7 @@ MonoBehaviour:
   qtyBlock: {fileID: 1008268137}
   qtyTextBlock: {fileID: 529331348}
   type: 4
+  countVisibility: 0
   showItemName: 1
   nullSprite: {fileID: 21300000, guid: fa1171ac69e031643a01ea09f3cafb98, type: 3}
   blockSize: 100
@@ -138919,9 +138922,12 @@ MonoBehaviour:
   rowPrefabOverride: {fileID: 0}
   slotPrefabOverride: {fileID: 0}
   itemsPerRow: 7
+  settleFramesAfterSet: 3
   cachedSpacing: 0
-  spawnedRowCount: 0
-  spawnedSlotCount: 0
+  activeRowCount: 0
+  activeSlotCount: 0
+  totalInstantiatedRows: 0
+  totalInstantiatedSlots: 0
 --- !u!1 &811645260
 GameObject:
   m_ObjectHideFlags: 0
@@ -158749,9 +158755,12 @@ MonoBehaviour:
   rowPrefabOverride: {fileID: 0}
   slotPrefabOverride: {fileID: 0}
   itemsPerRow: 5
+  settleFramesAfterSet: 3
   cachedSpacing: 0
-  spawnedRowCount: 0
-  spawnedSlotCount: 0
+  activeRowCount: 0
+  activeSlotCount: 0
+  totalInstantiatedRows: 0
+  totalInstantiatedSlots: 0
 --- !u!1 &920240470
 GameObject:
   m_ObjectHideFlags: 0
@@ -170569,6 +170578,7 @@ MonoBehaviour:
   qtyBlock: {fileID: 1410335958}
   qtyTextBlock: {fileID: 1930017564}
   type: 4
+  countVisibility: 0
   showItemName: 1
   nullSprite: {fileID: 21300000, guid: fa1171ac69e031643a01ea09f3cafb98, type: 3}
   blockSize: 100
@@ -199853,6 +199863,7 @@ MonoBehaviour:
   qtyBlock: {fileID: 1898523264}
   qtyTextBlock: {fileID: 1325418589}
   type: 4
+  countVisibility: 0
   showItemName: 1
   nullSprite: {fileID: 21300000, guid: fa1171ac69e031643a01ea09f3cafb98, type: 3}
   blockSize: 100
@@ -259929,9 +259940,12 @@ MonoBehaviour:
   rowPrefabOverride: {fileID: 0}
   slotPrefabOverride: {fileID: 0}
   itemsPerRow: 5
+  settleFramesAfterSet: 3
   cachedSpacing: 0
-  spawnedRowCount: 0
-  spawnedSlotCount: 0
+  activeRowCount: 0
+  activeSlotCount: 0
+  totalInstantiatedRows: 0
+  totalInstantiatedSlots: 0
 --- !u!1 &1474656827
 GameObject:
   m_ObjectHideFlags: 0
@@ -266083,10 +266097,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4170074376853535798, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 0}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
 --- !u!4 &1516526843 stripped
 Transform:
@@ -293439,6 +293450,7 @@ MonoBehaviour:
   qtyBlock: {fileID: 1711630769}
   qtyTextBlock: {fileID: 278975969}
   type: 4
+  countVisibility: 0
   showItemName: 1
   nullSprite: {fileID: 21300000, guid: fa1171ac69e031643a01ea09f3cafb98, type: 3}
   blockSize: 100
@@ -304552,9 +304564,12 @@ MonoBehaviour:
   rowPrefabOverride: {fileID: 0}
   slotPrefabOverride: {fileID: 0}
   itemsPerRow: 4
+  settleFramesAfterSet: 3
   cachedSpacing: 0
-  spawnedRowCount: 0
-  spawnedSlotCount: 0
+  activeRowCount: 0
+  activeSlotCount: 0
+  totalInstantiatedRows: 0
+  totalInstantiatedSlots: 0
 --- !u!1 &1710203577
 GameObject:
   m_ObjectHideFlags: 0
@@ -350491,9 +350506,12 @@ MonoBehaviour:
   rowPrefabOverride: {fileID: 0}
   slotPrefabOverride: {fileID: 0}
   itemsPerRow: 6
+  settleFramesAfterSet: 3
   cachedSpacing: 0
-  spawnedRowCount: 0
-  spawnedSlotCount: 0
+  activeRowCount: 0
+  activeSlotCount: 0
+  totalInstantiatedRows: 0
+  totalInstantiatedSlots: 0
 --- !u!1 &1951321082
 GameObject:
   m_ObjectHideFlags: 0
@@ -390089,6 +390107,7 @@ MonoBehaviour:
   qtyBlock: {fileID: 2049836596113485285}
   qtyTextBlock: {fileID: 109199729939345673}
   type: 5
+  countVisibility: 0
   showItemName: 1
   nullSprite: {fileID: 21300000, guid: fa1171ac69e031643a01ea09f3cafb98, type: 3}
   blockSize: 100
@@ -390114,6 +390133,7 @@ MonoBehaviour:
   qtyBlock: {fileID: 2049836596300514531}
   qtyTextBlock: {fileID: 109199730272917519}
   type: 6
+  countVisibility: 0
   showItemName: 1
   nullSprite: {fileID: 21300000, guid: fa1171ac69e031643a01ea09f3cafb98, type: 3}
   blockSize: 100
@@ -390139,6 +390159,7 @@ MonoBehaviour:
   qtyBlock: {fileID: 2049836596725045560}
   qtyTextBlock: {fileID: 109199729611408852}
   type: 5
+  countVisibility: 0
   showItemName: 1
   nullSprite: {fileID: 21300000, guid: fa1171ac69e031643a01ea09f3cafb98, type: 3}
   blockSize: 100
@@ -390164,6 +390185,7 @@ MonoBehaviour:
   qtyBlock: {fileID: 2049836596764205361}
   qtyTextBlock: {fileID: 109199729590746589}
   type: 5
+  countVisibility: 0
   showItemName: 1
   nullSprite: {fileID: 21300000, guid: fa1171ac69e031643a01ea09f3cafb98, type: 3}
   blockSize: 100
@@ -390189,6 +390211,7 @@ MonoBehaviour:
   qtyBlock: {fileID: 2049836596874751009}
   qtyTextBlock: {fileID: 109199729698173133}
   type: 5
+  countVisibility: 0
   showItemName: 1
   nullSprite: {fileID: 21300000, guid: fa1171ac69e031643a01ea09f3cafb98, type: 3}
   blockSize: 100

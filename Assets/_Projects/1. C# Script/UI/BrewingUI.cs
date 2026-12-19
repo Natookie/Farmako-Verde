@@ -141,6 +141,7 @@ public class BrewingUI : MonoBehaviour
         recipeRowList.SetItems(validPotions.Count, (slot, i) => {
             ItemData potion = validPotions[i];
             slot.Setup(potion, null, SlotType.Brewing);
+            slot.SetCountVisibility(CountVisibility.Never);
             bool canBrew = BrewingManager.Instance != null && BrewingManager.Instance.CanBrew(potion);
             slot.SetBorderColor(canBrew ? craftableBorderColor : notCraftableBorderColor);
         });

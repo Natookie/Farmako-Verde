@@ -5,6 +5,7 @@ using System.Collections;
 using TMPro;
 
 public enum SlotType { Inventory, Ingredient, Brewing, ShrineOffer, FlexHotbar, ToolHotbar, PetHotbar }
+public enum CountVisibility { Auto, Always, Never }
 
 [RequireComponent(typeof(Nova.Interactable))]
 [RequireComponent(typeof(CoreButton))]
@@ -21,6 +22,7 @@ public class ItemSlotUI : MonoBehaviour
 
     [Header("MODE")]
     public SlotType type;
+    public CountVisibility countVisibility;
     [ReadOnly] public bool showItemName = true;
     [SerializeField] private Sprite nullSprite;
 
@@ -133,7 +135,7 @@ public class ItemSlotUI : MonoBehaviour
             case SlotType.FlexHotbar:  showItemName = false; break;
             case SlotType.ToolHotbar:  showItemName = false; break;
             case SlotType.PetHotbar:   showItemName = false; break;
-            case SlotType.Brewing:     showItemName = true;  break;
+            case SlotType.Brewing:     showItemName = false;  break;
             case SlotType.ShrineOffer: showItemName = true;  break;
             case SlotType.Ingredient:  showItemName = true;  break;
         }
@@ -174,6 +176,10 @@ public class ItemSlotUI : MonoBehaviour
 
     bool ShouldShowCountBlock(){
         if(qtyBlock == null) return false;
+
+        if(countVisibility == CountVisibility.Never) return false;
+        if(countVisibility == CountVisibility.Always) return itemData != null;
+
         if(itemData == null) return false;
 
         if(type == SlotType.Inventory || IsHotbar){
@@ -182,6 +188,11 @@ public class ItemSlotUI : MonoBehaviour
         }
 
         return true;
+    }
+
+    public void SetCountVisibility(CountVisibility visibility){
+        countVisibility = visibility;
+        if(Application.isPlaying) TryApplyVisuals();
     }
 
     Color GetCategoryColor(ItemCategory category){
@@ -199,8 +210,24 @@ public class ItemSlotUI : MonoBehaviour
     #endregion
 
     void HandleClicked(){
-        if(InventoryUI.Instance != null){
-            InventoryUI.Instance.HandleInventorySlotClicked(this);
+        switch(type){
+            case SlotType.Inventory:
+            case SlotType.FlexHotbar:
+            case SlotType.ToolHotbar:
+            case SlotType.PetHotbar:
+                if(InventoryUI.Instance != null) InventoryUI.Instance.HandleInventorySlotClicked(this);
+                break;
+
+            case SlotType.Brewing:
+                if(itemData != null && BrewingUI.Instance != null) BrewingUI.Instance.OnRecipeClicked(itemData);
+                break;
+
+            case SlotType.ShrineOffer:
+                if(ShrineUI.Instance != null) ShrineUI.Instance.OnOfferClicked(this);
+                break;
+
+            case SlotType.Ingredient:
+                break;
         }
     }
 

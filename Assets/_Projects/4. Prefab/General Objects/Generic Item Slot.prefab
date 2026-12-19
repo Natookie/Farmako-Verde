@@ -434,10 +434,10 @@ MonoBehaviour:
   layout:
     Size:
       X:
-        Raw: 58.398438
+        Raw: 51.998695
         Type: 0
       Y:
-        Raw: 31.075
+        Raw: 26.895832
         Type: 0
       Z:
         Raw: 0
@@ -780,10 +780,10 @@ MonoBehaviour:
   layout:
     Size:
       X:
-        Raw: 1
-        Type: 1
+        Raw: 0
+        Type: 0
       Y:
-        Raw: 27.280003
+        Raw: 0
         Type: 0
       Z:
         Raw: 0
@@ -899,7 +899,7 @@ MonoBehaviour:
       Y: 1
       Z: 0
     AutoSize:
-      X: 1
+      X: 2
       Y: 2
       Z: 0
     RotateSize: 0
@@ -961,7 +961,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Roma
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: f1eaba59f4eef0646af1d2c27a22cde8, type: 2}
   m_sharedMaterial: {fileID: -8232903261261657317, guid: f1eaba59f4eef0646af1d2c27a22cde8, type: 2}
@@ -1004,7 +1004,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 2
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -1026,7 +1026,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: -50, y: -0, z: -50, w: -0}
+  m_margin: {x: -0, y: -0, z: -0, w: -0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   _SortingLayer: 0
@@ -1062,7 +1062,7 @@ Transform:
   m_GameObject: {fileID: 3369021863000248665}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 15.139999, z: 0}
+  m_LocalPosition: {x: 0, y: 1.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1214,7 +1214,7 @@ MonoBehaviour:
         Min: -Infinity
         Max: Infinity
     Alignment:
-      X: -1
+      X: 0
       Y: 1
       Z: 0
     AutoSize:
@@ -1362,7 +1362,7 @@ Transform:
   m_GameObject: {fileID: 4927155651005328149}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 54, y: -69.14, z: 0}
+  m_LocalPosition: {x: 54, y: -55.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1402,7 +1402,7 @@ MonoBehaviour:
         Raw: 108
         Type: 0
       Y:
-        Raw: 138.28
+        Raw: 111
         Type: 0
       Z:
         Raw: 0
@@ -1515,7 +1515,7 @@ MonoBehaviour:
         Max: Infinity
     Alignment:
       X: -1
-      Y: 0
+      Y: 1
       Z: 0
     AutoSize:
       X: 2
@@ -1559,7 +1559,7 @@ MonoBehaviour:
     LightingModel: 0
     ShadowCastingMode: 2
     ReceiveShadows: 1
-  PreviewSize: {x: 108, y: 138.28, z: 0}
+  PreviewSize: {x: 212.36807, y: 138.28, z: 0}
   visuals:
     Color: {r: 0.5937157, g: 0.9009434, b: 0.10624331, a: 1}
     CornerRadius:
@@ -1722,6 +1722,7 @@ MonoBehaviour:
   qtyBlock: {fileID: 2049836596840617288}
   qtyTextBlock: {fileID: 109199729730849188}
   type: 0
+  countVisibility: 0
   showItemName: 1
   nullSprite: {fileID: 21300000, guid: fa1171ac69e031643a01ea09f3cafb98, type: 3}
   blockSize: 100
