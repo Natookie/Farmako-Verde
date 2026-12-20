@@ -26,24 +26,15 @@ public class OrderList : MonoBehaviour
     [ShowIf("state", OrderSlotState.Filled)] [SerializeField] private CoreButton completeButton;
     [ShowIf("state", OrderSlotState.Filled)] [SerializeField] private CoreButton trashButton;
 
-    [Header("DESCRIPTION POOL")]
-    [SerializeField] private string[] descriptionTemplates = new string[]{
-        "I would like to have {item}, please.",
-        "Could you get me {item}?",
-        "I'm looking for {item}.",
-        "Do you happen to have {item}?",
-        "One {item}, if you don't mind.",
-        "I need {item} for something important.",
-    };
-
     [Header("QUICK DEBUG")]
     [ShowIf("state", OrderSlotState.Empty)] [SerializeField, ReadOnly] private long debugNextSpawnUnix;
 
-    private ItemData itemData;
-    private OrderBoard orderBoard;
+    private OrderBoardManager orderBoard;
+    private int slotIndex = -1;
     private int price;
     private string storedCustomerName;
     private string storedItemName;
+    private string storedDescription;
     private Sprite storedIcon;
     private long nextSpawnUnix;
 
@@ -89,44 +80,50 @@ public class OrderList : MonoBehaviour
     }
 
     #region STATE
-    public void SetBoard(OrderBoard board){
+    public void SetBoard(OrderBoardManager board){
         orderBoard = board;
     }
 
-    public void SetFilled(string name, string item, float price, Sprite icon){
+    public void SetSlotIndex(int index){
+        slotIndex = index;
+    }
+
+    public void SetFilled(string name, string item, int orderPrice, Sprite icon, string description){
         state = OrderSlotState.Filled;
 
         storedCustomerName = name;
         storedItemName = item;
         storedIcon = icon;
+        storedDescription = description ?? "";
 
         ApplyStateVisuals();
 
         if(customerName != null) customerName.Text = name;
-        if(itemLabel != null) itemLabel.Text = BuildItemLabel(item, price);
+        if(itemLabel != null) itemLabel.Text = BuildItemLabel(item, orderPrice);
         if(itemIcon != null && icon != null) itemIcon.SetImage(icon);
+        if(customerDescription != null) customerDescription.Text = storedDescription;
 
-        this.price = Mathf.RoundToInt(price);
+        this.price = orderPrice;
 
-        RefreshDescription();
         RefreshButtonStates();
     }
 
-    public void RestoreFilled(string name, string item, int price, Sprite icon, string description){
+    public void RestoreFilled(string name, string item, int orderPrice, Sprite icon, string description){
         state = OrderSlotState.Filled;
 
         storedCustomerName = name;
         storedItemName = item;
         storedIcon = icon;
+        storedDescription = description ?? "";
 
         ApplyStateVisuals();
 
         if(customerName != null) customerName.Text = name;
-        if(itemLabel != null) itemLabel.Text = BuildItemLabel(item, price);
+        if(itemLabel != null) itemLabel.Text = BuildItemLabel(item, orderPrice);
         if(itemIcon != null && icon != null) itemIcon.SetImage(icon);
+        if(customerDescription != null) customerDescription.Text = storedDescription;
 
-        this.price = price;
-        if(customerDescription != null) customerDescription.Text = description ?? "";
+        this.price = orderPrice;
 
         RefreshButtonStates();
     }
@@ -136,26 +133,14 @@ public class OrderList : MonoBehaviour
 
         storedCustomerName = "";
         storedItemName = "";
+        storedDescription = "";
         storedIcon = null;
-        itemData = null;
         price = 0;
         nextSpawnUnix = spawnUnix;
         debugNextSpawnUnix = spawnUnix;
 
         ApplyStateVisuals();
         UpdateCountdownText();
-    }
-
-    public void SetOrderData(ItemData data, OrderBoard board){
-        itemData = data;
-        orderBoard = board;
-
-        if(itemData != null && string.IsNullOrEmpty(storedItemName)){
-            storedItemName = itemData.itemName;
-            if(itemLabel != null) itemLabel.Text = BuildItemLabel(storedItemName, price);
-        }
-
-        RefreshButtonStates();
     }
     #endregion
 
@@ -174,29 +159,9 @@ public class OrderList : MonoBehaviour
     #endregion
 
     #region TEXT
-    string BuildItemLabel(string item, float itemPrice){
-        int rounded = Mathf.RoundToInt(itemPrice);
-        return string.IsNullOrEmpty(item) ? $"[bicol: {rounded}]" : $"{item} [bicol: {rounded}]";
+    string BuildItemLabel(string item, int orderPrice){
+        return string.IsNullOrEmpty(item) ? $"[bicol: {orderPrice}]" : $"{item} [bicol: {orderPrice}]";
     }
-
-    void RefreshDescription(){
-        if(customerDescription == null) return;
-
-        string resolved = BuildDescription(storedItemName);
-        customerDescription.Text = resolved;
-    }
-
-    string BuildDescription(string item){
-        if(descriptionTemplates == null || descriptionTemplates.Length == 0) return "";
-
-        string template = descriptionTemplates[Random.Range(0, descriptionTemplates.Length)];
-        if(string.IsNullOrEmpty(template)) return "";
-        if(string.IsNullOrEmpty(item)) return template;
-
-        return template.Replace("{item}", item);
-    }
-
-    public string GetResolvedDescription() => customerDescription != null ? customerDescription.Text : "";
     #endregion
 
     #region BUTTONS
@@ -221,8 +186,12 @@ public class OrderList : MonoBehaviour
             Debug.LogWarning($"{name}: orderBoard reference is null when completing.");
             return;
         }
+        if(slotIndex < 0){
+            Debug.LogWarning($"{name}: slotIndex is not set.");
+            return;
+        }
 
-        orderBoard.CompleteOrder(this);
+        orderBoard.CompleteOrder(slotIndex);
     }
 
     void OnTrashClicked(){
@@ -231,15 +200,20 @@ public class OrderList : MonoBehaviour
             Debug.LogWarning($"{name}: orderBoard reference is null when discarding.");
             return;
         }
+        if(slotIndex < 0){
+            Debug.LogWarning($"{name}: slotIndex is not set.");
+            return;
+        }
 
-        orderBoard.DiscardOrder(this);
+        orderBoard.DiscardOrder(slotIndex);
     }
     #endregion
 
     public int GetPrice() => price;
     public string CustomerName => storedCustomerName;
     public string OrderName => storedItemName;
-    public string OrderDescription => customerDescription != null ? customerDescription.Text : "";
+    public string OrderDescription => storedDescription;
     public Sprite ItemIcon => storedIcon;
     public long NextSpawnUnix => nextSpawnUnix;
+    public int SlotIndex => slotIndex;
 }

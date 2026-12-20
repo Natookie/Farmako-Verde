@@ -55,6 +55,8 @@ public class ItemSlotUI : MonoBehaviour
         if(baseArea == null) baseArea = GetComponent<UIBlock2D>();
         if(itemView == null) itemView = GetComponent<ItemView>();
         if(coreButton == null) coreButton = GetComponent<CoreButton>();
+
+        if(coreButton != null) coreButton.OnRightClicked += HandleRightClicked;
     }
 
     void Start(){
@@ -93,6 +95,10 @@ public class ItemSlotUI : MonoBehaviour
 
     void OnDisable(){
         if(coreButton != null) coreButton.OnClicked -= HandleClicked;
+    }
+
+    void OnDestroy(){
+        if(coreButton != null) coreButton.OnRightClicked -= HandleRightClicked;
     }
 
     #region SETUP
@@ -135,7 +141,7 @@ public class ItemSlotUI : MonoBehaviour
             case SlotType.FlexHotbar:  showItemName = false; break;
             case SlotType.ToolHotbar:  showItemName = false; break;
             case SlotType.PetHotbar:   showItemName = false; break;
-            case SlotType.Brewing:     showItemName = false;  break;
+            case SlotType.Brewing:     showItemName = false; break;
             case SlotType.ShrineOffer: showItemName = true;  break;
             case SlotType.Ingredient:  showItemName = true;  break;
         }
@@ -229,6 +235,14 @@ public class ItemSlotUI : MonoBehaviour
             case SlotType.Ingredient:
                 break;
         }
+    }
+
+    void HandleRightClicked(){
+        if(!IsFlexHotbar) return;
+        if(InventoryDragManager.Instance != null && InventoryDragManager.Instance.HasGhost) return;
+        if(InventoryUI.Instance == null) return;
+
+        InventoryUI.Instance.RemoveHotbarSlot(this);
     }
 
     public void SetCountText(string text){

@@ -18,6 +18,8 @@ public class PlayerInteractor : MonoBehaviour
 
     [Header("REFERENCES")]
     [SerializeField] private PromptUI promptUI;
+    [SerializeField] private PlayerCombat combat;
+    [SerializeField] private PlayerMining mining;
 
     [Header("QUICK DEBUG")]
     [SerializeField, ReadOnly] private string currentProximityTarget;
@@ -35,12 +37,31 @@ public class PlayerInteractor : MonoBehaviour
     private IInteractable currentClickInteractable;
     private Collider currentClickCollider;
 
+    void Awake(){
+        if(combat == null) combat = GetComponent<PlayerCombat>();
+        if(mining == null) mining = GetComponent<PlayerMining>();
+    }
+
     void Update(){
         UpdateProximity();
         UpdateMouseHover();
 
-        if(enableMouseClick && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
-            TryInteractClicked();
+        if(Mouse.current == null) return;
+
+        bool overUI = PointerState.IsPointerOverInteractiveUI();
+        bool panelOpen = PanelManager.Instance != null && PanelManager.Instance.IsAnyPanelOpen;
+
+        bool lmbPressed = Mouse.current.leftButton.wasPressedThisFrame;
+        bool lmbHeld = Mouse.current.leftButton.isPressed;
+
+        if(lmbPressed && !overUI && !panelOpen){
+            if(TryInteractClicked()) return;
+        }
+
+        if(lmbHeld && !overUI && !panelOpen){
+            if(combat != null) combat.TryFire();
+            if(mining != null) mining.TryMine();
+        }
     }
 
     #region PROXIMITY
@@ -140,17 +161,15 @@ public class PlayerInteractor : MonoBehaviour
             currentClickInteractable.OnHoverEnter();
             currentClickTarget = currentClickCollider != null ? currentClickCollider.name : "(unknown)";
         }
-        else{
-            currentClickTarget = "";
-        }
+        else currentClickTarget = "";
     }
 
-    void TryInteractClicked(){
-        if(currentClickInteractable == null) return;
-        if(PanelManager.Instance != null && PanelManager.Instance.IsAnyPanelOpen) return;
-        if(!IsWithinRange(currentClickCollider, clickRange)) return;
+    bool TryInteractClicked(){
+        if(currentClickInteractable == null) return false;
+        if(!IsWithinRange(currentClickCollider, clickRange)) return false;
 
         currentClickInteractable.Interact();
+        return true;
     }
 
     bool IsWithinRange(Collider collider, float maxRange){

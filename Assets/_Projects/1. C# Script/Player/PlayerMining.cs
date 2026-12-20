@@ -31,18 +31,38 @@ public class PlayerMining : MonoBehaviour
     }
 
     void Update(){
-        if(!IsPickaxeActive()) return;
-
         cooldownTimer -= Time.deltaTime;
-        if(cooldownTimer > 0f) return;
+    }
 
-        if(PanelManager.Instance != null && PanelManager.Instance.IsAnyPanelOpen) return;
+    public void TryMine(){
+        if(!IsPickaxeActive()) return;
+        if(cooldownTimer > 0f) return;
 
         Vector3 dir = GetAimDirection();
         aimDirection = new Vector2(dir.x, dir.z);
 
-        if(Mouse.current.leftButton.isPressed)
-            TryMine(dir);
+        Vector3 center = transform.position + dir * miningRange;
+        hitPoint = new Vector2(center.x, center.z);
+
+        Collider[] hits = Physics.OverlapSphere(center, miningRadius);
+
+        bool didHit = false;
+        foreach(Collider hit in hits){
+            if(hit.gameObject == gameObject) continue;
+
+            IMineable target = hit.GetComponent<IMineable>();
+            if(target != null){
+                target.TakeDamage(miningDamage);
+                didHit = true;
+                break;
+            }
+        }
+
+        lastHit = didHit;
+
+        SpawnHitVfx(center, dir, didHit);
+
+        cooldownTimer = miningCooldown;
     }
 
     bool IsPickaxeActive(){
@@ -82,31 +102,6 @@ public class PlayerMining : MonoBehaviour
         }
 
         return fwd.normalized;
-    }
-
-    void TryMine(Vector3 dir){
-        Vector3 center = transform.position + dir * miningRange;
-        hitPoint = new Vector2(center.x, center.z);
-
-        Collider[] hits = Physics.OverlapSphere(center, miningRadius);
-
-        bool didHit = false;
-        foreach(Collider hit in hits){
-            if(hit.gameObject == gameObject) continue;
-
-            IMineable target = hit.GetComponent<IMineable>();
-            if(target != null){
-                target.TakeDamage(miningDamage);
-                didHit = true;
-                break;
-            }
-        }
-
-        lastHit = didHit;
-
-        SpawnHitVfx(center, dir, didHit);
-
-        cooldownTimer = miningCooldown;
     }
 
     void SpawnHitVfx(Vector3 position, Vector3 dir, bool didHit){

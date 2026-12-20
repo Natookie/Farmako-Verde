@@ -32,14 +32,17 @@ public class CoreButton : MonoBehaviour
     [SerializeField] private string hoverSfxId = "Button_Hover";
 
     [SerializeField] private UnityEvent onClick   = new UnityEvent();
+    [SerializeField] private UnityEvent onRightClick = new UnityEvent();
     [SerializeField] private UnityEvent onHover   = new UnityEvent();
     [SerializeField] private UnityEvent onUnhover = new UnityEvent();
 
     public UnityEvent OnClick   => onClick;
+    public UnityEvent OnRightClick => onRightClick;
     public UnityEvent OnHover   => onHover;
     public UnityEvent OnUnhover => onUnhover;
 
     public event Action OnClicked;
+    public event Action OnRightClicked;
     public event Action<bool> OnSelectedChanged;
 
     [System.Serializable]
@@ -211,9 +214,7 @@ public class CoreButton : MonoBehaviour
     void OnButtonClick(Gesture.OnClick evt){
         if(!_isInteractable) return;
 
-        if(playClickSfx && AudioManager.Instance != null)
-            AudioManager.Instance.PlaySFX(clickSfxId);
-
+        if(playClickSfx && AudioManager.Instance != null) AudioManager.Instance.PlaySFX(clickSfxId);
         if(animate){
             var blockColors = CurrentBlockColors;
             var textCols    = CurrentTextColors;
@@ -233,6 +234,14 @@ public class CoreButton : MonoBehaviour
 
             if(_settleRoutine != null) StopCoroutine(_settleRoutine);
             _settleRoutine = StartCoroutine(SettleAfterClick(settleDelay));
+        }
+
+        MouseState mouseState = evt.Interaction.UserData as MouseState;
+        bool isRightClick = mouseState != null && mouseState.RightPressed;
+        if(isRightClick){
+            OnRightClicked?.Invoke();
+            onRightClick?.Invoke();
+            return;
         }
 
         OnClicked?.Invoke();

@@ -10,6 +10,7 @@ public class InventoryUI : MonoBehaviour
     public static InventoryUI Instance {get; private set;}
 
     [Header("TWEAK")]
+    [SerializeField] private Transform inventoryParent;
     [SerializeField] private SlotRowList rowList;
     [SerializeField] ItemDatabase itemDatabase;
     [ReadOnly] public ItemCategory currentCategory = ItemCategory.All;
@@ -121,6 +122,27 @@ public class InventoryUI : MonoBehaviour
         RefreshActiveItems();
         UpdateHotbarUI();
         hasRenderedOnce = true;
+    }
+
+    public void RemoveHotbarSlot(ItemSlotUI slot){
+        if(slot == null) return;
+
+        if(slot.IsToolHotbar){
+            int idx = slot.SlotIndex;
+            if(idx >= 0 && idx < toolHotbar.Length) toolHotbar[idx] = null;
+        }
+        else if(slot.IsFlexHotbar){
+            int idx = slot.SlotIndex;
+            if(idx >= 0 && idx < flexHotbar.Length) flexHotbar[idx] = null;
+        }
+        else if(slot.type == SlotType.PetHotbar){
+            activePet = null;
+            activePetName = "(empty)";
+        }
+
+        RefreshActiveItems();
+        UpdateHotbarUI();
+        RefreshInUseBorders();
     }
 
     void OnDestroy(){

@@ -7,11 +7,18 @@ using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
 using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 #endif
 
+public class MouseState {
+    public bool LeftPressed;
+    public bool RightPressed;
+    public bool EitherButtonPressed => LeftPressed || RightPressed;
+}
+
 namespace NovaSamples.UIControls
 {
     /// <summary>
     /// Simple input manager example for the UI Controls sample.
     /// </summary>
+
     public class InputManager : MonoBehaviour
     {
         /// <summary>
@@ -56,6 +63,8 @@ namespace NovaSamples.UIControls
         public KeyCode RightKey = KeyCode.RightArrow;
         public KeyCode SelectKey = KeyCode.Return;
         public KeyCode DeselectKey = KeyCode.Escape;
+
+        private MouseState mouseState = new MouseState();
 
         /// <summary>
         /// The camera to use for mouse and touch input.
@@ -138,58 +147,51 @@ namespace NovaSamples.UIControls
         private const uint ScrollWheelControlID = 2;
 
 #if ENABLE_LEGACY_INPUT_MANAGER
-        private bool MousePresent => Input.mousePresent;
-        private Vector2 MousePosition => Input.mousePosition;
-        private Vector2 MouseScrollDelta => Input.mouseScrollDelta;
-        private bool LeftMouseButtonValue => Input.GetMouseButton(0);
-        private bool LeftMouseButtonUp => Input.GetMouseButtonUp(0);
+    private bool MousePresent => Input.mousePresent;
+    private Vector2 MousePosition => Input.mousePosition;
+    private Vector2 MouseScrollDelta => Input.mouseScrollDelta;
+    private bool LeftMouseButtonValue => Input.GetMouseButton(0);
+    private bool LeftMouseButtonUp => Input.GetMouseButtonUp(0);
+    private bool RightMouseButtonValue => Input.GetMouseButton(1);
 #else
-        private bool MousePresent => Mouse.current != null;
-        private Vector2 MousePosition => Mouse.current.position.ReadValue();
-        private Vector2 MouseScrollDelta => Mouse.current.scroll.ReadValue().normalized;
-        private bool LeftMouseButtonValue => Mouse.current.leftButton.isPressed;
-        private bool LeftMouseButtonUp => Mouse.current.leftButton.wasReleasedThisFrame;
+    private bool MousePresent => Mouse.current != null;
+    private Vector2 MousePosition => Mouse.current.position.ReadValue();
+    private Vector2 MouseScrollDelta => Mouse.current.scroll.ReadValue().normalized;
+    private bool LeftMouseButtonValue => Mouse.current.leftButton.isPressed;
+    private bool LeftMouseButtonUp => Mouse.current.leftButton.wasReleasedThisFrame;
+    private bool RightMouseButtonValue => Mouse.current.rightButton.isPressed;
 #endif
 
-        private void UpdateMouse()
-        {
-            if (cam == null || !mouseEnabled || !MousePresent)
-            {
-                return;
-            }
+        private void UpdateMouse(){
+            if(cam == null || !mouseEnabled || !MousePresent) return;
 
-            // Get the current world-space ray of the mouse
             Ray mouseRay = cam.ScreenPointToRay(MousePosition);
-
-            // Get the current scroll wheel delta
             Vector2 mouseScrollDelta = MouseScrollDelta;
 
-            if (mouseScrollDelta != Vector2.zero)
-            {
-                // Invert scrolling for a mouse-type experience,
-                // otherwise will scroll track-pad style.
-                if (invertScrolling)
-                {
-                    mouseScrollDelta.y *= -1f;
-                }
-
-                // Create a new Interaction.Update from the mouse ray and scroll wheel control id
+            if(mouseScrollDelta != Vector2.zero){
+                if(invertScrolling) mouseScrollDelta.y *= -1f;
                 Interaction.Update scrollInteraction = new Interaction.Update(mouseRay, ScrollWheelControlID);
-
-                // Feed the scroll update and scroll delta into Nova's Interaction APIs
                 Interaction.Scroll(scrollInteraction, mouseScrollDelta);
             }
 
-            // Create a new Interaction.Update from the mouse ray and pointer control id
-            Interaction.Update pointInteraction = new Interaction.Update(mouseRay, MousePointerControlID);
+            bool left = LeftMouseButtonValue;
+            bool right = RightMouseButtonValue;
+            bool either = left || right;
 
-            // Feed the pointer update and pressed state to Nova's Interaction APIs
-            Interaction.Point(pointInteraction, LeftMouseButtonValue);
+            if(either){
+                mouseState.LeftPressed = left;
+                mouseState.RightPressed = right;
+            }
 
-            if (LeftMouseButtonUp)
-            {
-                // If the mouse button was released this frame, fire the OnPostClick
-                // event with the hit UIBlock (or null if there wasn't one)
+            Interaction.Update pointInteraction = new Interaction.Update(mouseRay, MousePointerControlID, userData: mouseState);
+            Interaction.Point(pointInteraction, either);
+
+            if(!either){
+                mouseState.LeftPressed = false;
+                mouseState.RightPressed = false;
+            }
+
+            if(LeftMouseButtonUp){
                 Interaction.TryGetActiveReceiver(MousePointerControlID, out UIBlockHit hit);
                 OnPostClick?.Invoke(hit.UIBlock);
             }

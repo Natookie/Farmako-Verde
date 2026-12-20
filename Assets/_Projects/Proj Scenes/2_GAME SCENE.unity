@@ -16301,6 +16301,9 @@ MonoBehaviour:
   onClick:
     m_PersistentCalls:
       m_Calls: []
+  onRightClick:
+    m_PersistentCalls:
+      m_Calls: []
   onHover:
     m_PersistentCalls:
       m_Calls: []
@@ -27784,6 +27787,87 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FadeApplier
   fadeMaterialOverride: {fileID: 0}
+--- !u!1 &155968267
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 155968268}
+  - component: {fileID: 155968270}
+  - component: {fileID: 155968269}
+  m_Layer: 0
+  m_Name: Order Board Manager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &155968268
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 155968267}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1418704001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &155968269
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 155968267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 489e452fa4f46714ba1df1f68773ab97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OrderBoardUI
+  orderParent: {fileID: 376696917}
+  orderListPrefab: {fileID: 7151017623042143823, guid: b5d0d25a73232c84e93311332d9ef3ec, type: 3}
+  isPanelOpen: 0
+--- !u!114 &155968270
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 155968267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f2d10dfb6352f8499f0506333c91b66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OrderBoardManager
+  itemDatabase: {fileID: 11400000, guid: b4dfc3a9f6732004b82e45467a971c57, type: 2}
+  customerDatabase: {fileID: 11400000, guid: b4207d2d873725049801c5ae5df51eba, type: 2}
+  orderCategory: 4
+  descriptionTemplates:
+  - I would like to have {item}, please.
+  - Could you get me {item}?
+  - I'm looking for {item}.
+  - Do you happen to have {item}?
+  - One {item}, if you don't mind.
+  - I need {item} for something important.
+  maxSlots: 8
+  currentSlots: 5
+  upgradeLevel: 0
+  spawnIntervalMinutes:
+  - 3
+  - 5
+  - 10
+  minSpawnChance: 10
+  maxSpawnChance: 100
+  showDebug: 0
+  orderCount: 0
 --- !u!1 &156774798
 GameObject:
   m_ObjectHideFlags: 0
@@ -56914,7 +56998,7 @@ Transform:
   m_GameObject: {fileID: 346080672}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -62.04104, y: 0, z: 0}
+  m_LocalPosition: {x: -62.01811, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -56937,7 +57021,7 @@ MonoBehaviour:
   layout:
     Size:
       X:
-        Raw: 43.71793
+        Raw: 43.763786
         Type: 0
       Y:
         Raw: 1
@@ -58704,6 +58788,9 @@ MonoBehaviour:
   clickSfxId: Button_Click
   hoverSfxId: Button_Hover
   onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  onRightClick:
     m_PersistentCalls:
       m_Calls: []
   onHover:
@@ -64508,7 +64595,7 @@ Transform:
   m_GameObject: {fileID: 383926577}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -377.17932, z: 0}
+  m_LocalPosition: {x: 0, y: -377.63785, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -74155,7 +74242,7 @@ Transform:
   m_GameObject: {fileID: 422732616}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 755.1, y: 267.16516, z: 0}
+  m_LocalPosition: {x: 755.1, y: 267.44537, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -103999,6 +104086,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8a5d162f61b72964c80f0fcc04c99e7e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryUI
+  inventoryParent: {fileID: 0}
   rowList: {fileID: 1951161191}
   itemDatabase: {fileID: 11400000, guid: b4dfc3a9f6732004b82e45467a971c57, type: 2}
   currentCategory: 0
@@ -104229,6 +104317,9 @@ MonoBehaviour:
   clickSfxId: Button_Click
   hoverSfxId: Button_Hover
   onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  onRightClick:
     m_PersistentCalls:
       m_Calls: []
   onHover:
@@ -107326,7 +107417,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: -19}
-  m_LocalScale: {x: 0.018527867, y: 0.018527867, z: 0.018527867}
+  m_LocalScale: {x: 0.018508455, y: 0.018508455, z: 0.018508455}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1580048756}
@@ -107358,7 +107449,7 @@ MonoBehaviour:
         Raw: 1920
         Type: 0
       Y:
-        Raw: 1079.4551
+        Raw: 1080.5873
         Type: 0
       Z:
         Raw: 0
@@ -116593,7 +116684,7 @@ Transform:
   m_GameObject: {fileID: 679128981}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -687.37396, y: 193.40564, z: 0}
+  m_LocalPosition: {x: -687.37396, y: 193.91513, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -124455,7 +124546,7 @@ Transform:
   m_GameObject: {fileID: 727825333}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -62.04104, y: 0, z: 0}
+  m_LocalPosition: {x: -62.01811, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -124478,7 +124569,7 @@ MonoBehaviour:
   layout:
     Size:
       X:
-        Raw: 43.71793
+        Raw: 43.763786
         Type: 0
       Y:
         Raw: 1
@@ -128717,7 +128808,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 27.004776, y: -2.3520374}
+  m_AnchoredPosition: {x: 27.050632, y: -2.3291092}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &758848571
@@ -128841,7 +128932,7 @@ MonoBehaviour:
         Type: 0
     Position:
       X:
-        Raw: 58.71793
+        Raw: 58.763786
         Type: 0
       Y:
         Raw: 0
@@ -140478,7 +140569,7 @@ Transform:
   m_GameObject: {fileID: 822099392}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -461.45, y: 410.7548, z: 0}
+  m_LocalPosition: {x: -461.45, y: 411.26428, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -141552,7 +141643,7 @@ Transform:
   m_GameObject: {fileID: 824964394}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 628.411, y: 183.73978, z: 0}
+  m_LocalPosition: {x: 628.411, y: 184.24927, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -144238,7 +144329,7 @@ Transform:
   m_GameObject: {fileID: 837865257}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 196.73068, z: 0}
+  m_LocalPosition: {x: 0, y: 196.93703, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -168745,7 +168836,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 35.149437, y: -2.3520374}
+  m_AnchoredPosition: {x: 35.195293, y: -2.3291092}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &986567516
@@ -168869,7 +168960,7 @@ MonoBehaviour:
         Type: 0
     Position:
       X:
-        Raw: 58.71793
+        Raw: 58.763786
         Type: 0
       Y:
         Raw: 0
@@ -170131,6 +170222,9 @@ MonoBehaviour:
   clickSfxId: Button_Click
   hoverSfxId: Button_Hover
   onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  onRightClick:
     m_PersistentCalls:
       m_Calls: []
   onHover:
@@ -199418,6 +199512,9 @@ MonoBehaviour:
   onClick:
     m_PersistentCalls:
       m_Calls: []
+  onRightClick:
+    m_PersistentCalls:
+      m_Calls: []
   onHover:
     m_PersistentCalls:
       m_Calls: []
@@ -214506,6 +214603,8 @@ MonoBehaviour:
   clickRange: 3
   enableMouseClick: 1
   promptUI: {fileID: 903778382}
+  combat: {fileID: 1247917331}
+  mining: {fileID: 1247917337}
   currentProximityTarget: 
   currentClickTarget: 
 --- !u!114 &1247917334
@@ -245811,6 +245910,7 @@ Transform:
   - {fileID: 820069975}
   - {fileID: 178543008}
   - {fileID: 612798354}
+  - {fileID: 155968268}
   m_Father: {fileID: 579027590}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1418840520
@@ -246292,24 +246392,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OrderBoard
   prompt: Open order board
-  itemDatabase: {fileID: 11400000, guid: b4dfc3a9f6732004b82e45467a971c57, type: 2}
-  customerDatabase: {fileID: 11400000, guid: b4207d2d873725049801c5ae5df51eba, type: 2}
-  orderParent: {fileID: 376696917}
-  orderListPrefab: {fileID: 7151017623042143823, guid: b5d0d25a73232c84e93311332d9ef3ec, type: 3}
-  orderCategory: 4
-  maxSlots: 8
-  currentSlots: 5
-  upgradeLevel: 0
-  spawnIntervalMinutes:
-  - 3
-  - 5
-  - 10
-  minSpawnChance: 10
-  maxSpawnChance: 100
-  showDebug: 0
-  orderCount: 0
-  isSpawnRollActive: 0
-  currentSpawnRoll: 0
 --- !u!1001 &1421797152
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -265542,7 +265624,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: -19}
-  m_LocalScale: {x: 0.018527867, y: 0.018527867, z: 0.018527867}
+  m_LocalScale: {x: 0.018508455, y: 0.018508455, z: 0.018508455}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 222954647}
@@ -265604,7 +265686,7 @@ MonoBehaviour:
         Raw: 1920
         Type: 0
       Y:
-        Raw: 1079.4551
+        Raw: 1080.5873
         Type: 0
       Z:
         Raw: 0
@@ -270994,7 +271076,7 @@ Transform:
   m_GameObject: {fileID: 1540075569}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 138.01276, z: 0}
+  m_LocalPosition: {x: 0, y: 138.17325, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -271032,7 +271114,7 @@ MonoBehaviour:
         Raw: 0
         Type: 0
       Y:
-        Raw: 58.71793
+        Raw: 58.763786
         Type: 0
       Z:
         Raw: 0
@@ -293003,6 +293085,9 @@ MonoBehaviour:
   clickSfxId: Button_Click
   hoverSfxId: Button_Hover
   onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  onRightClick:
     m_PersistentCalls:
       m_Calls: []
   onHover:
@@ -389491,6 +389576,9 @@ MonoBehaviour:
   onClick:
     m_PersistentCalls:
       m_Calls: []
+  onRightClick:
+    m_PersistentCalls:
+      m_Calls: []
   onHover:
     m_PersistentCalls:
       m_Calls: []
@@ -389615,6 +389703,9 @@ MonoBehaviour:
   clickSfxId: Button_Click
   hoverSfxId: Button_Hover
   onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  onRightClick:
     m_PersistentCalls:
       m_Calls: []
   onHover:
@@ -389743,6 +389834,9 @@ MonoBehaviour:
   onClick:
     m_PersistentCalls:
       m_Calls: []
+  onRightClick:
+    m_PersistentCalls:
+      m_Calls: []
   onHover:
     m_PersistentCalls:
       m_Calls: []
@@ -389869,6 +389963,9 @@ MonoBehaviour:
   onClick:
     m_PersistentCalls:
       m_Calls: []
+  onRightClick:
+    m_PersistentCalls:
+      m_Calls: []
   onHover:
     m_PersistentCalls:
       m_Calls: []
@@ -389993,6 +390090,9 @@ MonoBehaviour:
   clickSfxId: Button_Click
   hoverSfxId: Button_Hover
   onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  onRightClick:
     m_PersistentCalls:
       m_Calls: []
   onHover:
@@ -391321,6 +391421,9 @@ MonoBehaviour:
   onClick:
     m_PersistentCalls:
       m_Calls: []
+  onRightClick:
+    m_PersistentCalls:
+      m_Calls: []
   onHover:
     m_PersistentCalls:
       m_Calls: []
@@ -392634,6 +392737,9 @@ MonoBehaviour:
   clickSfxId: Button_Click
   hoverSfxId: Button_Hover
   onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  onRightClick:
     m_PersistentCalls:
       m_Calls: []
   onHover:
@@ -394259,6 +394365,9 @@ MonoBehaviour:
   clickSfxId: Button_Click
   hoverSfxId: Button_Hover
   onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  onRightClick:
     m_PersistentCalls:
       m_Calls: []
   onHover:
@@ -397473,6 +397582,9 @@ MonoBehaviour:
   clickSfxId: Button_Click
   hoverSfxId: Button_Hover
   onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  onRightClick:
     m_PersistentCalls:
       m_Calls: []
   onHover:

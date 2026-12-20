@@ -67,18 +67,12 @@ public class PlayerCombat : MonoBehaviour, IDamageable
     void Update(){
         TickRegen();
 
-        if(stats == null) return;
-        if(InventoryUI.Instance == null) return;
-
-        ItemData activeTool = InventoryUI.Instance.GetActiveToolItem();
-        if(activeTool == null || activeTool.toolType != ToolType.Staff) return;
-
         fireCooldownTimer -= Time.deltaTime;
+
+        if(stats == null) return;
         if(isDead) return;
-        if(PanelManager.Instance != null && PanelManager.Instance.IsAnyPanelOpen) return;
 
         HandleAim();
-        HandleAttack();
     }
 
     void TickRegen(){
@@ -138,9 +132,15 @@ public class PlayerCombat : MonoBehaviour, IDamageable
         aimDirection = new Vector2(camForward.x, camForward.z).normalized;
     }
 
-    void HandleAttack(){
-        if(!Mouse.current.leftButton.isPressed) return;
+    public void TryFire(){
+        if(stats == null) return;
+        if(isDead) return;
         if(fireCooldownTimer > 0f) return;
+
+        if(InventoryUI.Instance == null) return;
+
+        ItemData activeTool = InventoryUI.Instance.GetActiveToolItem();
+        if(activeTool == null || activeTool.toolType != ToolType.Staff) return;
 
         Fire();
     }
