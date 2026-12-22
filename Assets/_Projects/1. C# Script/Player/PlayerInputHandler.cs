@@ -19,6 +19,8 @@ public class PlayerInputHandler : MonoBehaviour
     [ReadOnly] public int flexSlotPressed = -1;
 
     void Update(){
+        if(IsAnyPanelOpen()) return;
+
         if(Keyboard.current.jKey.wasPressedThisFrame) RegionManager.Instance.GotoRegion("village");
         if(Keyboard.current.kKey.wasPressedThisFrame) RegionManager.Instance.GotoRegion("house");
         if(Keyboard.current.lKey.wasPressedThisFrame) RegionManager.Instance.GotoRegion("cave");
@@ -36,21 +38,24 @@ public class PlayerInputHandler : MonoBehaviour
         toolIndexPressed = -1;
         flexSlotPressed = -1;
 
+        escapePressed = Keyboard.current.escapeKey.wasPressedThisFrame;
+
+        if(IsAnyFocused()) return;
+
         interactPressed = Keyboard.current.eKey.wasPressedThisFrame;
         inventoryPressed = Keyboard.current.bKey.wasPressedThisFrame;
-        escapePressed = Keyboard.current.escapeKey.wasPressedThisFrame;
+        if(IsAnyPanelOpen()){
+            movementInput = Vector2.zero;
+            return;
+        }
+
         tabPressed = Keyboard.current.tabKey.wasPressedThisFrame;
         altPressed = Keyboard.current.leftAltKey.wasPressedThisFrame || Keyboard.current.rightAltKey.wasPressedThisFrame;
 
-        if(Mouse.current != null && !PanelManager.Instance.IsAnyPanelOpen){
+        if(Mouse.current != null){
             rawScrollY = Mouse.current.scroll.ReadValue().y;
             if(rawScrollY > 0.01f) scrollDelta = -1;
             else if(rawScrollY < -0.01f) scrollDelta = 1;
-        }
-
-        if(IsInputRestricted()){
-            movementInput = Vector2.zero;
-            return;
         }
 
         movementInput = Vector2.zero;
@@ -74,5 +79,6 @@ public class PlayerInputHandler : MonoBehaviour
         if(Keyboard.current.digit0Key.wasPressedThisFrame) flexSlotPressed = 10;
     }
 
-    bool IsInputRestricted() => PanelManager.Instance != null && PanelManager.Instance.IsAnyPanelOpen;
+    bool IsAnyPanelOpen() => PanelManager.Instance != null && PanelManager.Instance.IsAnyPanelOpen;
+    bool IsAnyFocused() => CoreTextField.IsAnyFocused;
 }

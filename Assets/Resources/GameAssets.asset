@@ -24,3 +24,4 @@ MonoBehaviour:
   damageNumberPrefab: {fileID: 0}
   itemSlotPrefab: {fileID: 4927155651005328149, guid: 9ab2aac90b30e434586bf1e0e6531a87, type: 3}
   itemRowPrefab: {fileID: 1643813645134350114, guid: 100b078e96e85d54cb9e6c76883c00ae, type: 3}
+  shopRowPrefab: {fileID: 2706509387892828034, guid: acefcc44a0932cc4ca664bb8156e2e70, type: 3}

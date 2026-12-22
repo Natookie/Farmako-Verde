@@ -47,3 +47,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 83dab951f2168124b95c9dfdba26ad5b, type: 2}
   - {fileID: 11400000, guid: fd44d47a265903846b694b993cb25a96, type: 2}
   - {fileID: 11400000, guid: 3c7492abff12f6f44b567ff0d03b349c, type: 2}
+  tierTable: {fileID: 11400000, guid: c84d7475d3d02f44789a765a3f36824c, type: 2}

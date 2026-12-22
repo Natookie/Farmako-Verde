@@ -31,4 +31,5 @@ public class GameAssets : ScriptableObject
     public GameObject damageNumberPrefab;
     public GameObject itemSlotPrefab;
     public GameObject itemRowPrefab;
+    public GameObject shopRowPrefab;
 }

@@ -1226,7 +1226,7 @@ GameObject:
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
+  m_StaticEditorFlags: 2147483647
   m_IsActive: 1
 --- !u!114 &98648677
 MonoBehaviour:
@@ -1337,10 +1337,10 @@ MonoBehaviour:
         z: 0
       Rotation:
         value:
-          x: -0.13284951
-          y: 0.000000001896724
-          z: -0.13402428
-          w: 0.98203284
+          x: -0.13284954
+          y: 0.000000002845086
+          z: -0.13402426
+          w: 0.9820329
     m_MetaData:
     - Mode: 2
       Tension: 0.5
@@ -2139,7 +2139,7 @@ MonoBehaviour:
         Raw: 1920
         Type: 0
       Y:
-        Raw: 1080.55
+        Raw: 1081.4695
         Type: 0
       Z:
         Raw: 0
@@ -2388,7 +2388,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 1}
-  m_LocalScale: {x: 0.009254546, y: 0.009254546, z: 0.009254546}
+  m_LocalScale: {x: 0.009246678, y: 0.009246678, z: 0.009246678}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1673974489}
@@ -4300,7 +4300,7 @@ Transform:
   m_GameObject: {fileID: 303418163}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 859, y: -427.14752, z: 0}
+  m_LocalPosition: {x: 859, y: -427.56125, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -5286,7 +5286,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -537.8672, y: 321.8188}
+  m_AnchoredPosition: {x: -537.8672, y: 322.23254}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &432274178
@@ -5413,7 +5413,7 @@ MonoBehaviour:
         Raw: 0
         Type: 0
       Y:
-        Raw: 486.24753
+        Raw: 486.66125
         Type: 0
       Z:
         Raw: 0
@@ -12805,7 +12805,7 @@ Transform:
   m_GameObject: {fileID: 1196356632}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -164.42874, z: 0}
+  m_LocalPosition: {x: 0, y: -164.42871, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -16228,7 +16228,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3847755057238318985, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -262.71878
+      value: -263.13254
       objectReference: {fileID: 0}
     - target: {fileID: 3847755057238318985, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -19002,7 +19002,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3847755057238318985, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -94.51877
+      value: -94.932526
       objectReference: {fileID: 0}
     - target: {fileID: 3847755057238318985, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -21617,7 +21617,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1934510852}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 90eebaab98e4b44b0ba8c79821e554e1, type: 3}
   m_Name: 
@@ -22841,7 +22841,7 @@ Transform:
   m_GameObject: {fileID: 2075900729}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 724.8602, y: 455.89853, z: 0}
+  m_LocalPosition: {x: 724.8602, y: 456.31226, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -23899,7 +23899,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3847755057238318985, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 73.681244
+      value: 73.26749
       objectReference: {fileID: 0}
     - target: {fileID: 3847755057238318985, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.z

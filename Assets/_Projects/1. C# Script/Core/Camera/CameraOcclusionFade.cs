@@ -1,10 +1,9 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 
 public class CameraOcclusionFade : MonoBehaviour
 {
-    [Header("REFEREMCES")]
+    [Header("REFERENCES")]
     [SerializeField] private Camera cam;
     [SerializeField] private Transform target;
 
@@ -18,7 +17,7 @@ public class CameraOcclusionFade : MonoBehaviour
     [SerializeField, Range(0.01f, 1f)] private float fadeRadius = 0.15f;
     [SerializeField, Range(0.001f, 0.5f)] private float fadeSoftness = 0.04f;
 
-    [Header("FADE ADINMATION")]
+    [Header("FADE ANIMATION")]
     [SerializeField, Min(0.01f)] private float fadeInSpeed = 8f;
     [SerializeField, Min(0.01f)] private float fadeOutSpeed = 5f;
 
@@ -35,6 +34,8 @@ public class CameraOcclusionFade : MonoBehaviour
     }
 
     private readonly Dictionary<Renderer, FadeTarget> fadeTargets = new();
+    private readonly Dictionary<Collider, Renderer[]> rendererCache = new();
+    private readonly List<Renderer> removeList = new();
     private readonly RaycastHit[] hits = new RaycastHit[32];
 
     void Awake(){
@@ -53,8 +54,7 @@ public class CameraOcclusionFade : MonoBehaviour
         Vector3 direction = target.position - cam.transform.position;
         float distance = direction.magnitude;
 
-        if(distance <= 0.001f)
-            return;
+        if(distance <= 0.001f) return;
 
         int hitCount = Physics.SphereCastNonAlloc(
             cam.transform.position,
@@ -66,26 +66,21 @@ public class CameraOcclusionFade : MonoBehaviour
             QueryTriggerInteraction.Ignore
         );
 
-        Vector3 screenPosition =
-            cam.WorldToViewportPoint(target.position);
+        if(hitCount <= 0) return;
 
-        Vector2 playerScreenPosition = new Vector2(
-            screenPosition.x,
-            screenPosition.y
-        );
+        Vector3 screenPosition = cam.WorldToViewportPoint(target.position);
+        Vector2 playerScreenPosition = new Vector2(screenPosition.x, screenPosition.y);
 
-        for (int i = 0; i < hitCount; i++){
+        for(int i = 0; i < hitCount; i++){
             Collider hitCollider = hits[i].collider;
+            if(hitCollider == null) continue;
 
-            if(hitCollider == null)
-                continue;
+            Renderer[] renderers = GetRenderers(hitCollider);
+            if(renderers == null) continue;
 
-            Renderer[] renderers =
-                hitCollider.GetComponentsInChildren<Renderer>();
-
-            foreach(Renderer renderer in renderers){
-                if(renderer == null)
-                    continue;
+            for(int r = 0; r < renderers.Length; r++){
+                Renderer renderer = renderers[r];
+                if(renderer == null) continue;
 
                 if(!fadeTargets.TryGetValue(renderer, out FadeTarget fadeTarget)){
                     fadeTarget = new FadeTarget{
@@ -94,41 +89,31 @@ public class CameraOcclusionFade : MonoBehaviour
                         currentFade = 0f,
                         targetFade = 0f
                     };
-
                     fadeTargets.Add(renderer, fadeTarget);
                 }
 
                 fadeTarget.targetFade = fadeStrength;
 
                 renderer.GetPropertyBlock(fadeTarget.propertyBlock);
-
-                fadeTarget.propertyBlock.SetVector(
-                    PlayerScreenPosID,
-                    playerScreenPosition
-                );
-
-                fadeTarget.propertyBlock.SetFloat(
-                    RadiusID,
-                    fadeRadius
-                );
-
-                fadeTarget.propertyBlock.SetFloat(
-                    SoftnessID,
-                    fadeSoftness
-                );
-
-                fadeTarget.propertyBlock.SetFloat(
-                    FadeStrengthID,
-                    fadeTarget.currentFade
-                );
-
+                fadeTarget.propertyBlock.SetVector(PlayerScreenPosID, playerScreenPosition);
+                fadeTarget.propertyBlock.SetFloat(RadiusID, fadeRadius);
+                fadeTarget.propertyBlock.SetFloat(SoftnessID, fadeSoftness);
+                fadeTarget.propertyBlock.SetFloat(FadeStrengthID, fadeTarget.currentFade);
                 renderer.SetPropertyBlock(fadeTarget.propertyBlock);
             }
         }
     }
 
+    Renderer[] GetRenderers(Collider collider){
+        if(rendererCache.TryGetValue(collider, out Renderer[] cached)) return cached;
+
+        Renderer[] renderers = collider.GetComponentsInChildren<Renderer>();
+        rendererCache[collider] = renderers;
+        return renderers;
+    }
+
     void UpdateFadeTargets(){
-        List<Renderer> removeList = new();
+        removeList.Clear();
 
         foreach(var pair in fadeTargets){
             Renderer renderer = pair.Key;
@@ -139,9 +124,7 @@ public class CameraOcclusionFade : MonoBehaviour
                 continue;
             }
 
-            float speed = fadeTarget.targetFade > fadeTarget.currentFade
-                ? fadeInSpeed
-                : fadeOutSpeed;
+            float speed = fadeTarget.targetFade > fadeTarget.currentFade ? fadeInSpeed : fadeOutSpeed;
 
             fadeTarget.currentFade = Mathf.MoveTowards(
                 fadeTarget.currentFade,
@@ -150,30 +133,25 @@ public class CameraOcclusionFade : MonoBehaviour
             );
 
             renderer.GetPropertyBlock(fadeTarget.propertyBlock);
-
-            fadeTarget.propertyBlock.SetFloat(
-                FadeStrengthID,
-                fadeTarget.currentFade
-            );
-
+            fadeTarget.propertyBlock.SetFloat(FadeStrengthID, fadeTarget.currentFade);
             renderer.SetPropertyBlock(fadeTarget.propertyBlock);
 
-            if(fadeTarget.currentFade <= 0f &&
-                fadeTarget.targetFade <= 0f){
+            if(fadeTarget.currentFade <= 0f && fadeTarget.targetFade <= 0f){
                 renderer.SetPropertyBlock(null);
                 removeList.Add(renderer);
             }
         }
 
-        foreach(Renderer renderer in removeList) fadeTargets.Remove(renderer);
+        for(int i = 0; i < removeList.Count; i++) fadeTargets.Remove(removeList[i]);
     }
 
     void OnDisable(){
         foreach(var pair in fadeTargets){
-            if(pair.Key != null)
-                pair.Key.SetPropertyBlock(null);
+            if(pair.Key != null) pair.Key.SetPropertyBlock(null);
         }
 
         fadeTargets.Clear();
+        rendererCache.Clear();
+        removeList.Clear();
     }
 }

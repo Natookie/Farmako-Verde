@@ -17,6 +17,7 @@ MonoBehaviour:
   itemIcon: {fileID: 21300000, guid: 986502811d0f5894487817dfab072de5, type: 3}
   category: 1
   statModifier: {fileID: 0}
+  tier: 0
   toolType: 0
   cropData: {fileID: 11400000, guid: 9833f575c4fce6c4db7e6f35ec742e31, type: 2}
   brewingDuration: 0
@@ -24,7 +25,7 @@ MonoBehaviour:
   eggDropPool: {fileID: 0}
   isStackable: 1
   maxStackSize: 999
-  sellPrice: 0
+  sellPriceOverride: 1
   buyPrice: 12
   recipe: []
   itemID: astrabloomseed

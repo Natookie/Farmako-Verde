@@ -489,6 +489,11 @@ public class CoreButton : MonoBehaviour
         if(_isHovered) ApplyHoverVisual();
         else           ApplyUnhoverVisual();
     }
+
+    public void SetIconBlock(UIBlock2D block){
+        baseIconBlock = block;
+        _defaultIcon = defaultIcon != null ? defaultIcon : (block != null ? block.Sprite : null);
+    }
     #endregion
 
     #region EDITOR HELPERS

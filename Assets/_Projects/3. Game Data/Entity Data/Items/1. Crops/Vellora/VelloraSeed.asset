@@ -25,7 +25,7 @@ MonoBehaviour:
   eggDropPool: {fileID: 0}
   isStackable: 1
   maxStackSize: 999
-  sellPriceOverride: 0
+  sellPriceOverride: 3
   buyPrice: 12
   recipe: []
   itemID: velloraseed

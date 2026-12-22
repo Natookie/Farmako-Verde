@@ -8,7 +8,6 @@ public static class PointerState
 {
     private static Camera cachedUICamera;
     private static readonly List<UIBlockHit> hitBuffer = new List<UIBlockHit>(8);
-    private static readonly Dictionary<UIBlock, bool> interactableCache = new Dictionary<UIBlock, bool>();
 
     private static Camera GetUICamera(){
         if(cachedUICamera != null) return cachedUICamera;
@@ -48,18 +47,36 @@ public static class PointerState
             UIBlock block = hitBuffer[i].UIBlock;
             if(block == null) continue;
 
-            if(HasInteractable(block)) return true;
+            if(block.GetComponentInParent<Interactable>() != null) return true;
         }
 
         return false;
     }
 
-    private static bool HasInteractable(UIBlock block){
-        if(interactableCache.TryGetValue(block, out bool cached)) return cached;
+    public static bool IsPointerOverBlock(UIBlock target){
+        if(Mouse.current == null) return false;
+        if(target == null) return false;
 
-        bool has = block.GetComponentInParent<Interactable>() != null;
-        interactableCache[block] = has;
-        return has;
+        Camera cam = GetUICamera();
+        if(cam == null) return false;
+
+        Ray ray = cam.ScreenPointToRay(Mouse.current.position.ReadValue());
+
+        hitBuffer.Clear();
+        Interaction.RaycastAll(ray, hitBuffer);
+
+        for(int i = 0; i < hitBuffer.Count; i++){
+            UIBlock block = hitBuffer[i].UIBlock;
+            if(block == null) continue;
+
+            Transform t = block.transform;
+            while(t != null){
+                if(t == target.transform) return true;
+                t = t.parent;
+            }
+        }
+
+        return false;
     }
 
     public static bool TryRaycastUI(out UIBlockHit hit){
@@ -73,8 +90,5 @@ public static class PointerState
         return Interaction.Raycast(ray, out hit);
     }
 
-    public static void ResetCache(){
-        cachedUICamera = null;
-        interactableCache.Clear();
-    }
+    public static void ResetCache() => cachedUICamera = null;
 }

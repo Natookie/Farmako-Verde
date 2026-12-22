@@ -56,7 +56,10 @@ public class ItemSlotUI : MonoBehaviour
         if(itemView == null) itemView = GetComponent<ItemView>();
         if(coreButton == null) coreButton = GetComponent<CoreButton>();
 
-        if(coreButton != null) coreButton.OnRightClicked += HandleRightClicked;
+        if(coreButton != null){
+            coreButton.SetIconBlock(null);
+            coreButton.OnRightClicked += HandleRightClicked;
+        }
     }
 
     void Start(){

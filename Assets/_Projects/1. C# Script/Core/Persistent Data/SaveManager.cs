@@ -180,9 +180,12 @@ public class SaveManager : MonoBehaviour
     public bool HasSaveFile() => File.Exists(SavePath);
 
     string EncryptDecrypt(string data){
-        string result = "";
+        if(string.IsNullOrEmpty(data)) return data;
+
+        char[] chars = new char[data.Length];
         for(int i = 0; i < data.Length; i++)
-            result += (char)(data[i] ^ encryptionKey[i % encryptionKey.Length]);
-        return result;
+            chars[i] = (char)(data[i] ^ encryptionKey[i % encryptionKey.Length]);
+
+        return new string(chars);
     }
 }
