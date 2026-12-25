@@ -7,6 +7,7 @@ public class PanelManagerWindow : EditorWindow
 {
     private PanelManager panelManager;
     private Vector2 scroll;
+    private int selectedIndex = -1;
 
     [MenuItem("Window/Panel Manager")]
     public static void Open(){
@@ -66,21 +67,32 @@ public class PanelManagerWindow : EditorWindow
 
         scroll = EditorGUILayout.BeginScrollView(scroll);
 
-        foreach(PanelManager.Panel panel in panelManager.panels){
+        for(int i = 0; i < panelManager.panels.Length; i++){
+            PanelManager.Panel panel = panelManager.panels[i];
             if(panel == null || panel.panelObj == null) continue;
 
             bool isActive = panel.panelObj.activeSelf;
+            bool isSelected = (i == selectedIndex);
+
             Color prev = GUI.backgroundColor;
             if(isActive) GUI.backgroundColor = new Color(0.4f, 0.9f, 0.4f);
+            else if(isSelected) GUI.backgroundColor = new Color(0.4f, 0.6f, 0.9f);
 
             EditorGUILayout.BeginHorizontal();
 
             if(GUILayout.Button(panel.panelName, GUILayout.Height(24f))){
+                selectedIndex = i;
                 TogglePanel(panel.panelName);
             }
 
             if(GUILayout.Button(isActive ? "●" : "○", GUILayout.Width(28f), GUILayout.Height(24f))){
+                selectedIndex = i;
                 SetPanel(panel.panelName, !isActive);
+            }
+
+            if(GUILayout.Button("Ping", GUILayout.Width(40f), GUILayout.Height(24f))){
+                selectedIndex = i;
+                EditorGUIUtility.PingObject(panel.panelObj);
             }
 
             EditorGUILayout.EndHorizontal();
@@ -102,6 +114,31 @@ public class PanelManagerWindow : EditorWindow
         }
 
         EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.Space(6);
+
+        EditorGUILayout.BeginHorizontal();
+
+        if(GUILayout.Button("Ping Selected", GUILayout.Height(24f))){
+            PingSelected();
+        }
+
+        if(GUILayout.Button("Clear Selection", GUILayout.Height(24f))){
+            selectedIndex = -1;
+            Repaint();
+        }
+
+        EditorGUILayout.EndHorizontal();
+    }
+
+    void PingSelected(){
+        if(panelManager == null) return;
+        if(selectedIndex < 0 || selectedIndex >= panelManager.panels.Length) return;
+
+        PanelManager.Panel p = panelManager.panels[selectedIndex];
+        if(p == null || p.panelObj == null) return;
+
+        EditorGUIUtility.PingObject(p.panelObj);
     }
 
     void TogglePanel(string panelName){
@@ -115,7 +152,9 @@ public class PanelManagerWindow : EditorWindow
         foreach(PanelManager.Panel p in panelManager.panels){
             if(p == null || p.panelObj == null) continue;
             if(string.Equals(p.panelName, panelName, System.StringComparison.OrdinalIgnoreCase)){
-                p.panelObj.SetActive(!p.panelObj.activeSelf);
+                bool target = !p.panelObj.activeSelf;
+                if(target) DisableOthersInEditMode(p);
+                p.panelObj.SetActive(target);
                 break;
             }
         }
@@ -134,11 +173,20 @@ public class PanelManagerWindow : EditorWindow
         foreach(PanelManager.Panel p in panelManager.panels){
             if(p == null || p.panelObj == null) continue;
             if(string.Equals(p.panelName, panelName, System.StringComparison.OrdinalIgnoreCase)){
+                if(active) DisableOthersInEditMode(p);
                 p.panelObj.SetActive(active);
                 break;
             }
         }
         MarkSceneDirty();
+    }
+
+    void DisableOthersInEditMode(PanelManager.Panel keep){
+        foreach(PanelManager.Panel p in panelManager.panels){
+            if(p == null || p.panelObj == null) continue;
+            if(p == keep) continue;
+            if(p.panelObj.activeSelf) p.panelObj.SetActive(false);
+        }
     }
 
     void DisableAll(){

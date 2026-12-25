@@ -361,10 +361,10 @@ MonoBehaviour:
   layout:
     Size:
       X:
-        Raw: 362.5
+        Raw: 352.91357
         Type: 0
       Y:
-        Raw: 106.25
+        Raw: 118.20001
         Type: 0
       Z:
         Raw: 0
@@ -603,7 +603,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd0e5f112b0a05b43b4ba50233a47743, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Nova::Nova.Interactable
-  ObstructDrags: 0
+  ObstructDrags: 1
   DragThreshold: 1
   LowAccuracyDragThreshold: 30
   ClickBehavior: 0
@@ -671,6 +671,9 @@ MonoBehaviour:
   clickSfxId: Button_Click
   hoverSfxId: Button_Hover
   onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  onRightClick:
     m_PersistentCalls:
       m_Calls: []
   onHover:
@@ -924,7 +927,7 @@ MonoBehaviour:
         Type: 0
     Position:
       X:
-        Raw: 93.20001
+        Raw: 25
         Type: 0
       Y:
         Raw: 0

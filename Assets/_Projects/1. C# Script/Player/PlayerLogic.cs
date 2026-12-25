@@ -29,6 +29,9 @@ public class PlayerLogic : MonoBehaviour
 
     void Update(){
         input.Poll();
+
+        bool panelWasOpen = PanelManager.Instance != null && PanelManager.Instance.IsAnyPanelOpen;
+
         HandlePanels();
         HandleHotbar();
         HandleCameraControl();
@@ -41,7 +44,7 @@ public class PlayerLogic : MonoBehaviour
             movement.TryStartDash(GetDashDirection());
         }
 
-        if(input.interactPressed) interactor.TryInteract();
+        if(input.interactPressed && !panelWasOpen) interactor.TryInteract();
 
         if(movement.IsSprinting) stamina.DrainSprint(Time.deltaTime);
         else stamina.TickRegen(Time.deltaTime);
@@ -53,6 +56,7 @@ public class PlayerLogic : MonoBehaviour
 
     void HandlePanels(){
         if(input.escapePressed) PanelManager.Instance.CloseCurrentPanel();
+        if(input.interactPressed) PanelManager.Instance.CloseCurrentPanel();
         if(input.inventoryPressed) PanelManager.Instance.ToggleInventory();
     }
 

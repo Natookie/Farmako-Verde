@@ -7,6 +7,7 @@ public class ShopUI : MonoBehaviour
     public static ShopUI Instance { get; private set; }
 
     public enum ShopTabMode { Buy, Sell }
+
     [System.Serializable]
     public class ShopTab
     {
@@ -19,6 +20,7 @@ public class ShopUI : MonoBehaviour
     [Header("REFERENCES")]
     [SerializeField] private ShopTab[] tabs;
     [SerializeField] private ItemDatabase itemDatabase;
+    [SerializeField] private CoreSearchField searchField;
 
     [Header("QUICK DEBUG")]
     [SerializeField, ReadOnly] private string shopName;
@@ -26,6 +28,7 @@ public class ShopUI : MonoBehaviour
 
     private ShopConfig currentConfig;
     private InventoryManager IM;
+    private readonly Dictionary<string, int> savedQty = new Dictionary<string, int>();
 
     public ShopTab[] Tabs => tabs;
     public int ActiveTabIndex => activeTabIndex;
@@ -47,6 +50,7 @@ public class ShopUI : MonoBehaviour
             tabs[i].button.OnClick.AddListener(() => SelectTab(captured));
         }
 
+        if(searchField != null) searchField.OnQueryChanged += HandleSearchChanged;
         if(PanelManager.Instance != null) PanelManager.Instance.OnPanelToggled += HandlePanelToggled;
     }
 
@@ -56,6 +60,7 @@ public class ShopUI : MonoBehaviour
             tabs[i].button.OnClick.RemoveAllListeners();
         }
 
+        if(searchField != null) searchField.OnQueryChanged -= HandleSearchChanged;
         if(PanelManager.Instance != null) PanelManager.Instance.OnPanelToggled -= HandlePanelToggled;
     }
 
@@ -64,8 +69,15 @@ public class ShopUI : MonoBehaviour
 
         if(!isOpen){
             currentConfig = null;
+            savedQty.Clear();
             ClearAllLists();
         }
+    }
+
+    void HandleSearchChanged(string query){
+        if(currentConfig == null) return;
+        SnapshotActiveQuantities();
+        PopulateAll();
     }
 
     public void Open(ShopConfig config){
@@ -73,18 +85,22 @@ public class ShopUI : MonoBehaviour
 
         currentConfig = config;
         shopName = config.shopName;
+        savedQty.Clear();
 
+        if(searchField != null) searchField.Clear(notify: false);
         if(PanelManager.Instance != null) PanelManager.Instance.ShowPanel("Shop");
 
-        int buyIndex = FindTabIndex(ShopTabMode.Buy);
-        SelectTab(buyIndex >= 0 ? buyIndex : 0);
         PopulateAll();
-    }
 
-    int FindTabIndex(ShopTabMode mode){
-        for(int i = 0; i < tabs.Length; i++)
-            if(tabs[i].mode == mode) return i;
-        return -1;
+        int defaultIndex = 0;
+        for(int i = 0; i < tabs.Length; i++){
+            if(tabs[i].rowList != null && tabs[i].rowList.Rows.Count > 0){
+                defaultIndex = i;
+                break;
+            }
+        }
+
+        SelectTab(defaultIndex);
     }
 
     public void SelectTab(int index){
@@ -100,8 +116,39 @@ public class ShopUI : MonoBehaviour
         }
     }
 
+    int FindTabIndex(ShopTabMode mode){
+        for(int i = 0; i < tabs.Length; i++)
+            if(tabs[i].mode == mode) return i;
+        return -1;
+    }
+
+    ShopRowList FindList(ShopTabMode mode){
+        int index = FindTabIndex(mode);
+        if(index < 0) return null;
+        return tabs[index].rowList;
+    }
+
+    void SnapshotActiveQuantities(){
+        for(int i = 0; i < tabs.Length; i++){
+            ShopRowList list = tabs[i].rowList;
+            if(list == null) continue;
+
+            IReadOnlyList<ShopRowUI> rows = list.Rows;
+            for(int r = 0; r < rows.Count; r++){
+                ShopRowUI row = rows[r];
+                if(row == null || row.ItemData == null) continue;
+                savedQty[row.ItemData.itemName] = row.Quantity;
+            }
+        }
+    }
+
+    int GetSavedQty(string itemName){
+        return savedQty.TryGetValue(itemName, out int q) ? q : 1;
+    }
+
     void PopulateAll(){
         for(int i = 0; i < tabs.Length; i++) PopulateTab(i);
+        RefreshTabInteractable();
     }
 
     void PopulateTab(int index){
@@ -111,7 +158,7 @@ public class ShopUI : MonoBehaviour
         if(tab == null || tab.rowList == null) return;
 
         if(tab.mode == ShopTabMode.Buy) PopulateBuy(tab.rowList);
-        else if(tab.mode == ShopTabMode.Sell) PopulateSell(tab.rowList);
+        else PopulateSell(tab.rowList);
     }
 
     void PopulateBuy(ShopRowList rowList){
@@ -125,6 +172,7 @@ public class ShopUI : MonoBehaviour
             if(item == null) continue;
             if(item.buyPrice <= 0) continue;
             if(item.tier > currentConfig.maxTier) continue;
+            if(searchField != null && !searchField.Matches(item.itemName)) continue;
             valid.Add(item);
         }
 
@@ -137,7 +185,8 @@ public class ShopUI : MonoBehaviour
                 ? Mathf.Max(1, GameManager.Instance.bicol / item.buyPrice)
                 : 1;
 
-            row.Setup(item, item.buyPrice, affordable);
+            row.Setup(item, item.buyPrice, affordable, false);
+            row.SetQty(Mathf.Min(GetSavedQty(item.itemName), row.MaxQty));
         });
     }
 
@@ -153,6 +202,7 @@ public class ShopUI : MonoBehaviour
             if(item == null) continue;
             if(item.tier > currentConfig.maxTier) continue;
             if(item.GetSellPrice(itemDatabase.TierTable) <= 0) continue;
+            if(searchField != null && !searchField.Matches(item.itemName)) continue;
             valid.Add(data);
         }
 
@@ -164,7 +214,8 @@ public class ShopUI : MonoBehaviour
             ItemData item = IM.GetItemData(data.itemName);
             int price = item.GetSellPrice(itemDatabase.TierTable);
 
-            row.Setup(item, price, data.quantity);
+            row.Setup(item, price, data.quantity, true);
+            row.SetQty(Mathf.Min(GetSavedQty(item.itemName), row.MaxQty));
         });
     }
 
@@ -173,21 +224,104 @@ public class ShopUI : MonoBehaviour
         if(GameManager.Instance == null || IM == null) return;
         if(GameManager.Instance.bicol < row.TotalPrice) return;
 
-        GameManager.Instance.AddBicol(-row.TotalPrice);
-        IM.AddItem(row.ItemData.itemName, row.Quantity);
+        string itemName = row.ItemData.itemName;
+        int quantity = row.Quantity;
 
-        PopulateAll();
+        GameManager.Instance.AddBicol(-row.TotalPrice);
+        IM.AddItem(itemName, quantity);
+
+        SnapshotActiveQuantities();
+        savedQty.Remove(itemName);
+
+        RefreshBuyCaps();
+        RefreshSellCapFor(itemName);
+
+        if(!SellListHasItem(itemName)) RepopulateSellOnly();
+
+        RefreshTabInteractable();
     }
 
     void ConfirmSellRow(ShopRowUI row){
         if(row == null || row.ItemData == null) return;
         if(GameManager.Instance == null || IM == null) return;
-        if(IM.GetItemQuantity(row.ItemData.itemName) < row.Quantity) return;
 
-        IM.RemoveItem(row.ItemData.itemName, row.Quantity);
-        GameManager.Instance.AddBicol(row.TotalPrice);
+        string itemName = row.ItemData.itemName;
+        int quantity = row.Quantity;
+        int payout = row.TotalPrice;
 
-        PopulateAll();
+        if(IM.GetItemQuantity(itemName) < quantity) return;
+
+        IM.RemoveItem(itemName, quantity);
+        GameManager.Instance.AddBicol(payout);
+
+        SnapshotActiveQuantities();
+        savedQty.Remove(itemName);
+
+        RefreshBuyCaps();
+        RefreshSellCapFor(itemName);
+
+        if(IM.GetItemQuantity(itemName) <= 0) RepopulateSellOnly();
+
+        RefreshTabInteractable();
+    }
+
+    bool SellListHasItem(string itemName){
+        ShopRowList list = FindList(ShopTabMode.Sell);
+        if(list == null) return false;
+
+        IReadOnlyList<ShopRowUI> rows = list.Rows;
+        for(int i = 0; i < rows.Count; i++){
+            ShopRowUI row = rows[i];
+            if(row == null || row.ItemData == null) continue;
+            if(row.ItemData.itemName == itemName) return true;
+        }
+        return false;
+    }
+
+    void RefreshBuyCaps(){
+        ShopRowList list = FindList(ShopTabMode.Buy);
+        if(list == null) return;
+
+        IReadOnlyList<ShopRowUI> rows = list.Rows;
+        for(int i = 0; i < rows.Count; i++){
+            ShopRowUI row = rows[i];
+            if(row == null || row.ItemData == null) continue;
+
+            int affordable = GameManager.Instance != null && row.ItemData.buyPrice > 0
+                ? Mathf.Max(1, GameManager.Instance.bicol / row.ItemData.buyPrice)
+                : 1;
+
+            row.SetMaxQty(affordable);
+        }
+    }
+
+    void RefreshSellCapFor(string itemName){
+        ShopRowList list = FindList(ShopTabMode.Sell);
+        if(list == null || IM == null) return;
+
+        IReadOnlyList<ShopRowUI> rows = list.Rows;
+        for(int i = 0; i < rows.Count; i++){
+            ShopRowUI row = rows[i];
+            if(row == null || row.ItemData == null) continue;
+            if(row.ItemData.itemName != itemName) continue;
+
+            row.SetMaxQty(IM.GetItemQuantity(itemName));
+            break;
+        }
+    }
+
+    void RepopulateSellOnly(){
+        ShopRowList list = FindList(ShopTabMode.Sell);
+        if(list == null) return;
+        PopulateSell(list);
+    }
+
+    void RefreshTabInteractable(){
+        for(int i = 0; i < tabs.Length; i++){
+            if(tabs[i].button == null) continue;
+            bool hasItems = tabs[i].rowList != null && tabs[i].rowList.Rows.Count > 0;
+            tabs[i].button.SetInteractable(hasItems);
+        }
     }
 
     void ClearAllLists(){

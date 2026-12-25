@@ -980,10 +980,10 @@ MonoBehaviour:
   decrementButton: {fileID: 127090635771655801}
   incrementButton: {fileID: 5966449542468910915}
   confirmButton: {fileID: 4025013156774059704}
-  itemName: 
-  unitPrice: 0
-  maxQty: 0
-  qty: 1
+  buyLabel: Buy
+  sellLabel: Sell
+  holdInitialDelay: 0.4
+  holdRepeatRate: 0.1
 --- !u!1 &5544916560374744944
 GameObject:
   m_ObjectHideFlags: 0
@@ -1350,7 +1350,7 @@ MonoBehaviour:
         Type: 0
     Position:
       X:
-        Raw: 152.54826
+        Raw: 432.54825
         Type: 0
       Y:
         Raw: 0
@@ -2265,6 +2265,10 @@ PrefabInstance:
       propertyPath: m_LocalPosition.x
       value: -27.5
       objectReference: {fileID: 0}
+    - target: {fileID: 1394229930078746329, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
+      propertyPath: draggable.Y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1627235615128992672, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_text
       value: +
@@ -2385,6 +2389,10 @@ PrefabInstance:
     - target: {fileID: 902956858040597131, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.x
       value: -27.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1394229930078746329, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
+      propertyPath: draggable.Y
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1627235615128992672, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_text
@@ -2562,7 +2570,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 51898014545132593, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: layout.Size.X.Raw
-      value: 193.0573
+      value: 191.32292
       objectReference: {fileID: 0}
     - target: {fileID: 51898014545132593, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: layout.Size.Y.Raw
@@ -2578,15 +2586,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 51898014545132593, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: layout.Position.X.Raw
-      value: 152.67827
+      value: 432.67825
       objectReference: {fileID: 0}
     - target: {fileID: 902956858040597131, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -41.02865
+      value: -40.16146
       objectReference: {fileID: 0}
     - target: {fileID: 1627235615128992672, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_text
-      value: Sell
+      value: Buy
       objectReference: {fileID: 0}
     - target: {fileID: 1627235615128992672, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_fontSize
@@ -2626,7 +2634,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3847755057238318985, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 529.2069
+      value: 528.3397
       objectReference: {fileID: 0}
     - target: {fileID: 3847755057238318985, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.y
@@ -2664,13 +2672,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5076587230515230459, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
+      propertyPath: defaultIcon
+      value: 
+      objectReference: {fileID: 21300000, guid: 670f26f7b8b29ba449e09612b11fc502, type: 3}
+    - target: {fileID: 5880501175637644147, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
+      propertyPath: sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 670f26f7b8b29ba449e09612b11fc502, type: 3}
     - target: {fileID: 5880501175637644147, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: layout.Size.X.Raw
       value: 61
       objectReference: {fileID: 0}
     - target: {fileID: 8108056401436542220, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: layout.Size.X.Raw
-      value: 57.057293
+      value: 55.322918
       objectReference: {fileID: 0}
     - target: {fileID: 8108056401436542220, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: layout.Size.Y.Raw

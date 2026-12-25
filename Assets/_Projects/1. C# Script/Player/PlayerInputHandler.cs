@@ -44,6 +44,7 @@ public class PlayerInputHandler : MonoBehaviour
 
         interactPressed = Keyboard.current.eKey.wasPressedThisFrame;
         inventoryPressed = Keyboard.current.bKey.wasPressedThisFrame;
+
         if(IsAnyPanelOpen()){
             movementInput = Vector2.zero;
             return;

@@ -15,6 +15,10 @@ public class PanelManager : MonoBehaviour
     [Header("LIST OF PANELS")]
     public Panel[] panels;
 
+    [Header("HUD / OVERLAY")]
+    public GameObject hudUI;
+    public GameObject blurOverlay;
+
     [Header("QUICK DEBUG")]
     [ReadOnly] public string currentPanelName;
     public bool IsAnyPanelOpen { get; private set; }
@@ -36,8 +40,30 @@ public class PanelManager : MonoBehaviour
                 panelDictionary[panel.panelName] = panel.panelObj;
     }
 
-    void Start() => HideAllPanels();
-    void Update() => UpdatePanelState();
+    void Start(){
+        HideAllPanels();
+        UpdatePanelState();
+        UpdateHudAndOverlay();
+    }
+
+    void Update(){
+        UpdatePanelState();
+        UpdateHudAndOverlay();
+    }
+
+    void UpdateHudAndOverlay(){
+        if(hudUI != null && hudUI.activeSelf == IsAnyPanelOpen) hudUI.SetActive(!IsAnyPanelOpen);
+
+        if(blurOverlay == null) return;
+        if(blurOverlay.activeSelf == IsAnyPanelOpen) return;
+
+        if(IsAnyPanelOpen) blurOverlay.SetActive(true);
+        else{
+            PanelAnimator overlayAnimator = blurOverlay.GetComponent<PanelAnimator>();
+            if(overlayAnimator != null) overlayAnimator.CloseAndDisable();
+            else blurOverlay.SetActive(false);
+        }
+    }
 
     void UpdatePanelState(){
         bool anyOpen = false;
