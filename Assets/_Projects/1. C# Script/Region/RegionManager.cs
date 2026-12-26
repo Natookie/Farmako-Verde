@@ -1,12 +1,21 @@
 using UnityEngine;
 using NaughtyAttributes;
 using System;
+using System.Collections.Generic;
 
 [Serializable]
 public class RegionData
 {
     public GameObject region;
     public Transform spawnPoint;
+
+    [Header("CAMERA")]
+    public bool resetCameraOnEnter = true;
+    public bool freezeOrbit = false;
+    public Vector3 targetOffset = Vector3.zero;
+
+    [Header("REGION OBJECTS")]
+    public GameObject[] objectsToEnableInRegion;
 
     public string Name => region != null ? region.name : string.Empty;
 }
@@ -20,12 +29,22 @@ public class RegionManager : MonoBehaviour
 
     public string CurrentRegion { get; private set; }
 
+    private bool pendingCameraReset;
+    private bool pendingFreeze;
+    private Vector3 pendingTargetOffset;
+    private int pendingResetFrames;
+
     void Awake(){
         if(Instance == null) Instance = this;
         else{
             Destroy(gameObject);
             return;
         }
+    }
+
+    void Start(){
+        for(int i = 0; i < regions.Length; i++) SetRegionObjects(regions[i], false);
+        Goto_Village();
     }
 
     public void GotoRegion(string dest){
@@ -43,6 +62,9 @@ public class RegionManager : MonoBehaviour
                     else GameManager.Instance.ResetPlayerPos();
                 }
 
+                QueueRegionCamera(entry);
+                SetRegionObjects(entry, true);
+
                 switch(dest){
                     case "cave":
                         if(!wasActive){
@@ -50,14 +72,58 @@ public class RegionManager : MonoBehaviour
                             if(FloorManager.Instance != null) FloorManager.Instance.ResetRun();
                         }
                         FloorManager.Instance.GenerateFloor();
+                        if(QuestManager.Instance != null) QuestManager.Instance.CompleteQuest("m_cave");
                         break;
-                    case "village": VillageManager.Instance.HandleVillage(); break;
-                    case "house": HouseManager.Instance.HandleHouse(); break;
                 }
 
                 continue;
             }
             entry.region.SetActive(false);
+            SetRegionObjects(entry, false);
+        }
+    }
+
+    void QueueRegionCamera(RegionData entry){
+        if(!entry.resetCameraOnEnter){
+            pendingCameraReset = false;
+            pendingResetFrames = 0;
+            return;
+        }
+
+        pendingCameraReset = true;
+        pendingFreeze = entry.freezeOrbit;
+        pendingTargetOffset = entry.targetOffset;
+        pendingResetFrames = 3;
+    }
+
+    void LateUpdate(){
+        if(!pendingCameraReset) return;
+
+        CameraController cam = CameraController.Instance;
+        if(cam == null || cam.OrbitalCamera == null){
+            pendingCameraReset = false;
+            pendingResetFrames = 0;
+            return;
+        }
+
+        cam.SetTargetOffsetInstant(pendingTargetOffset);
+        cam.OrbitalCamera.ResetToDefault();
+        cam.OrbitalCamera.SetOrbitFrozen(pendingFreeze);
+
+        pendingResetFrames--;
+        if(pendingResetFrames <= 0){
+            pendingCameraReset = false;
+            pendingResetFrames = 0;
+        }
+    }
+
+    void SetRegionObjects(RegionData entry, bool active){
+        if(entry == null || entry.objectsToEnableInRegion == null) return;
+
+        for(int i = 0; i < entry.objectsToEnableInRegion.Length; i++){
+            GameObject go = entry.objectsToEnableInRegion[i];
+            if(go == null) continue;
+            if(go.activeSelf != active) go.SetActive(active);
         }
     }
 

@@ -42,6 +42,7 @@ public class ItemSlotUI : MonoBehaviour
     public ItemData ItemData => itemData;
     public UIBlock2D BaseArea => baseArea;
     public TextBlock QtyTextBlock => qtyTextBlock;
+    public bool ShowItemName => showItemName;
 
     public int ShrineIndex => shrineIndex;
     public int SlotIndex => slotIndex;
@@ -88,7 +89,11 @@ public class ItemSlotUI : MonoBehaviour
     }
 
     void OnEnable(){
-        if(coreButton != null) coreButton.OnClicked += HandleClicked;
+        if(coreButton != null){
+            coreButton.OnClicked += HandleClicked;
+            coreButton.OnHover.AddListener(HandleHoverEnter);
+            coreButton.OnUnhover.AddListener(HandleHoverExit);
+        }
 
         if(needsVisualRefresh){
             ApplyVisuals();
@@ -97,7 +102,14 @@ public class ItemSlotUI : MonoBehaviour
     }
 
     void OnDisable(){
-        if(coreButton != null) coreButton.OnClicked -= HandleClicked;
+        if(coreButton != null){
+            coreButton.OnClicked -= HandleClicked;
+            coreButton.OnHover.RemoveListener(HandleHoverEnter);
+            coreButton.OnUnhover.RemoveListener(HandleHoverExit);
+        }
+
+        if(ItemTooltipUI.Instance != null && ItemTooltipUI.Instance.IsVisible)
+            ItemTooltipUI.Instance.Hide();
     }
 
     void OnDestroy(){
@@ -202,6 +214,17 @@ public class ItemSlotUI : MonoBehaviour
     public void SetCountVisibility(CountVisibility visibility){
         countVisibility = visibility;
         if(Application.isPlaying) TryApplyVisuals();
+    }
+
+    void HandleHoverEnter(){
+        if(showItemName) return;
+        if(itemData == null) return;
+        if(ItemTooltipUI.Instance == null) return;
+        ItemTooltipUI.Instance.Show(itemData.itemName);
+    }
+
+    void HandleHoverExit(){
+        if(ItemTooltipUI.Instance != null) ItemTooltipUI.Instance.Hide();
     }
 
     Color GetCategoryColor(ItemCategory category){

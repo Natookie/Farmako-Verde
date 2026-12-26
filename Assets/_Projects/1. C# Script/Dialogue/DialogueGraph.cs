@@ -4,6 +4,9 @@ using XNode;
 [CreateAssetMenu(fileName = "Dialogue Graph", menuName = "Dialogue/Graph")]
 public class DialogueGraph : NodeGraph
 {
+    [Header("ON END")]
+    public DialogueAction onEndAction;
+
     public DialogueNode GetStartNode(){
         DialogueNode fallback = null;
 

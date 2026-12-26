@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3855248d7c1925c49ac83aaa95c3269e, type: 3}
   m_Name: Player Identity
   m_EditorClassIdentifier: Assembly-CSharp::PlayerIdentity
-  name: Fajar
+  playerName: Natanael
   currentEXP: 0
   currentLevel: 0

@@ -12,6 +12,9 @@ public class DialogueNode : Node
     [Header("TEXT")]
     [TextArea(3, 5)] public string dialogueText;
 
+    [Header("ON END")]
+    public DialogueAction onEndAction;
+
     [Input] public DialogueNode incoming;
     [Output] public DialogueNode nextNode;
     [Output(dynamicPortList = true)] public List<DialogueChoice> choices = new List<DialogueChoice>();

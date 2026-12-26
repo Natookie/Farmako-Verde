@@ -32,20 +32,17 @@ public class SaveManager : MonoBehaviour
     public void SaveGame(){
         SaveData data = new SaveData();
 
-        //Game Manager
         if(GameManager.Instance != null){
             data.bicol = GameManager.Instance.bicol;
             data.playerPosition = GameManager.Instance.Player.transform.position;
             data.region = GameManager.Instance.region;
         }
 
-        //Order Board
         if(OrderBoardManager.Instance != null){
             data.orderBoardUpgradeLevel = OrderBoardManager.Instance.UpgradeLevel;
             data.orderSlots = OrderBoardManager.Instance.GetSlotsForSave();
         }
 
-        //Inventory + Hotbar
         if(InventoryManager.Instance != null){
             data.inventoryItems = InventoryManager.Instance.GetInventoryForSave();
             data.lastSaveTime = System.DateTime.Now.ToString();
@@ -61,13 +58,11 @@ public class SaveManager : MonoBehaviour
             );
         }
 
-        //Floor
         if(FloorManager.Instance != null){
             data.currentDepth = FloorManager.Instance.CurrentDepth;
             data.currentSeed = FloorManager.Instance.CurrentSeed;
         }
 
-        //Brewing
         if(BrewingManager.Instance != null){
             data.brewing = BrewingManager.Instance.GetSaveData();
             data.brewing.isBrewing = BrewingManager.Instance.isBrewing;
@@ -78,12 +73,15 @@ public class SaveManager : MonoBehaviour
             data.brewing.missedHits = BrewingManager.Instance.missedHits;
         }
 
-        //Dialogue
         data.dialogueFlags = DialogueFlags.Snapshot();
 
-        //Farm
         if(FarmManager.Instance != null){
             data.farmTiles = FarmManager.Instance.GetSaveData();
+        }
+
+        if(QuestManager.Instance != null){
+            data.activeQuests = QuestManager.Instance.SnapshotActive();
+            data.completedQuests = QuestManager.Instance.SnapshotCompleted();
         }
 
         string json = JsonUtility.ToJson(data, true);
@@ -109,7 +107,6 @@ public class SaveManager : MonoBehaviour
         }
 
         GameObject player = GameManager.Instance.Player;
-        // if(player) player.transform.position = data.playerPosition;
         if(GameManager.Instance) GameManager.Instance.SetBicol(data.bicol);
 
         if(InventoryManager.Instance) InventoryManager.Instance.LoadFromSave(data.inventoryItems);
@@ -135,8 +132,9 @@ public class SaveManager : MonoBehaviour
         }
 
         if(FarmManager.Instance) FarmManager.Instance.LoadSaveData(data.farmTiles);
-
         DialogueFlags.Restore(data.dialogueFlags);
+
+        if(QuestManager.Instance != null) QuestManager.Instance.Restore(data.activeQuests, data.completedQuests);
 
         if(showLog) Debug.Log($"Game loaded from: {SavePath}");
         return true;

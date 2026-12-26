@@ -39,6 +39,10 @@ public class SaveData
     [Header("FARM")]
     public List<FarmTileSave> farmTiles = new List<FarmTileSave>();
 
+    [Header("QUESTS")]
+    public List<string> activeQuests = new List<string>();
+    public List<string> completedQuests = new List<string>();
+
     [Header("TIMESTAMP")]
     public string lastSaveTime;
 }

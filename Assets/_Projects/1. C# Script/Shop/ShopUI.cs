@@ -1,6 +1,8 @@
 using UnityEngine;
 using NaughtyAttributes;
 using System.Collections.Generic;
+using Nova;
+using System;
 
 public class ShopUI : MonoBehaviour
 {
@@ -21,6 +23,11 @@ public class ShopUI : MonoBehaviour
     [SerializeField] private ShopTab[] tabs;
     [SerializeField] private ItemDatabase itemDatabase;
     [SerializeField] private CoreSearchField searchField;
+
+    [Header("TOP ROW")]
+    [SerializeField] private UIBlock2D merchantPotrait;
+    [SerializeField] private TextBlock shopLabel;
+    [SerializeField] private TextBlock shopDescription;
 
     [Header("QUICK DEBUG")]
     [SerializeField, ReadOnly] private string shopName;
@@ -101,6 +108,13 @@ public class ShopUI : MonoBehaviour
         }
 
         SelectTab(defaultIndex);
+    }
+
+    public void SetTopRow(ShopConfig config){
+        merchantPotrait.SetImage(config.speaker.GetPortrait(0));
+        shopLabel.Text = config.shopName;
+        int rng = UnityEngine.Random.Range(0, config.shopDescription.Length);
+        shopDescription.Text = config.shopDescription[rng];
     }
 
     public void SelectTab(int index){

@@ -79,7 +79,13 @@ public class CinemachineOrbitCameraControl : MonoBehaviour
         hasCapturedDefault = true;
     }
 
-    public void SetOrbitFrozen(bool frozen) => isFrozen = frozen;
+    public void SetOrbitFrozen(bool frozen){
+        isFrozen = frozen;
+        if(frozen){
+            isMouseDriving = false;
+            isDragging = false;
+        }
+    }
 
     public void SetCursorLocked(bool locked){
         isCursorLocked = locked;
@@ -138,12 +144,15 @@ public class CinemachineOrbitCameraControl : MonoBehaviour
     void Update(){
         if(orbitalFollow == null) return;
 
+        if(isFrozen){
+            isMouseDriving = false;
+            isDragging = false;
+            return;
+        }
+
         float dt = Time.deltaTime;
 
-        if(IsDeadZoneMode){
-            if(isFrozen) return;
-            TickDeadZone(dt);
-        }
+        if(IsDeadZoneMode) TickDeadZone(dt);
         else TickRightMouseDrag(dt);
     }
 

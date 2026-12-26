@@ -1,10 +1,7 @@
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using Nova;
 using NaughtyAttributes;
-using System.Collections;
-using TMPro;
 
 public class InventoryDragManager : MonoBehaviour
 {
@@ -12,14 +9,6 @@ public class InventoryDragManager : MonoBehaviour
 
     [Header("REFERENCES")]
     [SerializeField] private InventoryUI inventoryUI;
-    [SerializeField] private Canvas ghostCanvas;
-    [SerializeField] private GameObject ghostPrefab;
-    [SerializeField] private RectTransform ghostParent;
-
-    [Header("GHOST")]
-    [SerializeField] private Vector2 ghostOffset = Vector2.zero;
-    [SerializeField] private Color ghostDimColor = new Color(1f, 1f, 1f, 0.6f);
-    [SerializeField] private Vector2 ghostSize = new Vector2(64f, 64f);
 
     [Header("QUICK DEBUG")]
     [ReadOnly] public bool hasGhost;
@@ -30,10 +19,6 @@ public class InventoryDragManager : MonoBehaviour
 
     private ItemSlotUI sourceSlot;
     private ItemData ghostItemData;
-    private GameObject ghostInstance;
-    private Image ghostImage;
-    private TMP_Text ghostText;
-    private RectTransform ghostRect;
     private bool slotClickedThisFrame;
     private bool pendingClickResolve;
 
@@ -65,35 +50,35 @@ public class InventoryDragManager : MonoBehaviour
             }
         }
 
-        if(Mouse.current.leftButton.wasPressedThisFrame){
-            slotClickedThisFrame = false;
-            pendingClickResolve = true;
-        }
-
-        if(hasGhost) UpdateGhostPosition();
+        if(Mouse.current.leftButton.wasPressedThisFrame) pendingClickResolve = true;
     }
 
     public void HandleSlotClicked(ItemSlotUI slot){
+        Debug.Log("-2");
         if(slot == null) return;
 
         slotClickedThisFrame = true;
-
         if(hasGhost){
             ResolveDrop(slot);
             return;
         }
 
+        Debug.Log("-1");
         if(slot.type != SlotType.Inventory) return;
-
+        Debug.Log("0");
         if(slot.ItemData == null) return;
+        Debug.Log("1");
 
         if(inventoryUI.IsSlotSelected(slot)){
             if(!CanCreateGhost(slot.ItemData)) return;
+            if(ItemTooltipUI.Instance != null) ItemTooltipUI.Instance.Hide();
             StartGhost(slot);
+            Debug.Log("2");
             return;
         }
 
         inventoryUI.HandleInventorySlotClicked(slot);
+        Debug.Log("3");
     }
 
     bool CanCreateGhost(ItemData item){
@@ -106,58 +91,15 @@ public class InventoryDragManager : MonoBehaviour
     bool CanDropOnFlex(ItemData item) => CanCreateGhost(item);
 
     void StartGhost(ItemSlotUI slot){
-        if(ghostPrefab == null){
-            Debug.LogError("InventoryDragManager: ghostPrefab is not assigned!", this);
-            return;
-        }
-
         sourceSlot = slot;
         ghostItemData = slot.ItemData;
         ghostItemName = ghostItemData.itemName;
         ghostQuantity = inventoryUI.GetItemQuantity(ghostItemData.itemName);
 
-        Transform parent = ghostParent != null ? ghostParent : (ghostCanvas != null ? ghostCanvas.transform : null);
-        if(parent == null){
-            Debug.LogError("InventoryDragManager: ghostParent or ghostCanvas must be assigned!", this);
-            return;
-        }
-
-        ghostInstance = Instantiate(ghostPrefab, parent);
-        ghostInstance.name = "Drag Ghost";
-        ghostRect = ghostInstance.GetComponent<RectTransform>();
-        if(ghostRect != null) ghostRect.sizeDelta = ghostSize;
-
-        ghostImage = ghostInstance.GetComponentInChildren<Image>(true);
-        ghostText = ghostInstance.GetComponentInChildren<TMP_Text>(true);
-
-        if(ghostImage != null){
-            ghostImage.sprite = ghostItemData.itemIcon;
-            ghostImage.color = ghostDimColor;
-            ghostImage.raycastTarget = false;
-        }
-
-        if(ghostText != null){
-            ghostText.text = ghostQuantity.ToString();
-            ghostText.raycastTarget = false;
-        }
-
         hasGhost = true;
-        UpdateGhostPosition();
 
+        if(InventoryGhostUI.Instance != null) InventoryGhostUI.Instance.Show(ghostItemData.itemIcon, ghostQuantity);
         inventoryUI.ClearSelection();
-    }
-
-    void UpdateGhostPosition(){
-        if(ghostRect == null) return;
-
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            ghostRect.parent as RectTransform,
-            Mouse.current.position.ReadValue(),
-            ghostCanvas != null && ghostCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? ghostCanvas.worldCamera : null,
-            out Vector2 localPoint
-        );
-
-        ghostRect.anchoredPosition = localPoint + ghostOffset;
     }
 
     void ResolveDrop(ItemSlotUI target){
@@ -186,7 +128,7 @@ public class InventoryDragManager : MonoBehaviour
                 break;
         }
 
-        StartCoroutine(DestroyGhost());
+        EndGhost();
         inventoryUI.ClearSelection();
         inventoryUI.UpdateUI();
     }
@@ -194,20 +136,14 @@ public class InventoryDragManager : MonoBehaviour
     public void Cancel(){
         if(!hasGhost) return;
 
-        StartCoroutine(DestroyGhost());
+        EndGhost();
         inventoryUI.ClearSelection();
         inventoryUI.UpdateUI();
     }
 
-    IEnumerator DestroyGhost(){
-        ghostInstance.SetActive(false);
-        yield return new WaitForSeconds(.2f);
-        if(ghostInstance != null) Destroy(ghostInstance);
+    void EndGhost(){
+        if(InventoryGhostUI.Instance != null) InventoryGhostUI.Instance.Hide();
 
-        ghostInstance = null;
-        ghostImage = null;
-        ghostText = null;
-        ghostRect = null;
         ghostItemData = null;
         sourceSlot = null;
         hasGhost = false;
@@ -216,8 +152,7 @@ public class InventoryDragManager : MonoBehaviour
     }
 
     public void ForceCancelFromPanelClose(){
-        if(hasGhost){
-            Cancel();
-        }
+        if(hasGhost) Cancel();
+        if(ItemTooltipUI.Instance != null) ItemTooltipUI.Instance.Hide();
     }
 }

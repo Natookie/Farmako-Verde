@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d84595ace169aab4daa0fdc57a2979bb, type: 3}
+  m_Name: Crop Shop
+  m_EditorClassIdentifier: Assembly-CSharp::ShopConfig
+  shopName: Crop Shop
+  speaker: {fileID: 11400000, guid: 62a407b8d933d4345949249da1655987, type: 2}
+  shopDescription:
+  - Test 1
+  - Test 2
+  - Test 3
+  category: 1
+  maxTier: 3

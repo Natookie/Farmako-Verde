@@ -58,6 +58,7 @@ MonoBehaviour:
   portraitIndex: 0
   dialogueText: Yes. That is because you are an ungrateful son piece of shit. Here,
     let me gude you.
+  onEndAction: {fileID: 0}
   incoming: {fileID: 0}
   nextNode: {fileID: 0}
   choices: []
@@ -119,6 +120,7 @@ MonoBehaviour:
   portraitIndex: 0
   dialogueText: That is crazy dawg. You are putting me in charge when i haven't even
     see you operate the shop?
+  onEndAction: {fileID: 0}
   incoming: {fileID: 0}
   nextNode: {fileID: 0}
   choices: []
@@ -180,6 +182,7 @@ MonoBehaviour:
   portraitIndex: 0
   dialogueText: Notice that i already gave you a Tufflet Seeds in your pocket while
     you are asleep.
+  onEndAction: {fileID: 0}
   incoming: {fileID: 0}
   nextNode: {fileID: 0}
   choices: []
@@ -240,6 +243,7 @@ MonoBehaviour:
   speaker: {fileID: 11400000, guid: 0e4a2801beb382b45b1502ff01d89396, type: 2}
   portraitIndex: 0
   dialogueText: I'd cry, but I already cried this morning. Twice. Once was an onion.
+  onEndAction: {fileID: 0}
   incoming: {fileID: 0}
   nextNode: {fileID: 0}
   choices: []
@@ -301,6 +305,7 @@ MonoBehaviour:
   portraitIndex: 0
   dialogueText: Lol. Anyway... Big day!! As of today, the family potion shop is officially
     YOURS.
+  onEndAction: {fileID: 0}
   incoming: {fileID: 0}
   nextNode: {fileID: 0}
   choices: []
@@ -327,6 +332,7 @@ MonoBehaviour:
   - {fileID: 7346343044005760262}
   - {fileID: 3690146594871293318}
   - {fileID: 6130411466197843739}
+  onEndAction: {fileID: 11400000, guid: bd49eb1d229bbec48bcce8d5bf58aa08, type: 2}
 --- !u!114 &3598161065705291913
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -382,6 +388,7 @@ MonoBehaviour:
   portraitIndex: 0
   dialogueText: '{playerName}! You''re awake! I was starting to think you''d turned
     into a potato.'
+  onEndAction: {fileID: 0}
   incoming: {fileID: 0}
   nextNode: {fileID: 0}
   choices: []
@@ -443,6 +450,7 @@ MonoBehaviour:
   portraitIndex: 0
   dialogueText: You will need the first two item while you are exploring the dungeon,
     and the last two for farming stuff.
+  onEndAction: {fileID: 0}
   incoming: {fileID: 0}
   nextNode: {fileID: 0}
   choices: []
@@ -501,6 +509,7 @@ MonoBehaviour:
   portraitIndex: 0
   dialogueText: In front of you is my farm area. Try to tile the farm using your
     hoe. Then planting it, dont forget to waters it.
+  onEndAction: {fileID: 0}
   incoming: {fileID: 0}
   nextNode: {fileID: 0}
   choices: []
@@ -562,6 +571,7 @@ MonoBehaviour:
   portraitIndex: 0
   dialogueText: You have 4 items in your inventory. Staff, Pickaxe, Hoe, and Watering
     Can.
+  onEndAction: {fileID: 0}
   incoming: {fileID: 0}
   nextNode: {fileID: 0}
   choices: []
@@ -623,6 +633,7 @@ MonoBehaviour:
   portraitIndex: 0
   dialogueText: Ughh, stop nagging me. You know this village is weird, how am i supposed
     to wake up in time if it's always dark out here?
+  onEndAction: {fileID: 0}
   incoming: {fileID: 0}
   nextNode: {fileID: 0}
   choices: []

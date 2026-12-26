@@ -15,9 +15,12 @@ public class ShopRowUI : MonoBehaviour
     [SerializeField] private CoreButton incrementButton;
     [SerializeField] private CoreButton confirmButton;
 
-    [Header("LABELS")]
+    [Header("BUTTON CONFIG")]
     [SerializeField] private string buyLabel = "Buy";
+    [SerializeField] private Sprite buySprite;
+    [Space(10)]
     [SerializeField] private string sellLabel = "Sell";
+    [SerializeField] private Sprite sellSprite;
 
     [Header("HOLD REPEAT")]
     [SerializeField] private float holdInitialDelay = 0.4f;
@@ -103,8 +106,10 @@ public class ShopRowUI : MonoBehaviour
             }
         }
 
-        if(confirmButton != null)
+        if(confirmButton != null){
             confirmButton.Text = isSell ? sellLabel : buyLabel;
+            confirmButton.SetIcon(isSell ? sellSprite : buySprite);
+        }
 
         if(qtyField != null){
             qtyField.SetFilter(CoreTextField.InputFilter.NumbersOnly);

@@ -21,11 +21,8 @@ public static class DialogueTextFormatter
 
     private static string GetPlayerName(){
         GameAssets assets = GameAssets.Instance;
-        if(assets != null && assets.playerStats != null && !string.IsNullOrEmpty(assets.playerIdentity.name))
-            return assets.playerIdentity.playerName;
-
-        if(assets != null && assets.playerIdentity != null)
-            return assets.playerIdentity.playerName;
+        if(assets != null && assets.playerStats != null && !string.IsNullOrEmpty(assets.playerIdentity.name)) return assets.playerIdentity.playerName;
+        if(assets != null && assets.playerIdentity != null) return assets.playerIdentity.playerName;
 
         return "Player";
     }

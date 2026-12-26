@@ -42,6 +42,8 @@ public class DialogueManager : MonoBehaviour
     [SerializeField, ReadOnly] private int revealedCount;
     [SerializeField, ReadOnly] private int totalVisibleChars;
 
+    public System.Action OnDialogueEnded;
+
     private static readonly Regex tagPattern = new Regex(@"<[^>]+>", RegexOptions.Compiled);
 
     private struct RevealStep {
@@ -51,6 +53,7 @@ public class DialogueManager : MonoBehaviour
     }
 
     private DialogueNode currentNode;
+    private DialogueGraph currentGraph;
     private string visibleText;
     private int revealIndex;
     private float revealTimer;
@@ -189,6 +192,7 @@ public class DialogueManager : MonoBehaviour
 
     #region DIALOGUE FLOW
     public void StartDialogue(DialogueGraph graph){
+        currentGraph = graph;
         currentNode = graph.GetStartNode();
         if(currentNode == null){
             Debug.LogWarning("Dialogue graph has no start node!");
@@ -488,16 +492,25 @@ public class DialogueManager : MonoBehaviour
     #endregion
 
     void EndDialogue(){
+        DialogueNode endingNode = currentNode;
+        DialogueGraph endingGraph = currentGraph;
+
         dialoguePanel.SetActive(false);
         ClearChoices();
         HideAllLetters();
 
         currentNode = null;
+        currentGraph = null;
         visibleText = "";
         revealIndex = 0;
         isRevealing = false;
         revealedCount = 0;
         totalVisibleChars = 0;
         revealQueue.Clear();
+
+        endingNode?.onEndAction?.Execute();
+        endingGraph?.onEndAction?.Execute();
+
+        OnDialogueEnded?.Invoke();
     }
 }

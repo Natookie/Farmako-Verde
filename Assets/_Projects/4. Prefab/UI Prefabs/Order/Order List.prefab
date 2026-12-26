@@ -116,10 +116,10 @@ MonoBehaviour:
   layout:
     Size:
       X:
-        Raw: 210.56944
+        Raw: 157.9271
         Type: 0
       Y:
-        Raw: 54.56
+        Raw: 40.920002
         Type: 0
       Z:
         Raw: 0
@@ -324,8 +324,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 400
-  m_fontSizeBase: 400
+  m_fontSize: 300
+  m_fontSizeBase: 300
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -398,7 +398,7 @@ Transform:
   m_GameObject: {fileID: 1854780129999034511}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -126.56001, z: 0}
+  m_LocalPosition: {x: 0, y: -89.3125, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -438,7 +438,7 @@ MonoBehaviour:
         Raw: 1
         Type: 1
       Y:
-        Raw: 110
+        Raw: 95.685
         Type: 0
       Z:
         Raw: 0
@@ -448,23 +448,23 @@ MonoBehaviour:
         Raw: 0
         Type: 0
       Y:
-        Raw: 1260.4799
+        Raw: 166.47
         Type: 0
       Z:
         Raw: 0
         Type: 0
     Padding:
       Left:
-        Raw: 55
+        Raw: 15
         Type: 0
       Right:
-        Raw: 55
+        Raw: 15
         Type: 0
       Bottom:
-        Raw: 55
+        Raw: 15
         Type: 0
       Top:
-        Raw: 55
+        Raw: 15
         Type: 0
       Front:
         Raw: 0
@@ -692,7 +692,7 @@ Transform:
   m_GameObject: {fileID: 2159170881402465267}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 122.78473, y: 0, z: 0}
+  m_LocalPosition: {x: 96.46356, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -732,8 +732,8 @@ MonoBehaviour:
         Raw: 1
         Type: 1
       Y:
-        Raw: 1
-        Type: 1
+        Raw: 65.685
+        Type: 0
       Z:
         Raw: 0
         Type: 0
@@ -849,7 +849,7 @@ MonoBehaviour:
       Z: 0
     AutoSize:
       X: 1
-      Y: 1
+      Y: 2
       Z: 0
     RotateSize: 0
     AspectRatio: {x: 0, y: 0, z: 0}
@@ -986,7 +986,7 @@ Transform:
   m_GameObject: {fileID: 3415994531110546532}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -66.56001, z: 0}
+  m_LocalPosition: {x: 0, y: -36.47, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1278,7 +1278,7 @@ Transform:
   m_GameObject: {fileID: 3777438457571455276}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -645.72, y: 0, z: 0}
+  m_LocalPosition: {x: -669.2355, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1313,17 +1313,17 @@ MonoBehaviour:
   layout:
     Size:
       X:
-        Raw: 186.56001
+        Raw: 109.529
         Type: 0
       Y:
-        Raw: 1
+        Raw: 0.7
         Type: 1
       Z:
         Raw: 0
         Type: 0
     Position:
       X:
-        Raw: 1291.44
+        Raw: 1338.471
         Type: 0
       Y:
         Raw: 0
@@ -1429,11 +1429,11 @@ MonoBehaviour:
         Max: Infinity
     Alignment:
       X: 1
-      Y: 1
+      Y: 0
       Z: 0
     AutoSize:
       X: 0
-      Y: 1
+      Y: 0
       Z: 0
     RotateSize: 0
     AspectRatio: {x: 1, y: 1, z: 0}
@@ -1672,7 +1672,7 @@ MonoBehaviour:
         Raw: 0
         Type: 0
       Y:
-        Raw: 54.56
+        Raw: -27.28
         Type: 0
       Z:
         Raw: 0
@@ -1775,7 +1775,7 @@ MonoBehaviour:
         Max: Infinity
     Alignment:
       X: 0
-      Y: 1
+      Y: 0
       Z: 0
     AutoSize:
       X: 2
@@ -1931,7 +1931,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1125700748911022858
 Transform:
   m_ObjectHideFlags: 0
@@ -2245,7 +2245,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -47.82}
+  m_AnchoredPosition: {x: 0, y: -32.775}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!23 &8776541143147267382
@@ -2338,7 +2338,7 @@ MonoBehaviour:
         Raw: 0
         Type: 0
       Y:
-        Raw: -47.82
+        Raw: -32.775
         Type: 0
       Z:
         Raw: 0
@@ -2571,7 +2571,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: -603.22, y: -0, z: -603.22, w: -0}
+  m_margin: {x: -626.7355, y: -0, z: -626.7355, w: -0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   _SortingLayer: 0
@@ -2607,7 +2607,7 @@ Transform:
   m_GameObject: {fileID: 6181137224772862073}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 31.719994, z: 0}
+  m_LocalPosition: {x: 0, y: 46.765, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2647,7 +2647,7 @@ MonoBehaviour:
         Raw: 1
         Type: 1
       Y:
-        Raw: 1250.4799
+        Raw: 156.47
         Type: 0
       Z:
         Raw: 0
@@ -2664,10 +2664,10 @@ MonoBehaviour:
         Type: 0
     Padding:
       Left:
-        Raw: 0
+        Raw: 15
         Type: 0
       Right:
-        Raw: 0
+        Raw: 15
         Type: 0
       Bottom:
         Raw: 0
@@ -3003,7 +3003,7 @@ MonoBehaviour:
         Raw: 0
         Type: 0
       Y:
-        Raw: 0
+        Raw: 27.28
         Type: 0
       Z:
         Raw: 0
@@ -3106,7 +3106,7 @@ MonoBehaviour:
         Max: Infinity
     Alignment:
       X: 0
-      Y: 1
+      Y: 0
       Z: 0
     AutoSize:
       X: 2
@@ -3272,7 +3272,7 @@ Transform:
   m_GameObject: {fileID: 7101005614826230944}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 110.78003, y: 0, z: 0}
+  m_LocalPosition: {x: 72.26453, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3846,6 +3846,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8639b7a0954878d429ae1aa052bcc29a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OrderItem
+  state: 0
   filledRoot: {fileID: 4400600885908411069}
   emptyRoot: {fileID: 7631910961482870038}
   customerName: {fileID: 6589392021837780783}
@@ -3855,14 +3856,6 @@ MonoBehaviour:
   countdownText: {fileID: 1135880257809496767}
   completeButton: {fileID: 4697386615704093090}
   trashButton: {fileID: 6284130793191190433}
-  descriptionTemplates:
-  - I would like to have {item}, please.
-  - Could you get me {item}?
-  - I'm looking for {item}.
-  - Do you happen to have {item}?
-  - One {item}, if you don't mind.
-  - I need {item} for something important.
-  isFilled: 0
   debugNextSpawnUnix: 0
 --- !u!1 &7631910961482870038
 GameObject:
@@ -4185,7 +4178,7 @@ Transform:
   m_GameObject: {fileID: 7671525220693939029}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -578.7153, y: 0, z: 0}
+  m_LocalPosition: {x: -645.03644, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4221,17 +4214,17 @@ MonoBehaviour:
   layout:
     Size:
       X:
-        Raw: 210.56944
+        Raw: 157.9271
         Type: 0
       Y:
-        Raw: 1
-        Type: 1
+        Raw: 40.920002
+        Type: 0
       Z:
         Raw: 0
         Type: 0
     Position:
       X:
-        Raw: 35
+        Raw: 1290.0729
         Type: 0
       Y:
         Raw: 0
@@ -4337,11 +4330,11 @@ MonoBehaviour:
         Max: Infinity
     Alignment:
       X: 1
-      Y: 1
+      Y: 0
       Z: 0
     AutoSize:
       X: 2
-      Y: 1
+      Y: 2
       Z: 0
     RotateSize: 0
     AspectRatio: {x: 1, y: 0.4266667, z: 0}
@@ -4487,7 +4480,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -393.96997, y: 28.160004}
+  m_AnchoredPosition: {x: -495.95422, y: 28.159996}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!23 &8318631524315961528
@@ -4567,10 +4560,10 @@ MonoBehaviour:
   layout:
     Size:
       X:
-        Raw: 418.5
+        Raw: 261.56253
         Type: 0
       Y:
-        Raw: 80.240005
+        Raw: 50.15
         Type: 0
       Z:
         Raw: 0
@@ -4580,7 +4573,7 @@ MonoBehaviour:
         Raw: 0
         Type: 0
       Y:
-        Raw: 28.160004
+        Raw: 28.16
         Type: 0
       Z:
         Raw: 0
@@ -4775,8 +4768,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 800
-  m_fontSizeBase: 800
+  m_fontSize: 500
+  m_fontSizeBase: 500
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -4924,7 +4917,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3847755057238318985, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 248.22092
+      value: 314.54208
       objectReference: {fileID: 0}
     - target: {fileID: 3847755057238318985, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.y
@@ -5032,7 +5025,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8108056401436542220, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: layout.Position.X.Raw
-      value: 60.684998
+      value: 25
       objectReference: {fileID: 0}
     - target: {fileID: 8732077180099605361, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
@@ -5157,7 +5150,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3847755057238318985, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 477.53226
+      value: 543.8534
       objectReference: {fileID: 0}
     - target: {fileID: 3847755057238318985, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.y
@@ -5265,7 +5258,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8108056401436542220, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: layout.Position.X.Raw
-      value: 60.684998
+      value: 25
       objectReference: {fileID: 0}
     - target: {fileID: 8732077180099605361, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'

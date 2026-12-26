@@ -981,7 +981,9 @@ MonoBehaviour:
   incrementButton: {fileID: 5966449542468910915}
   confirmButton: {fileID: 4025013156774059704}
   buyLabel: Buy
+  buySprite: {fileID: 21300000, guid: bfc62e97f1b99484db11172e4a3a86e1, type: 3}
   sellLabel: Sell
+  sellSprite: {fileID: 21300000, guid: 3665dfaf08d69504e838c64a00fabcc5, type: 3}
   holdInitialDelay: 0.4
   holdRepeatRate: 0.1
 --- !u!1 &5544916560374744944
@@ -2735,11 +2737,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1803147377273629083, guid: 8f99bef6c65afa34e9a6e411df61bb9b, type: 3}
       propertyPath: m_margin.x
-      value: -136
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 1803147377273629083, guid: 8f99bef6c65afa34e9a6e411df61bb9b, type: 3}
       propertyPath: m_margin.z
-      value: -136
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 1803147377273629083, guid: 8f99bef6c65afa34e9a6e411df61bb9b, type: 3}
       propertyPath: m_VerticalAlignment
@@ -2791,11 +2793,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4051772244321088820, guid: 8f99bef6c65afa34e9a6e411df61bb9b, type: 3}
       propertyPath: layout.AutoSize.X
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 4051772244321088820, guid: 8f99bef6c65afa34e9a6e411df61bb9b, type: 3}
       propertyPath: layout.Size.X.Raw
-      value: 1
+      value: 92.5625
       objectReference: {fileID: 0}
     - target: {fileID: 4051772244321088820, guid: 8f99bef6c65afa34e9a6e411df61bb9b, type: 3}
       propertyPath: layout.Size.Y.Raw
@@ -2803,7 +2805,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4051772244321088820, guid: 8f99bef6c65afa34e9a6e411df61bb9b, type: 3}
       propertyPath: layout.Size.X.Type
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6913505473962995655, guid: 8f99bef6c65afa34e9a6e411df61bb9b, type: 3}
       propertyPath: visuals.Color.b
@@ -2839,7 +2841,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6913505473962995655, guid: 8f99bef6c65afa34e9a6e411df61bb9b, type: 3}
       propertyPath: layout.Position.X.Raw
-      value: 80
+      value: 72.24826
       objectReference: {fileID: 0}
     - target: {fileID: 7892346013558133442, guid: 8f99bef6c65afa34e9a6e411df61bb9b, type: 3}
       propertyPath: filter
@@ -2851,7 +2853,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8921517180956604616, guid: 8f99bef6c65afa34e9a6e411df61bb9b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 138.5
+      value: 48.78125
+      objectReference: {fileID: 0}
+    - target: {fileID: 9161371519620987865, guid: 8f99bef6c65afa34e9a6e411df61bb9b, type: 3}
+      propertyPath: autoLayout.alignment
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

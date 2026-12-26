@@ -15,7 +15,7 @@ public class InventoryDebugTools : MonoBehaviour
         if(!enableShortcuts) return;
         if(Keyboard.current == null) return;
 
-        if(Keyboard.current.backspaceKey.wasPressedThisFrame) AddAllItems();
+        if(Keyboard.current.rightAltKey.wasPressedThisFrame) AddAllItems();
     }
 
     void AddAllItems(){
