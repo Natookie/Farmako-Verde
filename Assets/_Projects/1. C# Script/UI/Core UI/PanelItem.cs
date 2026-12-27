@@ -70,15 +70,17 @@ public class PanelItem : MonoBehaviour, IPanelAnimatable
 
     public void AnimateToTarget(){
         if(block == null) return;
-
         moveHandle.Cancel();
         scaleHandle.Cancel();
 
-        moveHandle = new MoveAnimation{
-            Block = block,
-            From = block.Position.XY.Value,
-            To = targetPosition
-        }.Run(AnimDuration);
+        Vector2 currentPos = block.Position.XY.Value;
+        if((currentPos - targetPosition).sqrMagnitude > 0.0001f){
+            moveHandle = new MoveAnimation{
+                Block = block,
+                From = currentPos,
+                To = targetPosition
+            }.Run(AnimDuration);
+        }
 
         scaleHandle = new LocalScaleAnimation{
             Target = block.transform,
@@ -174,4 +176,12 @@ public class PanelItem : MonoBehaviour, IPanelAnimatable
     [Button("SNAP TO ORIGINAL")]
     public void SnapToOriginalEditor() => SnapToOriginal();
     #endregion
+
+    public void CancelAnimations(bool snapToTarget){
+        moveHandle.Cancel();
+        scaleHandle.Cancel();
+
+        if(snapToTarget) SnapToTarget();
+        else SnapToOriginal();
+    }
 }

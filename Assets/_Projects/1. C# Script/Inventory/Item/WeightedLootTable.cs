@@ -21,14 +21,21 @@ public class WeightedLootTable : ScriptableObject
     public int minCurrency = 0;
     public int maxCurrency = 0;
 
+    public ItemData Roll(){
+        Entry picked = PickEntry();
+        if(picked == null || picked.item == null) return null;
+        return picked.item;
+    }
+
+    public Entry RollEntry() => PickEntry();
     public void RollAndCollect(){
         Entry picked = PickEntry();
         if(picked != null && picked.item != null){
             int amount = Random.Range(picked.minAmount, picked.maxAmount + 1);
             if(amount > 0) InventoryManager.Instance.AddItem(picked.item.itemName, amount);
+            Debug.Log(picked.item.itemName);
         }
 
-        Debug.Log(picked.item.itemName);
         RollCurrency();
     }
 

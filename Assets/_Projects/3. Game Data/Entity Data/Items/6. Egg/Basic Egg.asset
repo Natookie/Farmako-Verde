@@ -16,14 +16,16 @@ MonoBehaviour:
   itemDescription: 
   itemIcon: {fileID: 21300000, guid: 2229d05c7e7ca874da8aa33674dbd275, type: 3}
   category: 6
+  statModifier: {fileID: 0}
+  tier: 0
   toolType: 0
   cropData: {fileID: 0}
   brewingDuration: 0
-  ritualDuration: 2
+  ritualDuration: 0
   eggDropPool: {fileID: 11400000, guid: 8649a8f1aef8b484c8ce7eebaf2bb6a5, type: 2}
   isStackable: 1
   maxStackSize: 999
-  sellPrice: 0
+  sellPriceOverride: 0
   buyPrice: 0
   recipe: []
   itemID: basic_egg

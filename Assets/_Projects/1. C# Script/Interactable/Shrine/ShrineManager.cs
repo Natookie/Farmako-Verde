@@ -75,20 +75,31 @@ public class ShrineManager : MonoBehaviour
         return true;
     }
 
-    public bool Collect(){
+    public ItemData RollWinner(){
+        if(!isRitualActive || currentRitual == null) return null;
+
+        ItemData egg = InventoryManager.Instance != null
+            ? InventoryManager.Instance.GetItemData(currentRitual.itemName)
+            : null;
+
+        if(egg == null || egg.eggDropPool == null) return null;
+
+        return egg.eggDropPool.Roll();
+    }
+
+    public bool Collect(ItemData winner){
         if(!isRitualActive || currentRitual == null) return false;
         if(!currentRitual.isReady) return false;
 
-        ItemData egg = InventoryManager.Instance.GetItemData(currentRitual.itemName);
-
-        if(egg != null && egg.eggDropPool != null)
-            egg.eggDropPool.RollAndCollect();
+        if(winner != null && InventoryManager.Instance != null)
+            InventoryManager.Instance.AddItem(winner.itemName, 1);
 
         currentRitual = null;
         isRitualActive = false;
         isRitualReady = false;
 
         OnShrineChanged?.Invoke();
+        Debug.Log(winner.itemName);
         return true;
     }
 
