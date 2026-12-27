@@ -10,6 +10,6 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e38095c6c985520488a33eb9d90679a8, type: 3}
-  m_Name: Marker Cave Action
+  m_Name: Add Marker Cave Action
   m_EditorClassIdentifier: Assembly-CSharp::AddMarkerAction
-  markerId: m_cave
+  questId: qm_cave

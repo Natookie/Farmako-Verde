@@ -72,7 +72,7 @@ public class RegionManager : MonoBehaviour
                             if(FloorManager.Instance != null) FloorManager.Instance.ResetRun();
                         }
                         FloorManager.Instance.GenerateFloor();
-                        if(QuestManager.Instance != null) QuestManager.Instance.CompleteQuest("m_cave");
+                        if(QuestManager.Instance != null) QuestManager.Instance.CompleteQuest("qm_cave");
                         break;
                 }
 

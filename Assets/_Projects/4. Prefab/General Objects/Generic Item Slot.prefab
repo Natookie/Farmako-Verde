@@ -1263,7 +1263,7 @@ MonoBehaviour:
   visuals:
     Color: {r: 0.5921569, g: 0.9019608, b: 0.105882354, a: 1}
     CornerRadius:
-      Raw: 0
+      Raw: 5
       Type: 0
     RadialFill:
       Center:
@@ -1559,7 +1559,7 @@ MonoBehaviour:
     LightingModel: 0
     ShadowCastingMode: 2
     ReceiveShadows: 1
-  PreviewSize: {x: 212.36807, y: 138.28, z: 0}
+  PreviewSize: {x: 108, y: 111, z: 0}
   visuals:
     Color: {r: 0.5937157, g: 0.9009434, b: 0.10624331, a: 1}
     CornerRadius:
@@ -1760,6 +1760,9 @@ MonoBehaviour:
   clickSfxId: Button_Click
   hoverSfxId: Button_Hover
   onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  onRightClick:
     m_PersistentCalls:
       m_Calls: []
   onHover:

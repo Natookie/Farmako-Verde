@@ -12,6 +12,7 @@ public class PlayerInputHandler : MonoBehaviour
     [ReadOnly] public bool inventoryPressed;
     [ReadOnly] public bool tabPressed;
     [ReadOnly] public bool altPressed;
+    [ReadOnly] public bool questTogglePressed;
     [Space(10)]
     [ReadOnly] public float rawScrollY;
     [ReadOnly] public int scrollDelta;
@@ -33,6 +34,7 @@ public class PlayerInputHandler : MonoBehaviour
         inventoryPressed = false;
         tabPressed = false;
         altPressed = false;
+        questTogglePressed = false;
         scrollDelta = 0;
         rawScrollY = 0f;
         toolIndexPressed = -1;
@@ -50,6 +52,7 @@ public class PlayerInputHandler : MonoBehaviour
             return;
         }
 
+        questTogglePressed = Keyboard.current.tKey.wasPressedThisFrame;
         tabPressed = Keyboard.current.tabKey.wasPressedThisFrame;
         altPressed = Keyboard.current.leftAltKey.wasPressedThisFrame || Keyboard.current.rightAltKey.wasPressedThisFrame;
 

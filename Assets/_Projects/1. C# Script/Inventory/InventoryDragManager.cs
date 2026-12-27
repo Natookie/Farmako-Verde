@@ -54,7 +54,6 @@ public class InventoryDragManager : MonoBehaviour
     }
 
     public void HandleSlotClicked(ItemSlotUI slot){
-        Debug.Log("-2");
         if(slot == null) return;
 
         slotClickedThisFrame = true;
@@ -63,22 +62,17 @@ public class InventoryDragManager : MonoBehaviour
             return;
         }
 
-        Debug.Log("-1");
         if(slot.type != SlotType.Inventory) return;
-        Debug.Log("0");
         if(slot.ItemData == null) return;
-        Debug.Log("1");
 
         if(inventoryUI.IsSlotSelected(slot)){
             if(!CanCreateGhost(slot.ItemData)) return;
             if(ItemTooltipUI.Instance != null) ItemTooltipUI.Instance.Hide();
             StartGhost(slot);
-            Debug.Log("2");
             return;
         }
 
         inventoryUI.HandleInventorySlotClicked(slot);
-        Debug.Log("3");
     }
 
     bool CanCreateGhost(ItemData item){

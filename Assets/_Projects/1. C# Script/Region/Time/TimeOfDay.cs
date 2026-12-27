@@ -25,6 +25,6 @@ public static class TimeOfDay
         int hour12 = hour24 % 12;
         if(hour12 == 0) hour12 = 12;
         string suffix = hour24 < 12 ? "AM" : "PM";
-        return $"{hour12:00}:{minute:00} {suffix}";
+        return $"{hour12:00}:{minute:00}{suffix}";
     }
 }

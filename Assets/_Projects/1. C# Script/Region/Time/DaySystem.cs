@@ -48,7 +48,10 @@ public class DaySystem : MonoBehaviour
         previousMinuteOfDay = currentMinuteOfDay;
         currentTimeDisplay = TimeOfDay.FormatAmPm(currentMinuteOfDay);
 
-        if(hudUI != null) hudUI.UpdateTime(currentTimeDisplay);
+        if(hudUI != null){
+            hudUI.UpdateTime(currentTimeDisplay);
+            hudUI.UpdateDay(currentDay);
+        }
         OnTimeChanged?.Invoke(CurrentHour, CurrentMinute);
     }
 
@@ -77,6 +80,7 @@ public class DaySystem : MonoBehaviour
         if(accumulatedMinutes >= TimeOfDay.MinutesPerDay){
             accumulatedMinutes -= TimeOfDay.MinutesPerDay * Mathf.Floor(accumulatedMinutes / TimeOfDay.MinutesPerDay);
             AdvanceDay();
+            if(hudUI != null) hudUI.UpdateDay(currentDay);
         }
 
         if(currentMinuteOfDay != previousMinuteOfDay){

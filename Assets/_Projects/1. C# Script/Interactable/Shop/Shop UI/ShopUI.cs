@@ -36,6 +36,7 @@ public class ShopUI : MonoBehaviour
     private ShopConfig currentConfig;
     private InventoryManager IM;
     private readonly Dictionary<string, int> savedQty = new Dictionary<string, int>();
+    private bool[] tabDirty;
 
     public ShopTab[] Tabs => tabs;
     public int ActiveTabIndex => activeTabIndex;
@@ -46,6 +47,8 @@ public class ShopUI : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+
+        tabDirty = new bool[tabs != null ? tabs.Length : 0];
     }
 
     void Start(){
@@ -78,13 +81,23 @@ public class ShopUI : MonoBehaviour
             currentConfig = null;
             savedQty.Clear();
             ClearAllLists();
+            ClearDirty();
         }
     }
 
     void HandleSearchChanged(string query){
         if(currentConfig == null) return;
         SnapshotActiveQuantities();
-        PopulateAll();
+
+        for(int i = 0; i < tabs.Length; i++){
+            if(i == activeTabIndex){
+                PopulateTab(i);
+                SetDirty(i, false);
+            }
+            else SetDirty(i, true);
+        }
+
+        RefreshTabInteractable();
     }
 
     public void Open(ShopConfig config){
@@ -128,6 +141,12 @@ public class ShopUI : MonoBehaviour
             if(tabs[i].button != null) tabs[i].button.SetSelected(active);
             if(tabs[i].rowList != null) tabs[i].rowList.gameObject.SetActive(active);
         }
+
+        if(currentConfig != null && IsDirty(index)){
+            PopulateTab(index);
+            SetDirty(index, false);
+            RefreshTabInteractable();
+        }
     }
 
     int FindTabIndex(ShopTabMode mode){
@@ -161,12 +180,16 @@ public class ShopUI : MonoBehaviour
     }
 
     void PopulateAll(){
-        for(int i = 0; i < tabs.Length; i++) PopulateTab(i);
+        for(int i = 0; i < tabs.Length; i++){
+            PopulateTab(i);
+            SetDirty(i, false);
+        }
         RefreshTabInteractable();
     }
 
     void PopulateTab(int index){
         if(currentConfig == null) return;
+        if(index < 0 || index >= tabs.Length) return;
 
         ShopTab tab = tabs[index];
         if(tab == null || tab.rowList == null) return;
@@ -333,6 +356,12 @@ public class ShopUI : MonoBehaviour
     void RefreshTabInteractable(){
         for(int i = 0; i < tabs.Length; i++){
             if(tabs[i].button == null) continue;
+            if(i == activeTabIndex){
+                tabs[i].button.SetInteractable(true);
+                continue;
+            }
+            if(IsDirty(i)) continue;
+
             bool hasItems = tabs[i].rowList != null && tabs[i].rowList.Rows.Count > 0;
             tabs[i].button.SetInteractable(hasItems);
         }
@@ -342,5 +371,20 @@ public class ShopUI : MonoBehaviour
         for(int i = 0; i < tabs.Length; i++){
             if(tabs[i].rowList != null) tabs[i].rowList.Clear();
         }
+    }
+
+    bool IsDirty(int index){
+        if(tabDirty == null || index < 0 || index >= tabDirty.Length) return false;
+        return tabDirty[index];
+    }
+
+    void SetDirty(int index, bool value){
+        if(tabDirty == null || index < 0 || index >= tabDirty.Length) return;
+        tabDirty[index] = value;
+    }
+
+    void ClearDirty(){
+        if(tabDirty == null) return;
+        for(int i = 0; i < tabDirty.Length; i++) tabDirty[i] = false;
     }
 }

@@ -9,6 +9,7 @@ public class PlayerLogic : MonoBehaviour
 {
     [Header("REFERENCES")]
     [SerializeField] private PlayerUI playerUI;
+    [SerializeField] private HUDUI hudUI;
 
     private PlayerInputHandler input;
     private PlayerMovement movement;
@@ -35,6 +36,8 @@ public class PlayerLogic : MonoBehaviour
         HandlePanels();
         HandleHotbar();
         HandleCameraControl();
+
+        if(input.questTogglePressed && hudUI != null) hudUI.ToggleQuestContent();
 
         movement.SetInput(input.movementInput);
         movement.Tick(Time.deltaTime);
