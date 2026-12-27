@@ -278,7 +278,7 @@ public class FarmTile : MonoBehaviour, IInteractable
         return new FarmTileSave{
             tileId = tileId,
             state = (int)state,
-            cropName = crop != null && crop.harvestItem != null ? crop.harvestItem.itemName : "",
+            cropName = crop != null && crop.seedItem != null ? crop.seedItem.itemName : "",
             currentStage = currentStage,
             isWatered = isWatered,
             stageStartUnix = stageStartUnix

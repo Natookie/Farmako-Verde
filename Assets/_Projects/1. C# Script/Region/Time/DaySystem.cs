@@ -55,15 +55,7 @@ public class DaySystem : MonoBehaviour
         OnTimeChanged?.Invoke(CurrentHour, CurrentMinute);
     }
 
-    void Update(){
-        HandleDayProgression();
-
-        //if(CrossedMinute(TimeOfDay.At(12, 0))) Debug.Log("Noon!");
-        //if(CrossedMinute(TimeOfDay.At(18, 0))) Debug.Log("Evening!");
-        //if(CrossedMinute(TimeOfDay.At(0, 0))) Debug.Log("Midnight!");
-        //if(CrossedMinute(TimeOfDay.At(7, 30))) Debug.Log("Morning!");
-    }
-
+    void Update() => HandleDayProgression();
     void AdvanceDay(){
         currentDay++;
         OnDayChanged?.Invoke(currentDay);
@@ -90,6 +82,30 @@ public class DaySystem : MonoBehaviour
         }
     }
 
+    public void RestoreTime(CalendarData data){
+        if(data == null) return;
+
+        int m = ((data.currentMinuteOfDay % TimeOfDay.MinutesPerDay) + TimeOfDay.MinutesPerDay) % TimeOfDay.MinutesPerDay;
+        accumulatedMinutes = m;
+        currentMinuteOfDay = m;
+        previousMinuteOfDay = m;
+        currentTimeDisplay = !string.IsNullOrEmpty(data.currentTimeDisplay) ? data.currentTimeDisplay : TimeOfDay.FormatAmPm(m);
+
+        if(hudUI != null) hudUI.UpdateTime(currentTimeDisplay);
+        OnTimeChanged?.Invoke(CurrentHour, CurrentMinute);
+    }
+
+    public void RestoreDay(int totalDays){
+        currentDay = Mathf.Max(1, totalDays + 1);
+        if(hudUI != null) hudUI.UpdateDay(currentDay);
+    }
+
+    public void SnapshotTime(CalendarData data){
+        if(data == null) return;
+        data.currentMinuteOfDay = currentMinuteOfDay;
+        data.currentTimeDisplay = currentTimeDisplay;
+    }
+
     public bool CrossedMinute(int targetMinuteOfDay){
         int t = ((targetMinuteOfDay % TimeOfDay.MinutesPerDay) + TimeOfDay.MinutesPerDay) % TimeOfDay.MinutesPerDay;
         int p = previousMinuteOfDay;
@@ -101,4 +117,9 @@ public class DaySystem : MonoBehaviour
     }
 
     public bool IsTimeBetween(int fromInclusive, int toExclusive) => TimeOfDay.IsBetween(currentMinuteOfDay, fromInclusive, toExclusive);
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics(){
+        if(Instance != null) Instance = null;
+    }
 }

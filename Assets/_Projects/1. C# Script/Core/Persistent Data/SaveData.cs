@@ -39,6 +39,9 @@ public class SaveData
     [Header("FARM")]
     public List<FarmTileSave> farmTiles = new List<FarmTileSave>();
 
+    [Header("CALENDAR")]
+    public CalendarData calendar = new CalendarData();
+
     [Header("QUESTS")]
     public List<string> activeQuests = new List<string>();
     public List<string> completedQuests = new List<string>();
@@ -89,4 +92,15 @@ public class FarmTileSave
     public int currentStage;
     public bool isWatered;
     public long stageStartUnix;
+}
+
+[System.Serializable]
+public class CalendarData
+{
+    public int currentYear = 1;
+    public int currentMonth = 1;
+    public int currentDayOfMonth = 1;
+    public int totalDays = 0;
+    public int currentMinuteOfDay = 0;
+    public string currentTimeDisplay = "";
 }

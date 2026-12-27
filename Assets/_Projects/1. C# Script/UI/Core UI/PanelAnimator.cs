@@ -11,6 +11,7 @@ public interface IPanelAnimatable
     Vector2 TargetPosition   { get; }
     Vector3 TargetScale      { get; }
     float   AnimDuration     { get; }
+    float   ExitDuration     { get; }
 
     void CaptureOriginals();
     void CaptureTargets();
@@ -116,7 +117,8 @@ public class PanelAnimator : MonoBehaviour
 
         for(int i = 0; i < children.Count; i++){
             var child = children[i];
-            if(fromOriginal) child.SnapToOriginal();
+            if(fromOriginal && !IsChildAtTarget(child))
+                child.SnapToOriginal();
             float delay = staggerDelay * i;
             if(delay <= 0f) child.AnimateToTarget();
             else StartCoroutine(DelayedCall(delay, child.AnimateToTarget));
@@ -165,7 +167,7 @@ public class PanelAnimator : MonoBehaviour
     IEnumerator DisableAfterExit(){
         float maxTime = 0f;
         for(int i = 0; i < children.Count; i++){
-            float t = staggerDelay * i + children[i].AnimDuration;
+            float t = staggerDelay * i + children[i].ExitDuration;
             if(t > maxTime) maxTime = t;
         }
 
@@ -186,6 +188,11 @@ public class PanelAnimator : MonoBehaviour
     public void SnapAllToTarget(){
         foreach(var child in children) child.SnapToTarget();
         SnapFadeToTarget();
+    }
+
+    bool IsChildAtTarget(IPanelAnimatable child){
+        if(child is PanelItem item) return item.IsAtTarget();
+        return false;
     }
 
     IEnumerator DelayedCall(float delay, System.Action cb){
@@ -246,7 +253,8 @@ public class PanelAnimator : MonoBehaviour
 
         for(int i = 0; i < children.Count; i++){
             var child = children[i];
-            if(fromOriginal) child.SnapToOriginal();
+            if(fromOriginal && !IsChildAtTarget(child))
+                child.SnapToOriginal();
             float delay = staggerDelay * i;
             if(delay <= 0f) child.AnimateToTarget();
             else StartCoroutine(DelayedCall(delay, child.AnimateToTarget));

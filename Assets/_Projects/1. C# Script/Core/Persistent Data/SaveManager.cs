@@ -84,6 +84,9 @@ public class SaveManager : MonoBehaviour
             data.completedQuests = QuestManager.Instance.SnapshotCompleted();
         }
 
+        if(CalendarSystem.Instance != null) CalendarSystem.Instance.Snapshot(data.calendar);
+        if(DaySystem.Instance != null) DaySystem.Instance.SnapshotTime(data.calendar);
+
         string json = JsonUtility.ToJson(data, true);
         if(useEncryption) json = EncryptDecrypt(json);
         File.WriteAllText(SavePath, json);
@@ -106,7 +109,6 @@ public class SaveManager : MonoBehaviour
             return false;
         }
 
-        GameObject player = GameManager.Instance.Player;
         if(GameManager.Instance) GameManager.Instance.SetBicol(data.bicol);
 
         if(InventoryManager.Instance) InventoryManager.Instance.LoadFromSave(data.inventoryItems);
@@ -134,7 +136,14 @@ public class SaveManager : MonoBehaviour
         if(FarmManager.Instance) FarmManager.Instance.LoadSaveData(data.farmTiles);
         DialogueFlags.Restore(data.dialogueFlags);
 
-        if(QuestManager.Instance != null) QuestManager.Instance.Restore(data.activeQuests, data.completedQuests);
+        if(QuestManager.Instance != null)
+            QuestManager.Instance.Restore(data.activeQuests, data.completedQuests);
+
+        if(CalendarSystem.Instance != null) CalendarSystem.Instance.Restore(data.calendar);
+        if(DaySystem.Instance != null){
+            DaySystem.Instance.RestoreDay(data.calendar.totalDays);
+            DaySystem.Instance.RestoreTime(data.calendar);
+        }
 
         if(showLog) Debug.Log($"Game loaded from: {SavePath}");
         return true;
@@ -172,7 +181,7 @@ public class SaveManager : MonoBehaviour
         if(useEncryption) outJson = EncryptDecrypt(outJson);
         File.WriteAllText(SavePath, outJson);
 
-        if(showLog) Debug.Log("Dialogue flags reset (memory + save file).");
+        if(showLog) Debug.Log("Dialogue flags reset (memory + save).");
     }
 
     public bool HasSaveFile() => File.Exists(SavePath);

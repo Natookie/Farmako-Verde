@@ -8,7 +8,9 @@ public class PanelItem : MonoBehaviour, IPanelAnimatable
     [SerializeField] private UIBlock2D block;
 
     [Header("ANIM")]
-    [SerializeField] private float animDuration = 0.3f;
+    [SerializeField] private bool sameDuration = true;
+    [SerializeField, ShowIf(nameof(sameDuration))] private float animDuration = 0.3f;
+    [SerializeField, HideIf(nameof(sameDuration))] private Vector2 animDurationRange = new Vector2(0.3f, 0.3f);
 
     [Header("LOCKED STATE")]
     [SerializeField] private Vector2 originalPosition;
@@ -24,7 +26,8 @@ public class PanelItem : MonoBehaviour, IPanelAnimatable
     public Vector3 OriginalScale    => originalScale;
     public Vector2 TargetPosition   => targetPosition;
     public Vector3 TargetScale      => targetScale;
-    public float   AnimDuration     => animDuration;
+    public float   AnimDuration     => sameDuration ? animDuration : animDurationRange.x;
+    public float   ExitDuration     => sameDuration ? animDuration : animDurationRange.y;
 
     void Reset(){
         if(block == null) block = GetComponent<UIBlock2D>();
@@ -75,13 +78,13 @@ public class PanelItem : MonoBehaviour, IPanelAnimatable
             Block = block,
             From = block.Position.XY.Value,
             To = targetPosition
-        }.Run(animDuration);
+        }.Run(AnimDuration);
 
         scaleHandle = new LocalScaleAnimation{
             Target = block.transform,
             From = block.transform.localScale,
             To = targetScale
-        }.Run(animDuration);
+        }.Run(AnimDuration);
     }
 
     public void AnimateToOriginal(){
@@ -94,13 +97,41 @@ public class PanelItem : MonoBehaviour, IPanelAnimatable
             Block = block,
             From = block.Position.XY.Value,
             To = originalPosition
-        }.Run(animDuration);
+        }.Run(ExitDuration);
 
         scaleHandle = new LocalScaleAnimation{
             Target = block.transform,
             From = block.transform.localScale,
             To = originalScale
-        }.Run(animDuration);
+        }.Run(ExitDuration);
+    }
+
+    public bool IsAtOriginal(){
+        if(block == null) return true;
+
+        Vector2 pos = block.Position.XY.Value;
+        Vector3 scale = block.transform.localScale;
+
+        bool posAtOriginal = Mathf.Abs(pos.x - originalPosition.x) < 0.001f && Mathf.Abs(pos.y - originalPosition.y) < 0.001f;
+        bool scaleAtOriginal = Mathf.Abs(scale.x - originalScale.x) < 0.001f
+            && Mathf.Abs(scale.y - originalScale.y) < 0.001f
+            && Mathf.Abs(scale.z - originalScale.z) < 0.001f;
+
+        return posAtOriginal && scaleAtOriginal;
+    }
+
+    public bool IsAtTarget(){
+        if(block == null) return true;
+
+        Vector2 pos = block.Position.XY.Value;
+        Vector3 scale = block.transform.localScale;
+
+        bool posAtTarget = Mathf.Abs(pos.x - targetPosition.x) < 0.001f && Mathf.Abs(pos.y - targetPosition.y) < 0.001f;
+        bool scaleAtTarget = Mathf.Abs(scale.x - targetScale.x) < 0.001f
+            && Mathf.Abs(scale.y - targetScale.y) < 0.001f
+            && Mathf.Abs(scale.z - targetScale.z) < 0.001f;
+
+        return posAtTarget && scaleAtTarget;
     }
 
     #region LETTER POP
@@ -120,7 +151,7 @@ public class PanelItem : MonoBehaviour, IPanelAnimatable
             Target = block.transform,
             From = Vector3.zero,
             To = Vector3.one
-        }.Run(animDuration);
+        }.Run(AnimDuration);
     }
     #endregion
 
