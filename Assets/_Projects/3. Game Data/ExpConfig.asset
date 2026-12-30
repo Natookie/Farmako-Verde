@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27b963f6c57367148a10f5921664f4e2, type: 3}
+  m_Name: ExpConfig
+  m_EditorClassIdentifier: Assembly-CSharp::ExpConfig
+  auraLevelExp: 000000002800000064000000b400000018010000
+  intellectLevelExp: 000000002800000064000000b40000002c010000
+  minerals:
+  - mineral: {fileID: 11400000, guid: 0ea6f1b0de05f114d9877028af207714, type: 2}
+    exp: 2
+  - mineral: {fileID: 11400000, guid: e33134d0b0e0c9e49a1b389b555b8bc5, type: 2}
+    exp: 4
+  - mineral: {fileID: 11400000, guid: 54ef6f31ffbc9e54696a4f930d03279c, type: 2}
+    exp: 4
+  - mineral: {fileID: 11400000, guid: 912e5bd33e7cafd4199d96ecf5ca0075, type: 2}
+    exp: 7
+  enemies:
+  - enemy: {fileID: 11400000, guid: 3e2f0d46b146c0f44912bbda31697d35, type: 2}
+    exp: 3
+  - enemy: {fileID: 11400000, guid: bf0df08fd64349d428be136f7096de00, type: 2}
+    exp: 5
+  - enemy: {fileID: 11400000, guid: becce301e7f2e1a48913ba1e54a351ee, type: 2}
+    exp: 8
+  - enemy: {fileID: 11400000, guid: 56fece5c93f97904a81348f5219413fd, type: 2}
+    exp: 50
+  brewSuccessPerPotion: 3
+  firstTimeRecipeBonus: 15
+  brewFailed: 1
+  easyOrder: 10
+  normalOrder: 20
+  hardOrder: 30
+  potionDifficulty:
+  - potion: {fileID: 11400000, guid: be3a537821840d949bd8a1f005913f12, type: 2}
+    difficulty: 0
+  - potion: {fileID: 11400000, guid: 5a6ce9393fb6a544fa0a0d76fad8c107, type: 2}
+    difficulty: 0
+  - potion: {fileID: 11400000, guid: b392a5552d69f1043834eda9a7dc0bdd, type: 2}
+    difficulty: 0
+  - potion: {fileID: 11400000, guid: 846462df7aafe76459ae69bd3e6f1a78, type: 2}
+    difficulty: 1
+  - potion: {fileID: 11400000, guid: 334efb6b8a377cb4088b271f542bb327, type: 2}
+    difficulty: 1
+  - potion: {fileID: 11400000, guid: 57a6dfc7c976d414d9e4e80461e49c17, type: 2}
+    difficulty: 1
+  - potion: {fileID: 11400000, guid: 36780b92dd19f704ea6709a3db3ca844, type: 2}
+    difficulty: 1
+  - potion: {fileID: 11400000, guid: da40adf50bc80e140be51e8db47fe973, type: 2}
+    difficulty: 1
+  - potion: {fileID: 11400000, guid: 78e9a23ee6e701a469e7a25cfacf5250, type: 2}
+    difficulty: 2
+  - potion: {fileID: 11400000, guid: a9c97c3c32949ca4d8575d9481bc6876, type: 2}
+    difficulty: 2
