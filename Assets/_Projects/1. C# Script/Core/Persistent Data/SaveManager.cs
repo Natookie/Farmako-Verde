@@ -82,6 +82,7 @@ public class SaveManager : MonoBehaviour
         if(QuestManager.Instance != null){
             data.activeQuests = QuestManager.Instance.SnapshotActive();
             data.completedQuests = QuestManager.Instance.SnapshotCompleted();
+            data.questProgress = QuestManager.Instance.SnapshotActiveProgress();
         }
 
         if(CalendarSystem.Instance != null) CalendarSystem.Instance.Snapshot(data.calendar);
@@ -136,8 +137,7 @@ public class SaveManager : MonoBehaviour
         if(FarmManager.Instance) FarmManager.Instance.LoadSaveData(data.farmTiles);
         DialogueFlags.Restore(data.dialogueFlags);
 
-        if(QuestManager.Instance != null)
-            QuestManager.Instance.Restore(data.activeQuests, data.completedQuests);
+       if(QuestManager.Instance != null) QuestManager.Instance.Restore(data.activeQuests, data.completedQuests, data.questProgress);
 
         if(CalendarSystem.Instance != null) CalendarSystem.Instance.Restore(data.calendar);
         if(DaySystem.Instance != null){
@@ -155,6 +155,18 @@ public class SaveManager : MonoBehaviour
             File.Delete(SavePath);
             if(showLog) Debug.Log("Save file deleted!");
         }
+    }
+
+    [Button("Nuke Save Data")]
+    public void NukeSaveData(){
+        SaveData data = new SaveData();
+        data.lastSaveTime = System.DateTime.Now.ToString();
+
+        string json = JsonUtility.ToJson(data, true);
+        if(useEncryption) json = EncryptDecrypt(json);
+        File.WriteAllText(SavePath, json);
+
+        if(showLog) Debug.Log($"Save data nuked (file kept): {SavePath}");
     }
 
     [Button("Reset First Interactions")]

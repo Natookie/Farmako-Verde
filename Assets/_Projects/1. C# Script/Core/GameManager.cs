@@ -33,7 +33,12 @@ public class GameManager : MonoBehaviour
     }
 
     void Start(){
-        if(SaveManager.Instance != null) SaveManager.Instance.LoadGame();
+        bool loaded = false;
+        if(SaveManager.Instance != null) loaded = SaveManager.Instance.LoadGame();
+        if(QuestManager.Instance != null){
+            // if(!loaded) return;
+            QuestManager.Instance.StartAutoQuests();
+        }
     }
 
     void Update(){

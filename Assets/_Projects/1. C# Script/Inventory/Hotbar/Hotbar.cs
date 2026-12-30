@@ -177,6 +177,8 @@ public class Hotbar : MonoBehaviour
             PlayerStatsProvider.Instance.SetPetModifier(item.statModifier, item.itemName);
 
         UpdateHotbarUI();
+
+        QuestEvents.Equipped(item);
     }
 
     public void SelectTool(int index){
@@ -221,6 +223,8 @@ public class Hotbar : MonoBehaviour
 
         toolHotbar[index] = item;
         UpdateHotbarUI();
+
+        QuestEvents.Equipped(item);
     }
 
     public bool TryAddToEmptyFlex(ItemData item){
@@ -232,6 +236,7 @@ public class Hotbar : MonoBehaviour
             if(flexHotbar[i] == null){
                 flexHotbar[i] = item;
                 UpdateHotbarUI();
+                QuestEvents.Equipped(item);
                 return true;
             }
         }
@@ -255,6 +260,8 @@ public class Hotbar : MonoBehaviour
         else flexHotbar[index] = item;
 
         UpdateHotbarUI();
+
+        QuestEvents.Equipped(item);
         return true;
     }
 

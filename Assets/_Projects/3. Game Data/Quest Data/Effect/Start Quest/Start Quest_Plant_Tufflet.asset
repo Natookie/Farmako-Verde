@@ -1,0 +1,15 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 094e3b34b244ffc4f8938cda9e163094, type: 3}
+  m_Name: Start Quest_Plant_Tufflet
+  m_EditorClassIdentifier: Assembly-CSharp::StartQuestEffect
+  quest: {fileID: 11400000, guid: be3b43525f9818e4d86c27d4ad19c16d, type: 2}

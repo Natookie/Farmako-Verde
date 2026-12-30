@@ -1,29 +1,27 @@
 using UnityEngine;
-using NaughtyAttributes;
-
-public enum QuestDisplayMode { Marker, Progress, Simple }
+using System.Collections.Generic;
 
 [CreateAssetMenu(fileName = "Quest Definition", menuName = "Quest/Quest Definition")]
-public class QuestDefinition : ScriptableObject
+public class QuestDefinition : DialogueAction
 {
     [Header("IDENTITY")]
     public string questId;
     public string title;
     [TextArea(2, 4)] public string description;
 
-    [Header("DISPLAY")]
-    public QuestDisplayMode displayMode = QuestDisplayMode.Simple;
-    public string completionFormat = "{0}";
+    [Header("OBJECTIVES")]
+    public List<QuestObjective> objectives = new List<QuestObjective>();
 
-    [Header("PROGRESS")]
-    [ShowIf(nameof(IsProgressMode))]
-    public int targetCount = 1;
+    [Header("PREREQUISITES")]
+    public List<QuestCondition> prerequisites = new List<QuestCondition>();
 
-    public bool IsMarkerMode => displayMode == QuestDisplayMode.Marker;
-    public bool IsProgressMode => displayMode == QuestDisplayMode.Progress;
+    [Header("EFFECTS")]
+    public List<QuestEffect> onStartEffects = new List<QuestEffect>();
+    public List<QuestEffect> onCompleteEffects = new List<QuestEffect>();
 
-    void OnValidate(){
-        if(displayMode == QuestDisplayMode.Marker && string.IsNullOrEmpty(completionFormat))
-            completionFormat = "{0}m";
+    public override void Execute(){
+        if(string.IsNullOrEmpty(questId)) return;
+        if(QuestManager.Instance == null) return;
+        QuestManager.Instance.StartQuest(questId);
     }
 }

@@ -45,6 +45,7 @@ public class SaveData
     [Header("QUESTS")]
     public List<string> activeQuests = new List<string>();
     public List<string> completedQuests = new List<string>();
+    public List<QuestProgressSave> questProgress = new List<QuestProgressSave>();
 
     [Header("TIMESTAMP")]
     public string lastSaveTime;
@@ -103,4 +104,11 @@ public class CalendarData
     public int totalDays = 0;
     public int currentMinuteOfDay = 0;
     public string currentTimeDisplay = "";
+}
+
+[System.Serializable]
+public class QuestProgressSave
+{
+    public string questId;
+    public int[] objectiveProgress;
 }

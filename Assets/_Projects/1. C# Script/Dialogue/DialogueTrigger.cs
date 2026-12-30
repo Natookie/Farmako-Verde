@@ -16,7 +16,7 @@ public class DialogueTrigger : MonoBehaviour, IInteractable
 
     [Header("ENTRIES"), Tooltip("First entry whose condition is met wins")]
     [SerializeField] private List<Entry> entries = new List<Entry>();
-    [SerializeField] private string npcName;
+    [SerializeField] private Speaker speaker;
 
     [Header("QUICK DEBUG")]
     [ReadOnly] [SerializeField] private string resolvedGraphName;
@@ -33,7 +33,7 @@ public class DialogueTrigger : MonoBehaviour, IInteractable
         resolvedGraphName = chosen.Graph.name;
 
         PanelManager.Instance.ToggleDialogue();
-        DialogueManager.Instance.StartDialogue(chosen.Graph);
+        DialogueManager.Instance.StartDialogue(chosen.Graph, speaker);
 
         chosen.Condition?.OnConsumed();
     }
@@ -48,7 +48,7 @@ public class DialogueTrigger : MonoBehaviour, IInteractable
     }
 
     string GetInstanceKey() => $"{gameObject.scene.name}_{gameObject.name}";
-    string IInteractable.GetPrompt() => $"Talk to {npcName}";
+    string IInteractable.GetPrompt() => speaker != null ? $"Talk to {speaker.speakerName}" : "Talk";
 
     void IInteractable.OnHoverEnter() { }
     void IInteractable.OnHoverExit() { }

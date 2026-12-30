@@ -12,6 +12,8 @@ public class FarmManager : MonoBehaviour
 
     public ItemDatabase ItemDatabase => itemDatabase;
 
+    public event System.Action<FarmTile, CropData> OnPlanted;
+
     void Awake(){
         if(Instance == null) Instance = this;
         else{
@@ -27,6 +29,11 @@ public class FarmManager : MonoBehaviour
         if(DaySystem.Instance != null) DaySystem.Instance.OnDayChanged -= OnDayChanged;
     }
     void OnDayChanged(int day) => RevertTilledTiles();
+
+    public void NotifyPlanted(FarmTile tile, CropData crop){
+        if(tile == null || crop == null) return;
+        OnPlanted?.Invoke(tile, crop);
+    }
 
     public void Register(FarmTile tile){
         if(tile == null || string.IsNullOrEmpty(tile.TileId)) return;
@@ -67,7 +74,6 @@ public class FarmManager : MonoBehaviour
             savedIds.Add(entry.tileId);
 
             if(TryGetTile(entry.tileId, out FarmTile tile)) tile.FromSave(entry, itemDatabase);
-            // else Debug.LogWarning($"FarmManager.LoadSaveData: no tile for id '{entry.tileId}'.");
         }
 
         int resetCount = 0;

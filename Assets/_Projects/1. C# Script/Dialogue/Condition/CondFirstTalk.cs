@@ -6,15 +6,11 @@ public class CondFirstTalk : DialogueCondition
     [Tooltip("Leave empty to key off the owning DialogueTrigger's GameObject.")]
     [SerializeField] private string keyOverride;
 
-    private string resolvedKey;
-
-    public override bool IsMet(){
-        resolvedKey = string.IsNullOrEmpty(keyOverride) ? DialogueFlags.CurrentTriggerKey : keyOverride;
-        return !DialogueFlags.Has(resolvedKey);
-    }
-
+    string ResolveKey() => string.IsNullOrEmpty(keyOverride) ? DialogueFlags.CurrentTriggerKey : keyOverride;
+    public override bool IsMet() => !DialogueFlags.Has(ResolveKey());
     public override void OnConsumed(){
-        if(string.IsNullOrEmpty(resolvedKey)) return;
-        DialogueFlags.Set(resolvedKey);
+        string key = ResolveKey();
+        if(string.IsNullOrEmpty(key)) return;
+        DialogueFlags.Set(key);
     }
 }

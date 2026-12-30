@@ -39,8 +39,9 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private float continueCooldown = 0.25f;
 
     [Header("QUICK DEBUG")]
-    [SerializeField, ReadOnly] private int revealedCount;
-    [SerializeField, ReadOnly] private int totalVisibleChars;
+    [SerializeField, ReadOnly] public int revealedCount;
+    [SerializeField, ReadOnly] public int totalVisibleChars;
+    [SerializeField, ReadOnly] public Speaker currentTalkSpeaker;
 
     public System.Action OnDialogueEnded;
 
@@ -191,7 +192,8 @@ public class DialogueManager : MonoBehaviour
     #endregion
 
     #region DIALOGUE FLOW
-    public void StartDialogue(DialogueGraph graph){
+    public void StartDialogue(DialogueGraph graph, Speaker talkSpeaker = null){
+        currentTalkSpeaker = talkSpeaker;
         currentGraph = graph;
         currentNode = graph.GetStartNode();
         if(currentNode == null){
@@ -494,6 +496,8 @@ public class DialogueManager : MonoBehaviour
     void EndDialogue(){
         DialogueNode endingNode = currentNode;
         DialogueGraph endingGraph = currentGraph;
+        Speaker talkSpeaker = currentTalkSpeaker;
+        currentTalkSpeaker = null;
 
         dialoguePanel.SetActive(false);
         ClearChoices();
@@ -510,6 +514,9 @@ public class DialogueManager : MonoBehaviour
 
         endingNode?.onEndAction?.Execute();
         endingGraph?.onEndAction?.Execute();
+
+        if(talkSpeaker != null)
+            QuestEvents.TalkedTo(talkSpeaker);
 
         OnDialogueEnded?.Invoke();
     }

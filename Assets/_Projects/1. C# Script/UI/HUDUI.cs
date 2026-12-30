@@ -10,8 +10,6 @@ public class HUDUI : MonoBehaviour
 
     [Header("QUEST")]
     [SerializeField] private GameObject questContent;
-    [SerializeField] private PanelAnimator questContentAnimator;
-    [Space(10)]
     [SerializeField] private TextBlock questTitle;
     [SerializeField] private TextBlock questDescription;
     [SerializeField] private TextBlock questCompletion;
@@ -39,14 +37,7 @@ public class HUDUI : MonoBehaviour
 
     public void ToggleQuestContent(){
         if(questContent == null) return;
-
-        if(questContent.activeSelf){
-            if(questContentAnimator != null) questContentAnimator.CloseAndDisable();
-            else questContent.SetActive(false);
-        }
-        else{
-            questContent.SetActive(true);
-        }
+        questContent.SetActive(!questContent.activeSelf);
     }
 
     void Update(){
@@ -56,51 +47,62 @@ public class HUDUI : MonoBehaviour
     void RefreshQuest(){
         if(QuestManager.Instance == null) return;
 
-        string id = QuestManager.Instance.GetPrimaryQuestId();
-        if(string.IsNullOrEmpty(id)){
+        QuestInstance inst = QuestManager.Instance.GetPrimaryQuest();
+        if(inst == null || inst.definition == null){
             if(questTitle != null) questTitle.Text = "No Active Quest";
             if(questDescription != null) questDescription.Text = "";
             if(questCompletion != null) questCompletion.Text = "";
             return;
         }
 
-        QuestDefinition def = QuestManager.Instance.GetDefinition(id);
-        if(def == null){
-            if(questTitle != null) questTitle.Text = "";
-            if(questDescription != null) questDescription.Text = id;
-            if(questCompletion != null) questCompletion.Text = "";
-            return;
-        }
+        QuestDefinition def = inst.definition;
 
         if(questTitle != null) questTitle.Text = def.title;
         if(questDescription != null) questDescription.Text = def.description;
 
         if(questCompletion == null) return;
 
-        switch(def.displayMode){
-            case QuestDisplayMode.Marker:
-                questCompletion.Text = FormatMarker(def);
-                break;
-            case QuestDisplayMode.Progress:
-                questCompletion.Text = FormatProgress(def, id);
-                break;
-            default:
-                questCompletion.Text = string.IsNullOrEmpty(def.completionFormat) ? "" : def.completionFormat;
-                break;
+        if(def.objectives == null || def.objectives.Count == 0){
+            questCompletion.Text = "";
+            return;
         }
-    }
 
-    string FormatMarker(QuestDefinition def){
-        if(playerTransform == null || MarkerManager.Instance == null) return "";
-        MarkerTarget target = MarkerManager.Instance.GetPrimaryTarget();
-        if(target == null) return "";
+        if(def.objectives.Count == 1){
+            QuestObjective obj = def.objectives[0];
+            if(obj == null){
+                questCompletion.Text = "";
+                return;
+            }
 
-        float dist = Vector3.Distance(playerTransform.position, target.WorldPosition);
-        return string.Format(def.completionFormat, Mathf.RoundToInt(dist));
-    }
+            int progress = inst.objectiveProgress != null && inst.objectiveProgress.Length > 0
+                ? inst.objectiveProgress[0]
+                : 0;
 
-    string FormatProgress(QuestDefinition def, string id){
-        int current = QuestManager.Instance.GetProgress(id);
-        return string.Format(def.completionFormat, current, def.targetCount);
+            questCompletion.Text = obj.GetProgressDisplay(progress);
+            return;
+        }
+
+        int sumProgress = 0;
+        int sumTarget = 0;
+
+        for(int i = 0; i < def.objectives.Count; i++){
+            QuestObjective obj = def.objectives[i];
+            if(obj == null) continue;
+
+            int progress = inst.objectiveProgress != null && i < inst.objectiveProgress.Length
+                ? inst.objectiveProgress[i]
+                : 0;
+
+            int target = Mathf.Max(1, obj.TargetCount);
+            sumProgress += Mathf.Clamp(progress, 0, target);
+            sumTarget += target;
+        }
+
+        if(sumTarget <= 0){
+            questCompletion.Text = "";
+            return;
+        }
+
+        questCompletion.Text = $"{sumProgress}/{sumTarget}";
     }
 }

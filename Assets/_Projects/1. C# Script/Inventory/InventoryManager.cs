@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Collections;
 using System.Collections.Generic;
 using NaughtyAttributes;
 
@@ -13,9 +12,6 @@ public class InventoryManager : MonoBehaviour
 
     [Header("INVENTORY")]
     [SerializeField] private List<InventorySaveData> inventoryItems = new List<InventorySaveData>();
-
-    [Header("STARTER ITEMS")]
-    [SerializeField] private ItemData[] starterItems;
 
     [Header("QUICK DEBUG")]
     [ReadOnly] public int totalSlots;
@@ -31,20 +27,6 @@ public class InventoryManager : MonoBehaviour
         else{
             Destroy(gameObject);
             return;
-        }
-    }
-
-    IEnumerator Start(){
-        yield return new WaitForEndOfFrame();
-        SeedStarterItems();
-    }
-
-    void SeedStarterItems(){
-        if(starterItems == null) return;
-        foreach(ItemData item in starterItems){
-            if(item == null) continue;
-            if(GetItemQuantity(item.itemName) > 0) continue;
-            AddItem(item.itemName, 1);
         }
     }
 
@@ -82,13 +64,14 @@ public class InventoryManager : MonoBehaviour
     }
     #endregion
 
-    #region  DEBUG
+    #region DEBUG
     [Button("Add Item (Debug)", EButtonEnableMode.Playmode)]
     public void DebugAddItem(){
         if(!enableDebugTool) return;
         if(itemToAdd == null) return;
         AddItem(itemToAdd.itemName, itemQuantityToAdd);
     }
+
     [Button("Remove Item (Debug)", EButtonEnableMode.Playmode)]
     public void DebugRemoveItem(){
         if(!enableDebugTool) return;
@@ -98,6 +81,7 @@ public class InventoryManager : MonoBehaviour
 
     [Button("Add All Items (Debug)", EButtonEnableMode.Playmode)]
     public void DebugAddAllItemsButton() => DebugAddAllItems(5);
+
     public void DebugAddAllItems(int quantity = 5){
         if(!enableDebugTool) return;
         if(itemDatabase == null){
@@ -148,7 +132,7 @@ public class InventoryManager : MonoBehaviour
     }
     #endregion
 
-    #region QUERRIES
+    #region QUERIES
     public int GetItemQuantity(string itemName){
         InventorySaveData existing = inventoryItems.Find(i => i.itemName == itemName);
         return existing != null ? existing.quantity : 0;

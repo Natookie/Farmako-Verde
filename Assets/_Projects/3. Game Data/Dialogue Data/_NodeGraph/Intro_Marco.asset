@@ -332,7 +332,7 @@ MonoBehaviour:
   - {fileID: 7346343044005760262}
   - {fileID: 3690146594871293318}
   - {fileID: 6130411466197843739}
-  onEndAction: {fileID: 11400000, guid: bd49eb1d229bbec48bcce8d5bf58aa08, type: 2}
+  onEndAction: {fileID: 0}
 --- !u!114 &3598161065705291913
 MonoBehaviour:
   m_ObjectHideFlags: 0

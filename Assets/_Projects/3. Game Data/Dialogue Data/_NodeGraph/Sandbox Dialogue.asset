@@ -131,4 +131,4 @@ MonoBehaviour:
   nodes:
   - {fileID: -928831051385213345}
   - {fileID: -4261464404728953846}
-  onEndAction: {fileID: 11400000, guid: ad292cd32c2142b4a81f9a189b288696, type: 2}
+  onEndAction: {fileID: 0}

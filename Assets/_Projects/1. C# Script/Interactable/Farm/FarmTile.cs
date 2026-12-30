@@ -146,6 +146,9 @@ public class FarmTile : MonoBehaviour, IInteractable
         stageStartUnix = 0;
         state = FarmTileState.Planted;
         RefreshVisual();
+
+        QuestEvents.Planted(cropData);
+        if(FarmManager.Instance != null) FarmManager.Instance.NotifyPlanted(this, cropData);
     }
 
     public void Water(){
@@ -163,6 +166,7 @@ public class FarmTile : MonoBehaviour, IInteractable
 
         int yield = Random.Range(crop.harvestYieldMin, crop.harvestYieldMax + 1);
         SpawnPickup(crop.harvestItem, yield, transform.position);
+        QuestEvents.Harvested(crop.harvestItem, yield);
 
         crop = null;
         currentStage = 0;

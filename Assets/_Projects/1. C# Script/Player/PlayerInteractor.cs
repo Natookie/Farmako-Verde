@@ -14,7 +14,6 @@ public class PlayerInteractor : MonoBehaviour
     [Header("MOUSE")]
     [SerializeField] private Camera mainCamera;
     [SerializeField] private float clickRange = 3f;
-    [SerializeField] private bool enableMouseClick = true;
 
     [Header("REFERENCES")]
     [SerializeField] private PromptUI promptUI;

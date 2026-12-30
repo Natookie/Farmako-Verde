@@ -33,7 +33,6 @@ public class InventoryUI : MonoBehaviour
 
     private InventoryManager IM;
     private ItemSlotUI selectedSlot;
-    private bool hasRenderedOnce;
 
     public Hotbar Hotbar => hotbar;
 
@@ -60,7 +59,6 @@ public class InventoryUI : MonoBehaviour
         yield return new WaitForEndOfFrame();
         UpdateUI();
         if(hotbar != null) hotbar.UpdateHotbarUI();
-        hasRenderedOnce = true;
     }
 
     void OnDestroy(){
