@@ -115709,6 +115709,7 @@ MonoBehaviour:
   subTitleText: {fileID: 1900203732}
   panelAnimator: {fileID: 679128986}
   noCropSprite: {fileID: 21300000, guid: ae3846033ea203244b3a1befa7e316a0, type: 3}
+  hoverDwellSeconds: 0.75
   isVisible: 0
   currentTitle: 
   currentSubTitle: 

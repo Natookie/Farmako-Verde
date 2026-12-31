@@ -16,6 +16,7 @@ public class FarmTileUI : MonoBehaviour
 
     [Header("SETTINGS")]
     [SerializeField] private Sprite noCropSprite;
+    [SerializeField] private float hoverDwellSeconds = 1.5f;
 
     [Header("QUICK DEBUG")]
     [ReadOnly] public bool isVisible;
@@ -23,6 +24,8 @@ public class FarmTileUI : MonoBehaviour
     [ReadOnly] public string currentSubTitle;
 
     private FarmTile currentTile;
+    private FarmTile pendingTile;
+    private float hoverTimer;
 
     void Awake(){
         if(Instance == null) Instance = this;
@@ -35,12 +38,17 @@ public class FarmTileUI : MonoBehaviour
     }
 
     void LateUpdate(){
-        if(!isVisible) return;
-
         if(PanelManager.Instance != null && PanelManager.Instance.IsAnyPanelOpen){
-            Hide();
+            if(isVisible || pendingTile != null) Hide();
             return;
         }
+
+        if(pendingTile != null){
+            hoverTimer -= Time.deltaTime;
+            if(hoverTimer <= 0f) PromotePending();
+        }
+
+        if(!isVisible) return;
 
         if(currentTile == null){
             Hide();
@@ -56,10 +64,8 @@ public class FarmTileUI : MonoBehaviour
         if(PanelManager.Instance != null && PanelManager.Instance.IsAnyPanelOpen) return;
         if(rootBlock == null || iconBlock == null || titleText == null || subTitleText == null) return;
 
-        currentTile = tile;
-        isVisible = true;
-        if(rootBlock != null) panelAnimator.ShowTarget();
-        ApplyContent(tile);
+        pendingTile = tile;
+        hoverTimer = hoverDwellSeconds;
     }
 
     public void RefreshIfShowing(FarmTile tile){
@@ -67,6 +73,20 @@ public class FarmTileUI : MonoBehaviour
         if(tile == null) return;
         if(currentTile != tile) return;
 
+        ApplyContent(tile);
+    }
+
+    void PromotePending(){
+        FarmTile tile = pendingTile;
+        pendingTile = null;
+
+        if(tile == null) return;
+        if(PanelManager.Instance != null && PanelManager.Instance.IsAnyPanelOpen) return;
+        if(rootBlock == null || iconBlock == null || titleText == null || subTitleText == null) return;
+
+        currentTile = tile;
+        isVisible = true;
+        if(rootBlock != null) panelAnimator.ShowTarget();
         ApplyContent(tile);
     }
 
@@ -80,6 +100,7 @@ public class FarmTileUI : MonoBehaviour
     }
 
     public void Hide(){
+        pendingTile = null;
         isVisible = false;
         currentTile = null;
         if(rootBlock != null) panelAnimator.ShowOriginal();

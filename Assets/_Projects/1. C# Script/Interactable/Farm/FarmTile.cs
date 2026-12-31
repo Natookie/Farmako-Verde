@@ -80,10 +80,7 @@ public class FarmTile : MonoBehaviour, IInteractable
 
         if(elapsed >= requiredSeconds) CompleteStage();
     }
-
-    public void SetTileId(string id){
-        tileId = id;
-    }
+    public void SetTileId(string id) => tileId = id;
 
     #region INTERACTION
     void IInteractable.Interact(){
