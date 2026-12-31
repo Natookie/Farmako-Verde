@@ -186,11 +186,12 @@ public class InventoryUI : MonoBehaviour
 
         if(item.category == ItemCategory.Special){
             if(hotbar != null) hotbar.EquipPet(item);
+            RefreshInUseBorders();
             return;
         }
 
         if(Keyboard.current != null && Keyboard.current.shiftKey.isPressed){
-            if(hotbar != null && hotbar.CanGoInFlex(item)) hotbar.TryAddToEmptyFlex(item);
+            if(hotbar != null && hotbar.CanGoInFlex(item)) TryAddToEmptyFlex(item);
             return;
         }
 
@@ -201,11 +202,12 @@ public class InventoryUI : MonoBehaviour
 
         if(item.toolType != ToolType.None){
             if(hotbar != null) hotbar.AssignToolFromItem(item);
+            RefreshInUseBorders();
             return;
         }
 
         if(hotbar != null && hotbar.CanGoInFlex(item) && !hotbar.IsItemInFlex(item)){
-            hotbar.TryAddToEmptyFlex(item);
+            TryAddToEmptyFlex(item);
             return;
         }
     }
@@ -252,6 +254,13 @@ public class InventoryUI : MonoBehaviour
     public bool AssignFlexFromGhost(int index, ItemData item){
         if(hotbar == null) return false;
         bool result = hotbar.AssignFlexFromGhost(index, item);
+        if(result) RefreshInUseBorders();
+        return result;
+    }
+
+    public bool TryAddToEmptyFlex(ItemData item){
+        if(hotbar == null) return false;
+        bool result = hotbar.TryAddToEmptyFlex(item);
         if(result) RefreshInUseBorders();
         return result;
     }

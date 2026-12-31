@@ -83630,6 +83630,7 @@ MonoBehaviour:
   currentDirectionIndex: 0
   currentAngle: 0
   aimDirection: {x: 0, y: 0}
+  worldAimDirection: {x: 0, y: 0}
   isTpsMode: 0
   spriteRenderer: {fileID: 435973726}
   playerRoot: {fileID: 1247917325}
@@ -341952,7 +341953,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2c200130f361a5a4d9116d707d97ba08, type: 2}
   - {fileID: 11400000, guid: 13a7c414ffd80da449e3986321771dbf, type: 2}
   autoStartQuests:
-  - {fileID: 11400000, guid: 93cd7585eaa04e14f9b9518a68842984, type: 2}
+  - {fileID: 11400000, guid: 3712ecfe7853bbd4a99f9d9983145e0f, type: 2}
 --- !u!1 &1744720143
 GameObject:
   m_ObjectHideFlags: 0
