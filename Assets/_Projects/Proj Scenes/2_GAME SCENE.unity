@@ -303142,6 +303142,7 @@ MonoBehaviour:
   bicolText: {fileID: 142386040}
   timeText: {fileID: 758848572}
   questContent: {fileID: 1384483667}
+  questAnimator: {fileID: 1384483670}
   questTitle: {fileID: 1847903435}
   questDescription: {fileID: 1655029945}
   questCompletion: {fileID: 1535344525}

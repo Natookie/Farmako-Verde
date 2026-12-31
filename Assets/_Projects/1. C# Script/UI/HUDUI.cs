@@ -10,6 +10,7 @@ public class HUDUI : MonoBehaviour
 
     [Header("QUEST")]
     [SerializeField] private GameObject questContent;
+    [SerializeField] private PanelAnimator questAnimator;
     [SerializeField] private TextBlock questTitle;
     [SerializeField] private TextBlock questDescription;
     [SerializeField] private TextBlock questCompletion;
@@ -37,7 +38,12 @@ public class HUDUI : MonoBehaviour
 
     public void ToggleQuestContent(){
         if(questContent == null) return;
-        questContent.SetActive(!questContent.activeSelf);
+
+        if(questContent.activeSelf){
+            if(questAnimator != null) questAnimator.CloseAndDisable();
+            else questContent.SetActive(false);
+        }
+        else questContent.SetActive(true);
     }
 
     void Update(){

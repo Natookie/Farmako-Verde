@@ -1337,10 +1337,10 @@ MonoBehaviour:
         z: 0
       Rotation:
         value:
-          x: -0.13284954
-          y: 0.000000002845086
-          z: -0.13402426
-          w: 0.9820329
+          x: -0.13284951
+          y: 0.000000001896724
+          z: -0.13402428
+          w: 0.98203284
     m_MetaData:
     - Mode: 2
       Tension: 0.5
@@ -2098,6 +2098,12 @@ MonoBehaviour:
   staggerDelay: 0.05
   enterMode: 1
   exitMode: 1
+  clipMask: {fileID: 0}
+  fadeOnEnter: 1
+  fadeOnExit: 1
+  fadeDuration: 0.2
+  fadeFrom: 0
+  fadeTo: 1
   debugPreview: 0
 --- !u!1 &125831019
 GameObject:
@@ -2139,7 +2145,7 @@ MonoBehaviour:
         Raw: 1920
         Type: 0
       Y:
-        Raw: 1081.4695
+        Raw: 1079.556
         Type: 0
       Z:
         Raw: 0
@@ -2388,7 +2394,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 1}
-  m_LocalScale: {x: 0.009246678, y: 0.009246678, z: 0.009246678}
+  m_LocalScale: {x: 0.0092630675, y: 0.0092630675, z: 0.0092630675}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1673974489}
@@ -3308,7 +3314,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PanelItem
   block: {fileID: 237817342}
+  sameDuration: 1
   animDuration: 0.3
+  animDurationRange: {x: 0.3, y: 0.3}
   originalPosition: {x: -2659, y: 0}
   targetPosition: {x: 953, y: 0}
   originalScale: {x: 0.99950385, y: 0.99950385, z: 0.99950385}
@@ -4300,7 +4308,7 @@ Transform:
   m_GameObject: {fileID: 303418163}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 859, y: -427.56125, z: 0}
+  m_LocalPosition: {x: 859, y: -426.7002, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4580,7 +4588,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PanelItem
   block: {fileID: 303418165}
+  sameDuration: 1
   animDuration: 0.3
+  animDurationRange: {x: 0.3, y: 0.3}
   originalPosition: {x: -1238, y: 0}
   targetPosition: {x: 0, y: 0}
   originalScale: {x: 1, y: 1, z: 1}
@@ -5286,7 +5296,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -537.8672, y: 322.23254}
+  m_AnchoredPosition: {x: -537.8672, y: 321.37146}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &432274178
@@ -5413,7 +5423,7 @@ MonoBehaviour:
         Raw: 0
         Type: 0
       Y:
-        Raw: 486.66125
+        Raw: 485.8002
         Type: 0
       Z:
         Raw: 0
@@ -8395,7 +8405,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PanelItem
   block: {fileID: 816527650}
+  sameDuration: 1
   animDuration: 0.5
+  animDurationRange: {x: 0.3, y: 0.3}
   originalPosition: {x: -960, y: 164.58}
   targetPosition: {x: 0, y: 164.58}
   originalScale: {x: 1, y: 1, z: 1}
@@ -9399,6 +9411,12 @@ MonoBehaviour:
   staggerDelay: 0.05
   enterMode: 1
   exitMode: 1
+  clipMask: {fileID: 0}
+  fadeOnEnter: 1
+  fadeOnExit: 1
+  fadeDuration: 0.2
+  fadeFrom: 0
+  fadeTo: 1
   debugPreview: 0
 --- !u!1 &869350188
 GameObject:
@@ -10081,7 +10099,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PanelItem
   block: {fileID: 870641015}
+  sameDuration: 1
   animDuration: 0.5
+  animDurationRange: {x: 0.3, y: 0.3}
   originalPosition: {x: -960, y: 380.9856}
   targetPosition: {x: 0, y: 380.9856}
   originalScale: {x: 1, y: 1, z: 1}
@@ -10157,7 +10177,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PanelItem
   block: {fileID: 915716655}
+  sameDuration: 1
   animDuration: 0.3
+  animDurationRange: {x: 0.3, y: 0.3}
   originalPosition: {x: -600, y: -0}
   targetPosition: {x: 0, y: 0}
   originalScale: {x: 1, y: 1, z: 1}
@@ -11327,7 +11349,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PanelItem
   block: {fileID: 1055381370}
+  sameDuration: 1
   animDuration: 0.5
+  animDurationRange: {x: 0.3, y: 0.3}
   originalPosition: {x: -960, y: 164.58}
   targetPosition: {x: 0, y: 164.58}
   originalScale: {x: 1, y: 1, z: 1}
@@ -11667,14 +11691,17 @@ MonoBehaviour:
     panel: {fileID: 113413205}
     character: {fileID: 1654234105}
     targetTime: 0
+    panelAnimator: {fileID: 0}
   - button: {fileID: 1698340506}
     panel: {fileID: 1685691697}
     character: {fileID: 509946258}
     targetTime: 3
+    panelAnimator: {fileID: 0}
   - button: {fileID: 1694017473}
     panel: {fileID: 857577323}
     character: {fileID: 1086618888}
     targetTime: 4
+    panelAnimator: {fileID: 0}
   debugIndex: 0
   cameraDirector: {fileID: 1934510858}
   dollyDuration: 0.6
@@ -12152,7 +12179,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PanelItem
   block: {fileID: 1101206938}
+  sameDuration: 1
   animDuration: 0.3
+  animDurationRange: {x: 0.3, y: 0.3}
   originalPosition: {x: -0, y: -704.9249}
   targetPosition: {x: 0, y: 0}
   originalScale: {x: 1, y: 1, z: 1}
@@ -12805,7 +12834,7 @@ Transform:
   m_GameObject: {fileID: 1196356632}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -164.42871, z: 0}
+  m_LocalPosition: {x: 0, y: -164.42874, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -13121,7 +13150,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PanelItem
   block: {fileID: 1223516497}
+  sameDuration: 1
   animDuration: 0.4
+  animDurationRange: {x: 0.3, y: 0.3}
   originalPosition: {x: -600, y: 0}
   targetPosition: {x: 0, y: 0}
   originalScale: {x: 1, y: 1, z: 1}
@@ -13691,7 +13722,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PanelItem
   block: {fileID: 1238263816}
+  sameDuration: 1
   animDuration: 0.45
+  animDurationRange: {x: 0.3, y: 0.3}
   originalPosition: {x: -1010, y: 600.112}
   targetPosition: {x: 0, y: 0}
   originalScale: {x: 1, y: 1, z: 1}
@@ -16228,7 +16261,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3847755057238318985, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -263.13254
+      value: -262.27145
       objectReference: {fileID: 0}
     - target: {fileID: 3847755057238318985, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -17338,7 +17371,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PanelItem
   block: {fileID: 1563315560}
+  sameDuration: 1
   animDuration: 0.3
+  animDurationRange: {x: 0.3, y: 0.3}
   originalPosition: {x: -1689, y: -846}
   targetPosition: {x: -558, y: 0}
   originalScale: {x: 1, y: 1, z: 1}
@@ -18906,6 +18941,12 @@ MonoBehaviour:
   staggerDelay: 0.05
   enterMode: 1
   exitMode: 1
+  clipMask: {fileID: 0}
+  fadeOnEnter: 1
+  fadeOnExit: 1
+  fadeDuration: 0.2
+  fadeFrom: 0
+  fadeTo: 1
   debugPreview: 0
 --- !u!114 &1694017473 stripped
 MonoBehaviour:
@@ -19002,7 +19043,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3847755057238318985, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -94.932526
+      value: -94.07144
       objectReference: {fileID: 0}
     - target: {fileID: 3847755057238318985, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.z
@@ -19175,7 +19216,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PanelItem
   block: {fileID: 1761935449}
+  sameDuration: 1
   animDuration: 0.3
+  animDurationRange: {x: 0.3, y: 0.3}
   originalPosition: {x: 953, y: 1164}
   targetPosition: {x: 953, y: 533}
   originalScale: {x: 0.9995039, y: 0.9995039, z: 0.99950385}
@@ -21617,7 +21660,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1934510852}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 90eebaab98e4b44b0ba8c79821e554e1, type: 3}
   m_Name: 
@@ -22204,7 +22247,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PanelItem
   block: {fileID: 1999226425}
+  sameDuration: 1
   animDuration: 0.3
+  animDurationRange: {x: 0.3, y: 0.3}
   originalPosition: {x: -699.0323, y: 0}
   targetPosition: {x: 0, y: 0}
   originalScale: {x: 1, y: 1, z: 1}
@@ -22841,7 +22886,7 @@ Transform:
   m_GameObject: {fileID: 2075900729}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 724.8602, y: 456.31226, z: 0}
+  m_LocalPosition: {x: 724.8602, y: 455.4512, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -23120,7 +23165,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PanelItem
   block: {fileID: 2075900731}
+  sameDuration: 1
   animDuration: 0.6
+  animDurationRange: {x: 0.3, y: 0.3}
   originalPosition: {x: -0, y: -145.10388}
   targetPosition: {x: 0, y: 0}
   originalScale: {x: 1, y: 1, z: 1}
@@ -23899,7 +23946,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3847755057238318985, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 73.26749
+      value: 74.12857
       objectReference: {fileID: 0}
     - target: {fileID: 3847755057238318985, guid: 1ebd8b2b567ed5f41903c0e349826a5d, type: 3}
       propertyPath: m_LocalPosition.z

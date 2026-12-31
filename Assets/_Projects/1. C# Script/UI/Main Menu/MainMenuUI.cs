@@ -11,6 +11,7 @@ public class MenuPanelLink
     public GameObject panel;
     public GameObject character;
     public float targetTime;
+    [ReadOnly] public PanelAnimator panelAnimator;
 }
 
 public class MainMenuUI : MonoBehaviour
@@ -42,7 +43,12 @@ public class MainMenuUI : MonoBehaviour
         if(links == null) return;
 
         foreach(MenuPanelLink link in links){
-            if(link == null || link.button == null) continue;
+            if(link == null) continue;
+
+            if(link.panel != null)
+                link.panelAnimator = link.panel.GetComponent<PanelAnimator>();
+
+            if(link.button == null) continue;
             MenuPanelLink captured = link;
             link.button.OnClick.AddListener(() => OnLinkClicked(captured));
         }
@@ -71,12 +77,8 @@ public class MainMenuUI : MonoBehaviour
         if(links == null) return;
         foreach(MenuPanelLink link in links){
             if(link == null || link.panel == null) continue;
-            if(link == target){
-                OpenPanel(link.panel);
-            }
-            else{
-                ClosePanel(link.panel);
-            }
+            if(link == target) OpenPanel(link);
+            else ClosePanel(link);
         }
     }
 
@@ -84,29 +86,27 @@ public class MainMenuUI : MonoBehaviour
         if(links == null) return;
         foreach(MenuPanelLink link in links){
             if(link == null || link.panel == null) continue;
-            ClosePanel(link.panel);
+            ClosePanel(link);
         }
     }
 
-    void OpenPanel(GameObject panel){
-        if(panel == null) return;
+    void OpenPanel(MenuPanelLink link){
+        if(link == null || link.panel == null) return;
 
-        if(!panel.activeSelf){
-            panel.SetActive(true);
+        if(!link.panel.activeSelf){
+            link.panel.SetActive(true);
             return;
         }
 
-        PanelAnimator animator = panel.GetComponent<PanelAnimator>();
-        if(animator != null) animator.PlayEnter();
+        if(link.panelAnimator != null) link.panelAnimator.PlayEnter();
     }
 
-    void ClosePanel(GameObject panel){
-        if(panel == null) return;
-        if(!panel.activeSelf) return;
+    void ClosePanel(MenuPanelLink link){
+        if(link == null || link.panel == null) return;
+        if(!link.panel.activeSelf) return;
 
-        PanelAnimator animator = panel.GetComponent<PanelAnimator>();
-        if(animator != null) animator.CloseAndDisable();
-        else panel.SetActive(false);
+        if(link.panelAnimator != null) link.panelAnimator.CloseAndDisable();
+        else link.panel.SetActive(false);
     }
 
     void GoToTime(float targetTime, Action onComplete){
