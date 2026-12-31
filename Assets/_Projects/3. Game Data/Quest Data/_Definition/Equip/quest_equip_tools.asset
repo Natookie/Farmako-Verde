@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4dee4adfc7fa85c4cba8c9cbbd1bda16, type: 3}
+  m_Name: quest_equip_tools
+  m_EditorClassIdentifier: Assembly-CSharp::QuestDefinition
+  questId: quest_equip_tools
+  title: Equip the tools given
+  description: 'Click ''b'' to open your inventory
+
+    Left click the inventory
+    slot to equip it on your hotbar'
+  markerEffect: {fileID: 0}
+  objectives:
+  - {fileID: 11400000, guid: 4fe966c81f3c7854d81a4d16d4b26242, type: 2}
+  - {fileID: 11400000, guid: 60839d3df9d65e645bb4e57962c3301d, type: 2}
+  - {fileID: 11400000, guid: d7e42ba89521392489e6457d7e2c3873, type: 2}
+  - {fileID: 11400000, guid: 2b9ef20cdef53884eb3c6d1fbd59d0b8, type: 2}
+  - {fileID: 11400000, guid: 3e7e240eb9c7b1b4facb332bd32aaa3f, type: 2}
+  prerequisites: []
+  onStartEffects: []
+  onCompleteEffects: []
+  onCompleteStartQuests:
+  - {fileID: 11400000, guid: be3b43525f9818e4d86c27d4ad19c16d, type: 2}

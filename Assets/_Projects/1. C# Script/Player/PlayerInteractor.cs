@@ -167,7 +167,7 @@ public class PlayerInteractor : MonoBehaviour
         if(currentClickInteractable == null) return false;
         if(!IsWithinRange(currentClickCollider, clickRange)) return false;
 
-        currentClickInteractable.Interact();
+        DoInteract(currentClickInteractable);
         return true;
     }
 
@@ -182,12 +182,23 @@ public class PlayerInteractor : MonoBehaviour
 
     public void TryInteract(){
         if(currentTarget != null){
-            currentTarget.Interact();
+            DoInteract(currentTarget);
             return;
         }
 
         RefreshTarget();
-        currentTarget?.Interact();
+        DoInteract(currentTarget);
         UpdatePrompt();
+    }
+
+    void DoInteract(IInteractable target){
+        if(target == null) return;
+
+        target.Interact();
+
+        if(target is MonoBehaviour mb){
+            QuestTargetId idComp = mb.GetComponentInParent<QuestTargetId>();
+            if(idComp != null) QuestEvents.Interacted(idComp.Id);
+        }
     }
 }

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4dee4adfc7fa85c4cba8c9cbbd1bda16, type: 3}
+  m_Name: quest_talk_marco_shop
+  m_EditorClassIdentifier: Assembly-CSharp::QuestDefinition
+  questId: quest_talk_marco_shop
+  title: Report back to your dad.
+  description: Tell him you did something.
+  markerEffect: {fileID: 11400000, guid: f670f01b00e1d3a4ebb89cbee5f39c1a, type: 2}
+  objectives:
+  - {fileID: 11400000, guid: 98d8f1cdc536d724592218069587a3d7, type: 2}
+  prerequisites: []
+  onStartEffects: []
+  onCompleteEffects: []
+  onCompleteStartQuests:
+  - {fileID: 11400000, guid: 5d05c3c379134224c933c456696e4bc6, type: 2}

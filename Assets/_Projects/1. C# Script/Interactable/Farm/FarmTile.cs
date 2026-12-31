@@ -166,6 +166,7 @@ public class FarmTile : MonoBehaviour, IInteractable
 
         int yield = Random.Range(crop.harvestYieldMin, crop.harvestYieldMax + 1);
         SpawnPickup(crop.harvestItem, yield, transform.position);
+
         QuestEvents.Harvested(crop.harvestItem, yield);
 
         crop = null;

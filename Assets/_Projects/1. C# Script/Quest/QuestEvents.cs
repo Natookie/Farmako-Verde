@@ -10,12 +10,22 @@ public static class QuestEvents
 
     public static void Planted(CropData crop){
         if(crop == null || crop.seedItem == null) return;
-        Raise(QuestEventType.Planted, crop.seedItem.itemName, 1);
+        OnQuestEvent?.Invoke(new QuestEvent{
+            type = QuestEventType.Planted,
+            key = crop.seedItem.itemName,
+            amount = 1,
+            item = crop.seedItem
+        });
     }
 
     public static void Harvested(ItemData harvestItem, int amount){
         if(harvestItem == null) return;
-        Raise(QuestEventType.Harvested, harvestItem.itemName, amount);
+        OnQuestEvent?.Invoke(new QuestEvent{
+            type = QuestEventType.Harvested,
+            key = harvestItem.itemName,
+            amount = amount,
+            item = harvestItem
+        });
     }
 
     public static void TalkedTo(Speaker speaker){
@@ -48,8 +58,31 @@ public static class QuestEvents
         });
     }
 
-    public static void Killed(string monsterName) => Raise(QuestEventType.Killed, monsterName, 1);
-    public static void ItemObtained(string itemName, int amount) => Raise(QuestEventType.ItemObtained, itemName, amount);
+    public static void EnteredArea(string areaId){
+        if(string.IsNullOrEmpty(areaId)) return;
+        OnQuestEvent?.Invoke(new QuestEvent{
+            type = QuestEventType.EnteredArea,
+            key = areaId,
+            amount = 1
+        });
+    }
+
+    public static void Interacted(string targetId){
+        if(string.IsNullOrEmpty(targetId)) return;
+        OnQuestEvent?.Invoke(new QuestEvent{
+            type = QuestEventType.Interacted,
+            key = targetId,
+            amount = 1
+        });
+    }
+
+    public static void Killed(string monsterName){
+        Raise(QuestEventType.Killed, monsterName, 1);
+    }
+
+    public static void ItemObtained(string itemName, int amount){
+        Raise(QuestEventType.ItemObtained, itemName, amount);
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics() => OnQuestEvent = null;

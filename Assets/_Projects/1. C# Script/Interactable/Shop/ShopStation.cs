@@ -27,6 +27,7 @@ public class ShopStation : MonoBehaviour, IInteractable
     }
 
     void IInteractable.Interact(){
+        QuestEvents.Interacted(shopId);
         if(shopConfig == null){
             Debug.LogWarning($"{name}: shopConfig is missing.", this);
             return;

@@ -133,7 +133,10 @@ public class QuestManager : MonoBehaviour
 
         if(def.onStartEffects != null)
             for(int i = 0; i < def.onStartEffects.Count; i++)
-                def.onStartEffects[i]?.Execute(id);
+                def.onStartEffects[i]?.Execute(id, false);
+
+        if(def.MarkerEffect != null)
+            def.MarkerEffect.Execute(id, false);
 
         CheckCompletion(inst);
 
@@ -152,9 +155,26 @@ public class QuestManager : MonoBehaviour
         OnQuestCompleted?.Invoke(id);
 
         QuestDefinition def = inst.definition;
-        if(def != null && def.onCompleteEffects != null)
-            for(int i = 0; i < def.onCompleteEffects.Count; i++)
-                def.onCompleteEffects[i]?.Execute(id);
+        if(def != null){
+            if(def.onCompleteEffects != null)
+                for(int i = 0; i < def.onCompleteEffects.Count; i++)
+                    def.onCompleteEffects[i]?.Execute(id, true);
+
+            if(def.MarkerEffect != null)
+                def.MarkerEffect.Execute(id, true);
+
+            StartChainedQuests(def);
+        }
+    }
+
+    void StartChainedQuests(QuestDefinition def){
+        if(def == null || def.OnCompleteStartQuests == null) return;
+
+        for(int i = 0; i < def.OnCompleteStartQuests.Count; i++){
+            QuestDefinition next = def.OnCompleteStartQuests[i];
+            if(next == null) continue;
+            StartQuest(next.questId);
+        }
     }
 
     public void AddObjectiveProgress(string questId, int objectiveIndex, int amount = 1){
@@ -282,9 +302,14 @@ public class QuestManager : MonoBehaviour
 
         foreach(QuestInstance inst in active.Values){
             QuestDefinition def = inst.definition;
-            if(def == null || def.onStartEffects == null) continue;
-            for(int i = 0; i < def.onStartEffects.Count; i++)
-                def.onStartEffects[i]?.Execute(inst.questId);
+            if(def == null) continue;
+
+            if(def.onStartEffects != null)
+                for(int i = 0; i < def.onStartEffects.Count; i++)
+                    def.onStartEffects[i]?.Execute(inst.questId, false);
+
+            if(def.MarkerEffect != null)
+                def.MarkerEffect.Execute(inst.questId, false);
         }
     }
 
@@ -310,9 +335,14 @@ public class QuestManager : MonoBehaviour
         for(int i = 0; i < ids.Length; i++){
             if(!active.TryGetValue(ids[i], out QuestInstance inst)) continue;
             QuestDefinition def = inst.definition;
-            if(def != null && def.onCompleteEffects != null)
+            if(def == null) continue;
+
+            if(def.onCompleteEffects != null)
                 for(int e = 0; e < def.onCompleteEffects.Count; e++)
-                    def.onCompleteEffects[e]?.Execute(ids[i]);
+                    def.onCompleteEffects[e]?.Execute(ids[i], true);
+
+            if(def.MarkerEffect != null)
+                def.MarkerEffect.Execute(ids[i], true);
         }
 
         active.Clear();
@@ -347,32 +377,18 @@ public class QuestManager : MonoBehaviour
 
         if(wasActive){
             QuestDefinition def = GetDefinition(questId);
-            if(def != null && def.onCompleteEffects != null)
-                for(int e = 0; e < def.onCompleteEffects.Count; e++)
-                    def.onCompleteEffects[e]?.Execute(questId);
+            if(def != null){
+                if(def.onCompleteEffects != null)
+                    for(int e = 0; e < def.onCompleteEffects.Count; e++)
+                        def.onCompleteEffects[e]?.Execute(questId, true);
+
+                if(def.MarkerEffect != null)
+                    def.MarkerEffect.Execute(questId, true);
+            }
             OnQuestCompleted?.Invoke(questId);
         }
 
         return wasActive || wasCompleted;
     }
-
-    #if UNITY_EDITOR
-    [Button("REFRESH DEFINITIONS")]
-    void RefreshDefinitionsEditor(){
-        string[] guids = UnityEditor.AssetDatabase.FindAssets("t:QuestDefinition");
-        List<QuestDefinition> found = new List<QuestDefinition>(guids.Length);
-
-        for(int i = 0; i < guids.Length; i++){
-            string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guids[i]);
-            QuestDefinition def = UnityEditor.AssetDatabase.LoadAssetAtPath<QuestDefinition>(path);
-            if(def != null) found.Add(def);
-        }
-
-        definitions = found.ToArray();
-        UnityEditor.EditorUtility.SetDirty(this);
-        if(gameObject.scene.IsValid())
-            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
-    }
-    #endif
     #endregion
 }

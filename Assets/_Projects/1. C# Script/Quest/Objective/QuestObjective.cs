@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum QuestEventType { Planted, Harvested, Killed, TalkedTo, Equipped, ItemObtained, Custom }
+public enum QuestEventType { Planted, Harvested, Killed, TalkedTo, Equipped, EnteredArea, Interacted, ItemObtained, Custom }
 
 public struct QuestEvent
 {
@@ -9,6 +9,7 @@ public struct QuestEvent
     public int amount;
     public Speaker speaker;
     public ItemData item;
+    public GameObject gameObject;
 }
 
 public abstract class QuestObjective : ScriptableObject

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4dee4adfc7fa85c4cba8c9cbbd1bda16, type: 3}
+  m_Name: quest_plant_tufflet
+  m_EditorClassIdentifier: Assembly-CSharp::QuestDefinition
+  questId: quest_plant_tufflet
+  title: Go to the cave
+  description: Plant 3 Tufflet Seed
+  markerEffect: {fileID: 0}
+  objectives:
+  - {fileID: 11400000, guid: c2cedd0ff747ab745a0c0069be62b289, type: 2}
+  prerequisites: []
+  onStartEffects: []
+  onCompleteEffects: []
+  onCompleteStartQuests:
+  - {fileID: 11400000, guid: 25b4b437f5be16c489416ac53ab54c7f, type: 2}

@@ -3,10 +3,11 @@ using UnityEngine;
 public class OrderBoardStation : MonoBehaviour, IInteractable
 {
     [SerializeField] private string prompt = "Interact Here";
+    [SerializeField] private string id;
 
     void IInteractable.Interact(){
-        if(PanelManager.Instance != null)
-            PanelManager.Instance.ToggleOrderBoard();
+        QuestEvents.Interacted(id);
+        if(PanelManager.Instance != null) PanelManager.Instance.ToggleOrderBoard();
     }
 
     string IInteractable.GetPrompt() => prompt;

@@ -23,7 +23,5 @@ public class EquipObjective : QuestObjective
         return Hotbar.Instance.IsItemInUse(targetItem) ? 1 : 0;
     }
 
-    public override string GetProgressDisplay(int progress){
-        return string.Format(completionFormat, progress, targetCount);
-    }
+    public override string GetProgressDisplay(int progress) => string.Format(completionFormat, progress, targetCount);
 }

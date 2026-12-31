@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4dee4adfc7fa85c4cba8c9cbbd1bda16, type: 3}
+  m_Name: quest_go_cropshop
+  m_EditorClassIdentifier: Assembly-CSharp::QuestDefinition
+  questId: quest_go_cropshop
+  title: Explore the crop shop
+  description: Some merchants are selling different items on the market place.
+  markerEffect: {fileID: 11400000, guid: 056a88ebec4ce16458336df23d8de564, type: 2}
+  objectives:
+  - {fileID: 11400000, guid: cd6a60385c93cd545a6cdf1e14ba4206, type: 2}
+  prerequisites: []
+  onStartEffects:
+  - {fileID: 0}
+  onCompleteEffects: []
+  onCompleteStartQuests: []

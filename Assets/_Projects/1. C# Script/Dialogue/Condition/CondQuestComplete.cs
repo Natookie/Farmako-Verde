@@ -1,11 +1,13 @@
-// using UnityEngine;
+using UnityEngine;
 
-// [CreateAssetMenu(fileName = "Cond_QuestComplete", menuName = "Dialogue/Conditions/Quest Complete")]
-// public class CondQuestComplete : DialogueCondition
-// {
-//     [SerializeField] private string questId;
+[CreateAssetMenu(fileName = "Cond_QuestCompleted", menuName = "Dialogue/Conditions/Quest Completed")]
+public class CondQuestCompleted : DialogueCondition
+{
+    [SerializeField] private QuestDefinition quest;
 
-//     public override bool IsMet(){
-//         return QuestTracker.IsComplete(questId);
-//     }
-// }
+    public override bool IsMet(){
+        if(quest == null) return false;
+        if(QuestManager.Instance == null) return false;
+        return QuestManager.Instance.IsCompleted(quest.questId);
+    }
+}
