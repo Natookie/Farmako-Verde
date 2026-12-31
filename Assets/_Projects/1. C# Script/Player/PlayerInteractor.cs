@@ -14,6 +14,8 @@ public class PlayerInteractor : MonoBehaviour
     [Header("MOUSE")]
     [SerializeField] private Camera mainCamera;
     [SerializeField] private float clickRange = 3f;
+    [SerializeField] private LayerMask hoverBlockMask = 0;
+    [SerializeField] private int hoverMaxHits = 16;
 
     [Header("REFERENCES")]
     [SerializeField] private PromptUI promptUI;
@@ -29,6 +31,9 @@ public class PlayerInteractor : MonoBehaviour
     private readonly HashSet<Collider> seenThisScan = new HashSet<Collider>();
     private readonly List<Collider> cachedPruneBuffer = new List<Collider>();
 
+    private RaycastHit[] hoverHits = new RaycastHit[16];
+    private readonly List<RaycastHit> hoverSorted = new List<RaycastHit>(16);
+
     private IInteractable currentTarget;
     private float scanTimer;
     private Vector3 lastScanPos;
@@ -39,6 +44,9 @@ public class PlayerInteractor : MonoBehaviour
     void Awake(){
         if(combat == null) combat = GetComponent<PlayerCombat>();
         if(mining == null) mining = GetComponent<PlayerMining>();
+
+        hoverMaxHits = Mathf.Max(1, hoverMaxHits);
+        hoverHits = new RaycastHit[hoverMaxHits];
     }
 
     void Update(){
@@ -137,13 +145,34 @@ public class PlayerInteractor : MonoBehaviour
 
         if(mainCamera != null && Mouse.current != null){
             Ray ray = mainCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
-            if(Physics.Raycast(ray, out RaycastHit hit, 100f, interactableMask, QueryTriggerInteraction.Collide)){
-                hitInteractable = hit.collider.GetComponentInParent<IInteractable>();
-                hitCollider = hit.collider;
 
-                if(hitInteractable != null && !IsWithinRange(hitCollider, clickRange)){
-                    hitInteractable = null;
-                    hitCollider = null;
+            int count = Physics.RaycastNonAlloc(ray, hoverHits, 100f, interactableMask, QueryTriggerInteraction.Collide);
+
+            if(count > 0){
+                hoverSorted.Clear();
+                for(int i = 0; i < count; i++) hoverSorted.Add(hoverHits[i]);
+                hoverSorted.Sort(CompareHitDistance);
+
+                float blockerDist = float.MaxValue;
+
+                for(int i = 0; i < hoverSorted.Count; i++){
+                    RaycastHit h = hoverSorted[i];
+
+                    if(hoverBlockMask != 0 && ((hoverBlockMask.value & (1 << h.collider.gameObject.layer)) != 0)){
+                        blockerDist = h.distance;
+                        break;
+                    }
+
+                    if(h.distance >= blockerDist) break;
+
+                    IInteractable interactable = h.collider.GetComponentInParent<IInteractable>();
+                    if(interactable == null) continue;
+
+                    if(!IsWithinRange(h.collider, clickRange)) continue;
+
+                    hitInteractable = interactable;
+                    hitCollider = h.collider;
+                    break;
                 }
             }
         }
@@ -162,6 +191,8 @@ public class PlayerInteractor : MonoBehaviour
         }
         else currentClickTarget = "";
     }
+
+    static int CompareHitDistance(RaycastHit a, RaycastHit b) => a.distance.CompareTo(b.distance);
 
     bool TryInteractClicked(){
         if(currentClickInteractable == null) return false;
