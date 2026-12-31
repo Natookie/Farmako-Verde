@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4dee4adfc7fa85c4cba8c9cbbd1bda16, type: 3}
+  m_Name: quest_interact_orderboardstation
+  m_EditorClassIdentifier: Assembly-CSharp::QuestDefinition
+  questId: quest_interact_orderboardstation
+  title: Check your order board
+  description: You will need to complete these orders to gain money
+  markerEffect: {fileID: 11400000, guid: afddf96e5dcde4144af92c142237680a, type: 2}
+  objectives:
+  - {fileID: 11400000, guid: 2cbf43ab5e021cb4586d5cbc99573537, type: 2}
+  prerequisites: []
+  onStartEffects:
+  - {fileID: 0}
+  onCompleteEffects: []
+  onCompleteStartQuests:
+  - {fileID: 11400000, guid: 93cd7585eaa04e14f9b9518a68842984, type: 2}

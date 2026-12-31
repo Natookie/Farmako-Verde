@@ -10,16 +10,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4dee4adfc7fa85c4cba8c9cbbd1bda16, type: 3}
-  m_Name: quest_go_cropshop
+  m_Name: quest_talk_marco_order
   m_EditorClassIdentifier: Assembly-CSharp::QuestDefinition
-  questId: quest_go_cropshop
-  title: Explore the crop shop
-  description: Some merchants are selling different items on the market place.
-  markerEffect: {fileID: 11400000, guid: 056a88ebec4ce16458336df23d8de564, type: 2}
+  questId: quest_talk_marco_order
+  title: Report back to your dad. Again.
+  description: Bottom Text
+  markerEffect: {fileID: 11400000, guid: f670f01b00e1d3a4ebb89cbee5f39c1a, type: 2}
   objectives:
-  - {fileID: 11400000, guid: cd6a60385c93cd545a6cdf1e14ba4206, type: 2}
+  - {fileID: 11400000, guid: 98d8f1cdc536d724592218069587a3d7, type: 2}
   prerequisites: []
-  onStartEffects:
-  - {fileID: 0}
+  onStartEffects: []
   onCompleteEffects: []
-  onCompleteStartQuests: []
+  onCompleteStartQuests:
+  - {fileID: 11400000, guid: 683ccee6ec62b6a4a887656f0dea4316, type: 2}

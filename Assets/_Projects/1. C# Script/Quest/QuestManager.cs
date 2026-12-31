@@ -56,6 +56,25 @@ public class QuestManager : MonoBehaviour
         }
     }
 
+    void OnValidate(){
+        if(definitions == null) return;
+
+        HashSet<string> seen = new HashSet<string>();
+        for(int i = 0; i < definitions.Length; i++){
+            QuestDefinition def = definitions[i];
+            if(def == null){
+                Debug.LogWarning($"[QuestManager] definitions[{i}] is null.", this);
+                continue;
+            }
+            if(string.IsNullOrEmpty(def.questId)){
+                Debug.LogWarning($"[QuestManager] definitions[{i}] '{def.name}' has an empty questId.", def);
+                continue;
+            }
+            if(!seen.Add(def.questId))
+                Debug.LogWarning($"[QuestManager] duplicate questId '{def.questId}' in definitions.", this);
+        }
+    }
+
     void OnEnable() => QuestEvents.OnQuestEvent += HandleQuestEvent;
     void OnDisable() => QuestEvents.OnQuestEvent -= HandleQuestEvent;
 
@@ -317,6 +336,27 @@ public class QuestManager : MonoBehaviour
     private static void ResetStatics(){
         if(Instance != null) Instance = null;
     }
+
+    #region EDITOR TOOLS
+    [Button("REFRESH DEFINITIONS", EButtonEnableMode.Editor)]
+    void RefreshDefinitionsEditor(){
+        string[] guids = UnityEditor.AssetDatabase.FindAssets("t:QuestDefinition");
+        List<QuestDefinition> defs = new List<QuestDefinition>(guids.Length);
+
+        for(int i = 0; i < guids.Length; i++){
+            string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guids[i]);
+            QuestDefinition def = UnityEditor.AssetDatabase.LoadAssetAtPath<QuestDefinition>(path);
+            if(def == null) continue;
+            defs.Add(def);
+        }
+
+        definitions = defs.ToArray();
+
+        UnityEditor.EditorUtility.SetDirty(this);
+        if(gameObject.scene.IsValid())
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
+    }
+    #endregion
 
     #region DEBUG
     [Button("Debug: Clear Active Quests", EButtonEnableMode.Playmode)]
