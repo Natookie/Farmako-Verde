@@ -30,6 +30,7 @@ public class PlayerDirectionSprite : MonoBehaviour
     [ReadOnly] public int currentDirectionIndex;
     [ReadOnly] public float currentAngle;
     [ReadOnly] public Vector2 aimDirection;
+    [ReadOnly] public Vector2 worldAimDirection;
     [ReadOnly] public bool isTpsMode;
 
     [Header("REFERENCES")]
@@ -78,6 +79,10 @@ public class PlayerDirectionSprite : MonoBehaviour
 
         Vector3 local = CameraBasis.ToLocal(dir);
         aimDirection = new Vector2(local.x, local.z).normalized;
+
+        Vector3 worldDir = CameraBasis.ToWorld(new Vector3(local.x, 0f, local.z));
+        worldAimDirection = new Vector2(worldDir.x, worldDir.z).normalized;
+
         currentAngle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
 
         if(mode == Mode.SpriteSwap) ApplySpriteSwap();
@@ -92,6 +97,9 @@ public class PlayerDirectionSprite : MonoBehaviour
 
         Vector3 local = CameraBasis.ToLocal(camForward);
         aimDirection = new Vector2(local.x, local.z).normalized;
+
+        worldAimDirection = new Vector2(camForward.x, camForward.z).normalized;
+
         currentAngle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
 
         if(mode == Mode.SpriteSwap){

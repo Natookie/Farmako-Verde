@@ -114,18 +114,14 @@ public class PetFollower : MonoBehaviour
             hasGroundHit = resolved != float.NegativeInfinity;
             isFallingOff = !hasGroundHit;
 
-            if(hasGroundHit){
-                currentGroundY = Mathf.SmoothDamp(currentGroundY, resolved, ref groundYVelocity, groundYSmoothTime);
-            }
+            if(hasGroundHit) currentGroundY = Mathf.SmoothDamp(currentGroundY, resolved, ref groundYVelocity, groundYSmoothTime);
             else{
                 currentGroundY -= groundFalloffSpeed * Time.deltaTime;
                 if(currentGroundY < resolvedFallbackY) currentGroundY = resolvedFallbackY;
                 groundYVelocity = 0f;
             }
         }
-        else{
-            currentGroundY = Mathf.SmoothDamp(currentGroundY, currentGroundY, ref groundYVelocity, groundYSmoothTime);
-        }
+        else groundYVelocity = 0f;
 
         flat.y = currentGroundY + groundOffset;
         targetPosition = flat;
@@ -137,9 +133,19 @@ public class PetFollower : MonoBehaviour
 
     void UpdateAimYaw(){
         if(playerDirection != null){
-            Vector2 aim = playerDirection.aimDirection;
+            Vector2 aim = playerDirection.worldAimDirection;
             if(aim.sqrMagnitude > 0.0001f){
                 lastAimYaw = Mathf.Atan2(aim.x, aim.y) * Mathf.Rad2Deg;
+                return;
+            }
+        }
+
+        if(CameraBasis.Camera != null){
+            Vector3 camForward = CameraBasis.Camera.forward;
+            camForward.y = 0f;
+            if(camForward.sqrMagnitude > 0.0001f){
+                camForward.Normalize();
+                lastAimYaw = Mathf.Atan2(camForward.x, camForward.z) * Mathf.Rad2Deg;
                 return;
             }
         }
@@ -176,35 +182,26 @@ public class PetFollower : MonoBehaviour
     float ResolveGroundY(Vector3 flatPosition, Vector3 playerPos){
         Vector3 origin = new Vector3(flatPosition.x, playerPos.y + groundRaycastHeight, flatPosition.z);
 
-        if(Physics.Raycast(origin, Vector3.down, out RaycastHit hit, groundRaycastDistance, groundMask, QueryTriggerInteraction.Ignore)){
-            float candidateY = hit.point.y;
-
-            if(!hasGroundY) return candidateY;
-
-            float delta = candidateY - currentGroundY;
-
-            if(delta > maxGroundStepUp) return currentGroundY;
-            if(delta < -maxGroundStepDown) return currentGroundY;
-
-            return candidateY;
-        }
+        if(Physics.Raycast(origin, Vector3.down, out RaycastHit hit, groundRaycastDistance, groundMask, QueryTriggerInteraction.Ignore))
+            return ClampToStep(hit.point.y);
 
         Vector3 playerOrigin = new Vector3(playerPos.x, playerPos.y + groundRaycastHeight, playerPos.z);
 
-        if(Physics.Raycast(playerOrigin, Vector3.down, out RaycastHit playerHit, groundRaycastDistance, groundMask, QueryTriggerInteraction.Ignore)){
-            float candidateY = playerHit.point.y;
-
-            if(!hasGroundY) return candidateY;
-
-            float delta = candidateY - currentGroundY;
-
-            if(delta > maxGroundStepUp) return currentGroundY;
-            if(delta < -maxGroundStepDown) return currentGroundY;
-
-            return candidateY;
-        }
+        if(Physics.Raycast(playerOrigin, Vector3.down, out RaycastHit playerHit, groundRaycastDistance, groundMask, QueryTriggerInteraction.Ignore))
+            return ClampToStep(playerHit.point.y);
 
         return float.NegativeInfinity;
+    }
+
+    float ClampToStep(float candidateY){
+        if(!hasGroundY) return candidateY;
+
+        float delta = candidateY - currentGroundY;
+
+        if(delta > maxGroundStepUp) return currentGroundY;
+        if(delta < -maxGroundStepDown) return currentGroundY;
+
+        return candidateY;
     }
 
     float ResolveFallbackFloorY(){
@@ -312,7 +309,7 @@ public class PetFollower : MonoBehaviour
     void DrawAimArrow(Vector3 anchorPos){
         if(playerDirection == null) return;
 
-        Vector2 aim = playerDirection.aimDirection;
+        Vector2 aim = playerDirection.worldAimDirection;
         if(aim.sqrMagnitude < 0.0001f) return;
 
         Vector3 aimWorld = new Vector3(aim.x, 0f, aim.y).normalized;
