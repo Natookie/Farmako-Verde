@@ -9,8 +9,7 @@ public class FloorGenerator : MonoBehaviour
         RoomPlacer placer = new RoomPlacer();
         List<RoomInfo> rooms = placer.PlaceRooms(config);
 
-        if(CaveRunStats.Instance != null)
-            CaveRunStats.Instance.SetRooms(rooms.Count);
+        if(CaveRunStats.Instance != null) CaveRunStats.Instance.SetRooms(rooms.Count);
 
         //2. Corridors
         CorridorBuilder builder = new CorridorBuilder();
@@ -27,16 +26,15 @@ public class FloorGenerator : MonoBehaviour
         //5. Paint floor + walls + special room overrides
         Transform tilesParent = new GameObject("Tiles").transform;
         tilesParent.SetParent(transform);
-        new FloorMeshPainter().Paint(floorTiles, wallTiles, tileBiomes, config, rooms, corridorTiles, tilesParent, worldOrigin);
+        FloorMeshPainter painter = new FloorMeshPainter();
+        painter.Paint(floorTiles, wallTiles, tileBiomes, config, rooms, corridorTiles, tilesParent, worldOrigin);
 
         //6. Floor collider (one big box; floor prefabs are visual-only)
         CreateFloorCollider(config, worldOrigin);
 
         //7. GridManager
-        if(GridManager.Instance != null)
-            GridManager.Instance.SetWalkable(floorTiles, worldOrigin);
-        else
-            Debug.LogWarning("GridManager not found!");
+        if(GridManager.Instance != null) GridManager.Instance.SetWalkable(floorTiles, worldOrigin);
+        else Debug.LogWarning("GridManager not found!");
 
         //8. Player
         SpawnPlayer(player, rooms[0].Center, config, worldOrigin);
@@ -57,7 +55,12 @@ public class FloorGenerator : MonoBehaviour
         decorParent.SetParent(transform);
         new DecorSpawner().Spawn(config, floorTiles, rooms[0].Center, decorParent, worldOrigin, tileBiomes);
 
-        //12. Populate special rooms
+        //12. Decals
+        Transform decalParent = new GameObject("Decals").transform;
+        decalParent.SetParent(transform);
+        new DecalSpawner().Spawn(config, floorTiles, wallTiles, rooms[0].Center, decalParent, worldOrigin, tileBiomes, painter.WallHeight);
+
+        //13. Populate special rooms
         Transform roomParent = new GameObject("SpecialRooms").transform;
         roomParent.SetParent(transform);
         PopulateSpecialRooms(rooms, roomParent, worldOrigin, enemyParent, player, floorTiles);

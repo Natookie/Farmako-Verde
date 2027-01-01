@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Lazuli
   itemDescription: Deep blue stone. Calms the mind.
-  itemIcon: {fileID: 21300000, guid: 45c9066d13f601a4dba1d63f54914d85, type: 3}
+  itemIcon: {fileID: 21300000, guid: e2cc1326713f21b448b866b74f3547b5, type: 3}
   category: 2
   statModifier: {fileID: 0}
+  tier: 0
   toolType: 0
   cropData: {fileID: 0}
   brewingDuration: 0
@@ -24,7 +25,7 @@ MonoBehaviour:
   eggDropPool: {fileID: 0}
   isStackable: 1
   maxStackSize: 999
-  sellPrice: 0
+  sellPriceOverride: 0
   buyPrice: 0
   recipe: []
   itemID: lazuli

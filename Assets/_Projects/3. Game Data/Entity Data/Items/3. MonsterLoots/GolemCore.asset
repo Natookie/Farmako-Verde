@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Golem Core
   itemDescription: Still humming. Might be thinking about you.
-  itemIcon: {fileID: 21300000, guid: 2a19e6b63ec65434bb184e5b88bb7bc2, type: 3}
+  itemIcon: {fileID: 21300000, guid: a0a77af40e18d5a4c8fc12b83240a20f, type: 3}
   category: 3
   statModifier: {fileID: 0}
+  tier: 0
   toolType: 0
   cropData: {fileID: 0}
   brewingDuration: 0
@@ -24,7 +25,7 @@ MonoBehaviour:
   eggDropPool: {fileID: 0}
   isStackable: 1
   maxStackSize: 999
-  sellPrice: 0
+  sellPriceOverride: 0
   buyPrice: 0
   recipe: []
   itemID: golemcore

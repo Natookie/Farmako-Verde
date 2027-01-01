@@ -15,6 +15,19 @@ MonoBehaviour:
   floorNumber: 2
   floorSize: {x: 80, y: 80}
   floorHeight: 0
+  floorTextureScale: 0.5
+  wallTextureScale: 0.5
+  tilesPerDecal: 20
+  cellSize: 4
+  minFloorDecals: 4
+  decalPrefabs:
+  - {fileID: 1174789042895100688, guid: ab7d97522e11e6f47a0ab468cd2106be, type: 3}
+  - {fileID: 1174789042895100688, guid: 42d74c7e511521144877c9a2fb55aa8d, type: 3}
+  - {fileID: 1174789042895100688, guid: 6d7e7d4d1c1b1674db3df4adff7b927f, type: 3}
+  - {fileID: 1174789042895100688, guid: 4f82ae0fd7457c44f862fbafebd35f70, type: 3}
+  wallTilesPerDecal: 30
+  minWallTopDecals: 0
+  wallTopDecalPrefabs: []
   roomCount:
     min: 5
     max: 8
@@ -47,10 +60,6 @@ MonoBehaviour:
     max: 3
   biomes:
   - biome: {fileID: 11400000, guid: 32ad6f11be6167b498dd05d822e02049, type: 2}
-    weight: 1
-  - biome: {fileID: 11400000, guid: 84f71b96f2c716f4c8477e6f7df00e11, type: 2}
-    weight: 1
-  - biome: {fileID: 11400000, guid: 73d5c025068da34418eab6457efe948b, type: 2}
     weight: 1
   mineralVeinCount:
     min: 6

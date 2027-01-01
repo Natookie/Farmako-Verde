@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Bat Wing
   itemDescription: "ts is a slime shit\tLight as a leaf. The bat wants it back"
-  itemIcon: {fileID: 21300000, guid: db3c892b4f13a8d4598c48f7256db487, type: 3}
+  itemIcon: {fileID: 21300000, guid: 13e09dc67c0bcd3478f6d2cf4a2cc203, type: 3}
   category: 3
   statModifier: {fileID: 0}
+  tier: 0
   toolType: 0
   cropData: {fileID: 0}
   brewingDuration: 0
@@ -24,7 +25,7 @@ MonoBehaviour:
   eggDropPool: {fileID: 0}
   isStackable: 1
   maxStackSize: 999
-  sellPrice: 0
+  sellPriceOverride: 0
   buyPrice: 0
   recipe: []
   itemID: batwing

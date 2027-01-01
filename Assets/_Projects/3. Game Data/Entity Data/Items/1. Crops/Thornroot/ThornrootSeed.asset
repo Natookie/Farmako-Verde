@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Thornroot Seed
   itemDescription: Grows in 2 days. Water it daily.
-  itemIcon: {fileID: 21300000, guid: 3d8c35ad92ba7924eaec0d0571b64277, type: 3}
+  itemIcon: {fileID: 21300000, guid: 7211a02fccde7254fb403661301730bc, type: 3}
   category: 1
   statModifier: {fileID: 0}
   tier: 0

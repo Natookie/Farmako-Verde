@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Slime Gel
   itemDescription: Sticky, wobbly, and somehow still warm.
-  itemIcon: {fileID: 21300000, guid: 34ae635b92bbdc246b199e7912b93b9b, type: 3}
+  itemIcon: {fileID: 21300000, guid: c24bba3bd2a50ed439e9c3bb7e6adb81, type: 3}
   category: 3
   statModifier: {fileID: 0}
+  tier: 0
   toolType: 0
   cropData: {fileID: 0}
   brewingDuration: 0
@@ -24,7 +25,7 @@ MonoBehaviour:
   eggDropPool: {fileID: 0}
   isStackable: 1
   maxStackSize: 999
-  sellPrice: 0
+  sellPriceOverride: 0
   buyPrice: 0
   recipe: []
   itemID: slimegel

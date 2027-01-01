@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Astrabloom Seed
   itemDescription: Grows in 3 days. Worth the wait..
-  itemIcon: {fileID: 21300000, guid: 986502811d0f5894487817dfab072de5, type: 3}
+  itemIcon: {fileID: 21300000, guid: cb55175e45a0e8a43b5627e32f6592be, type: 3}
   category: 1
   statModifier: {fileID: 0}
   tier: 0

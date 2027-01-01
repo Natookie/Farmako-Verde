@@ -15,18 +15,35 @@ MonoBehaviour:
   floorNumber: 1
   floorSize: {x: 60, y: 60}
   floorHeight: 0
+  floorTextureScale: 0.5
+  wallTextureScale: 0.5
+  tilesPerDecal: 20
+  cellSize: 4
+  minFloorDecals: 4
+  decalPrefabs:
+  - {fileID: 1174789042895100688, guid: ab7d97522e11e6f47a0ab468cd2106be, type: 3}
+  - {fileID: 1174789042895100688, guid: 42d74c7e511521144877c9a2fb55aa8d, type: 3}
+  - {fileID: 1174789042895100688, guid: 6d7e7d4d1c1b1674db3df4adff7b927f, type: 3}
+  - {fileID: 1174789042895100688, guid: 4f82ae0fd7457c44f862fbafebd35f70, type: 3}
+  wallTilesPerDecal: 30
+  minWallTopDecals: 0
+  wallTopDecalPrefabs:
+  - {fileID: 1174789042895100688, guid: ab7d97522e11e6f47a0ab468cd2106be, type: 3}
+  - {fileID: 1174789042895100688, guid: 42d74c7e511521144877c9a2fb55aa8d, type: 3}
+  - {fileID: 1174789042895100688, guid: 6d7e7d4d1c1b1674db3df4adff7b927f, type: 3}
+  - {fileID: 1174789042895100688, guid: 4f82ae0fd7457c44f862fbafebd35f70, type: 3}
   roomCount:
-    min: 4
-    max: 6
+    min: 5
+    max: 8
   roomWidth:
     min: 6
-    max: 10
+    max: 12
   roomHeight:
     min: 6
-    max: 10
+    max: 12
   roomPadding: 8
   specialRoomCount:
-    min: 1
+    min: 0
     max: 1
   specialRoomPool:
   - room: {fileID: 11400000, guid: 07da71ef2b638cf47809835615dbab67, type: 2}
@@ -34,27 +51,23 @@ MonoBehaviour:
   stairsRoom: {fileID: 11400000, guid: 8f8eac967dd9e344fa7e310554f21ec4, type: 2}
   corridorWidth: 3
   extraCorridorEdges:
-    min: 0
-    max: 1
-  deadEndCount:
     min: 1
     max: 2
-  alcoveCount:
+  deadEndCount:
     min: 2
     max: 4
+  alcoveCount:
+    min: 3
+    max: 6
   biomeSeedCount:
-    min: 1
-    max: 2
+    min: 2
+    max: 3
   biomes:
   - biome: {fileID: 11400000, guid: 32ad6f11be6167b498dd05d822e02049, type: 2}
     weight: 1
-  - biome: {fileID: 11400000, guid: 84f71b96f2c716f4c8477e6f7df00e11, type: 2}
-    weight: 1
-  - biome: {fileID: 11400000, guid: 73d5c025068da34418eab6457efe948b, type: 2}
-    weight: 1
   mineralVeinCount:
-    min: 5
-    max: 7
+    min: 6
+    max: 8
   veinSize:
     min: 3
     max: 6
@@ -62,15 +75,15 @@ MonoBehaviour:
   - mineral: {fileID: 11400000, guid: ec2a72e5f8fd1de4da6e630e69e82308, type: 2}
     weight: 3
   enemyCount:
-    min: 3
-    max: 5
+    min: 5
+    max: 7
   safeZoneRadius: 8
   enemyTypes:
   - enemy: {fileID: 11400000, guid: 3e2f0d46b146c0f44912bbda31697d35, type: 2}
     weight: 4
   decorCount:
-    min: 8
-    max: 12
+    min: 10
+    max: 15
   decorPrefabs: []
   difficultyMultiplier: 1
   yieldMultiplier: 1

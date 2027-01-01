@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Astrabloom
   itemDescription: A rare star-shaped flower. Glows at night.
-  itemIcon: {fileID: 21300000, guid: 6bf78792673dc8e43b34bdf656af886f, type: 3}
+  itemIcon: {fileID: 21300000, guid: 46d7c001d83e5cb49b5a081755fc1963, type: 3}
   category: 1
   statModifier: {fileID: 0}
   tier: 0

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: TuffletSeed
   itemDescription: 
-  itemIcon: {fileID: 21300000, guid: aed8ed6740c8c504ba133e0d22c9d547, type: 3}
+  itemIcon: {fileID: 21300000, guid: c2188f7a8be2d964d8ce24650df6cddf, type: 3}
   category: 1
   statModifier: {fileID: 0}
   tier: 0

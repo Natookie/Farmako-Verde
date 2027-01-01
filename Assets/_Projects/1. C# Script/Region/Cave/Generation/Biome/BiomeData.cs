@@ -14,6 +14,10 @@ public class BiomeData : ScriptableObject
     [Header("DECOR")]
     public List<GameObject> decorPrefabs = new List<GameObject>();
 
+    [Header("DECALS")]
+    public List<GameObject> decalPrefabs = new List<GameObject>();
+    public List<GameObject> wallTopDecalPrefabs = new List<GameObject>();
+
     [Header("MINERALS (optional override)")]
     public bool overrideMinerals = false;
     public List<WeightedMineral> mineralTypes = new List<WeightedMineral>();

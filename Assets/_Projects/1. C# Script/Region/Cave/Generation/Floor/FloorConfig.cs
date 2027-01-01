@@ -10,6 +10,21 @@ public class FloorConfig : ScriptableObject
     public Vector2Int floorSize = new Vector2Int(50, 50);
     public float floorHeight = 1f;
 
+    [Header("TEXTURE")]
+    public float floorTextureScale = 1f;
+    public float wallTextureScale = 1f;
+
+    [Header("DECALS")]
+    public int tilesPerDecal = 20;
+    public int cellSize = 4;
+    public int minFloorDecals = 4;
+    public List<GameObject> decalPrefabs = new List<GameObject>();
+
+    [Header("WALL TOP DECALS")]
+    public int wallTilesPerDecal = 30;
+    public int minWallTopDecals = 0;
+    public List<GameObject> wallTopDecalPrefabs = new List<GameObject>();
+
     [Header("ROOMS")]
     public IntRange roomCount = new IntRange(6, 10);
     public IntRange roomWidth = new IntRange(6, 12);

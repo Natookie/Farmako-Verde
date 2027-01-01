@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   itemName: Glowstone
   itemDescription: A warm, glowing pebble. Nice to hold.
-  itemIcon: {fileID: 21300000, guid: b2710bb61e6a8fb498da6bd5441b5cfe, type: 3}
+  itemIcon: {fileID: 21300000, guid: 28692109452f3fa40b395a9a6ca030ab, type: 3}
   category: 2
   statModifier: {fileID: 0}
+  tier: 0
   toolType: 0
   cropData: {fileID: 0}
   brewingDuration: 0
@@ -24,7 +25,7 @@ MonoBehaviour:
   eggDropPool: {fileID: 0}
   isStackable: 1
   maxStackSize: 999
-  sellPrice: 0
+  sellPriceOverride: 0
   buyPrice: 0
   recipe: []
   itemID: glowstone

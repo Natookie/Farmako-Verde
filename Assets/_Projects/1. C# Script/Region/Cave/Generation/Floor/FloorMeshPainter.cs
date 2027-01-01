@@ -8,6 +8,8 @@ public class FloorMeshPainter
     private float wallHeight = 1f;
     private GameObject wallPrefabForHeight;
 
+    public float WallHeight => wallHeight;
+
     public void Paint(
         HashSet<Vector2Int> floorTiles,
         HashSet<Vector2Int> wallTiles,
@@ -33,6 +35,9 @@ public class FloorMeshPainter
             if(r != null) wallHeight = r.localBounds.size.y;
             else wallHeight = 1f;
         }
+
+        float floorUvScale = config.floorTextureScale;
+        float wallUvScale = config.wallTextureScale;
 
         Dictionary<Vector2Int, Material> floorMaterials = new Dictionary<Vector2Int, Material>();
         Dictionary<Vector2Int, Material> wallMaterials = new Dictionary<Vector2Int, Material>();
@@ -75,7 +80,7 @@ public class FloorMeshPainter
 
         for(int cx = 0; cx < chunksX; cx++){
             for(int cy = 0; cy < chunksY; cy++){
-                BuildFloorChunk(cx, cy, floorTiles, wallTiles, floorMaterials, wallMaterials, worldOrigin, parent);
+                BuildFloorChunk(cx, cy, floorTiles, wallTiles, floorMaterials, wallMaterials, worldOrigin, parent, floorUvScale, wallUvScale);
             }
         }
     }
@@ -87,7 +92,9 @@ public class FloorMeshPainter
         Dictionary<Vector2Int, Material> floorMaterials,
         Dictionary<Vector2Int, Material> wallMaterials,
         Vector3 worldOrigin,
-        Transform parent){
+        Transform parent,
+        float floorUvScale,
+        float wallUvScale){
 
         int baseX = cx * CHUNK_SIZE;
         int baseY = cy * CHUNK_SIZE;
@@ -103,13 +110,13 @@ public class FloorMeshPainter
                     Material mat = floorMaterials.TryGetValue(tile, out Material m) ? m : null;
                     MeshBuffer buf = GetOrCreateBuffer(floorBuffers, mat);
                     Vector3 worldPos = new Vector3(tile.x + 0.5f + worldOrigin.x, worldOrigin.y, tile.y + 0.5f + worldOrigin.z);
-                    AddFloorTopFace(buf, worldPos, 0f);
+                    AddFloorTopFace(buf, worldPos, 0f, floorUvScale);
                 }
                 else if(wallTiles.Contains(tile)){
                     Material mat = wallMaterials.TryGetValue(tile, out Material m) ? m : null;
                     MeshBuffer buf = GetOrCreateBuffer(wallBuffers, mat);
                     Vector3 worldPos = new Vector3(tile.x + 0.5f + worldOrigin.x, worldOrigin.y, tile.y + 0.5f + worldOrigin.z);
-                    AddWallFaces(buf, worldPos, wallHeight);
+                    AddWallFaces(buf, worldPos, wallHeight, wallUvScale);
                 }
             }
         }
@@ -134,7 +141,7 @@ public class FloorMeshPainter
         return buf;
     }
 
-    static void AddFloorTopFace(MeshBuffer buf, Vector3 center, float yOffset){
+    static void AddFloorTopFace(MeshBuffer buf, Vector3 center, float yOffset, float uvScale){
         Vector3 c = center + new Vector3(0, yOffset, 0);
         Vector3 v0 = c + new Vector3(-0.5f, 0, -0.5f);
         Vector3 v1 = c + new Vector3( 0.5f, 0, -0.5f);
@@ -144,17 +151,18 @@ public class FloorMeshPainter
         int i = buf.verts.Count;
         buf.verts.Add(v0); buf.verts.Add(v1); buf.verts.Add(v2); buf.verts.Add(v3);
         buf.normals.Add(Vector3.up); buf.normals.Add(Vector3.up); buf.normals.Add(Vector3.up); buf.normals.Add(Vector3.up);
-        buf.uvs.Add(new Vector2(0, 0)); buf.uvs.Add(new Vector2(1, 0)); buf.uvs.Add(new Vector2(1, 1)); buf.uvs.Add(new Vector2(0, 1));
+
+        buf.uvs.Add(new Vector2(v0.x, v0.z) * uvScale);
+        buf.uvs.Add(new Vector2(v1.x, v1.z) * uvScale);
+        buf.uvs.Add(new Vector2(v2.x, v2.z) * uvScale);
+        buf.uvs.Add(new Vector2(v3.x, v3.z) * uvScale);
 
         buf.tris.Add(i + 0); buf.tris.Add(i + 2); buf.tris.Add(i + 1);
         buf.tris.Add(i + 0); buf.tris.Add(i + 3); buf.tris.Add(i + 2);
     }
 
-    static void AddWallFaces(MeshBuffer buf, Vector3 center, float height){
-        float h = height;
-        float hs = h * 0.5f;
-        float topY = center.y + h;
-        float botY = center.y;
+    static void AddWallFaces(MeshBuffer buf, Vector3 center, float height, float uvScale){
+        float topY = center.y + height;
 
         Vector3 t0 = new Vector3(center.x - 0.5f, topY, center.z - 0.5f);
         Vector3 t1 = new Vector3(center.x + 0.5f, topY, center.z - 0.5f);
@@ -164,17 +172,22 @@ public class FloorMeshPainter
         int i = buf.verts.Count;
         buf.verts.Add(t0); buf.verts.Add(t1); buf.verts.Add(t2); buf.verts.Add(t3);
         for(int k = 0; k < 4; k++) buf.normals.Add(Vector3.up);
-        buf.uvs.Add(new Vector2(0, 0)); buf.uvs.Add(new Vector2(1, 0)); buf.uvs.Add(new Vector2(1, 1)); buf.uvs.Add(new Vector2(0, 1));
+
+        buf.uvs.Add(new Vector2(t0.x, t0.z) * uvScale);
+        buf.uvs.Add(new Vector2(t1.x, t1.z) * uvScale);
+        buf.uvs.Add(new Vector2(t2.x, t2.z) * uvScale);
+        buf.uvs.Add(new Vector2(t3.x, t3.z) * uvScale);
+
         buf.tris.Add(i + 0); buf.tris.Add(i + 2); buf.tris.Add(i + 1);
         buf.tris.Add(i + 0); buf.tris.Add(i + 3); buf.tris.Add(i + 2);
 
-        AddSideFace(buf, center, height, new Vector3( 1, 0, 0), new Vector3( 0.5f, 0, 0)); 
-        AddSideFace(buf, center, height, new Vector3(-1, 0, 0), new Vector3(-0.5f, 0, 0)); 
-        AddSideFace(buf, center, height, new Vector3( 0, 0, 1), new Vector3( 0, 0,  0.5f));
-        AddSideFace(buf, center, height, new Vector3( 0, 0,-1), new Vector3( 0, 0, -0.5f));
+        AddSideFace(buf, center, height, new Vector3( 1, 0, 0), new Vector3( 0.5f, 0, 0), uvScale);
+        AddSideFace(buf, center, height, new Vector3(-1, 0, 0), new Vector3(-0.5f, 0, 0), uvScale);
+        AddSideFace(buf, center, height, new Vector3( 0, 0, 1), new Vector3( 0, 0,  0.5f), uvScale);
+        AddSideFace(buf, center, height, new Vector3( 0, 0,-1), new Vector3( 0, 0, -0.5f), uvScale);
     }
 
-    static void AddSideFace(MeshBuffer buf, Vector3 center, float height, Vector3 normal, Vector3 offset){
+    static void AddSideFace(MeshBuffer buf, Vector3 center, float height, Vector3 normal, Vector3 offset, float uvScale){
         Vector3 right = new Vector3(normal.z, 0, -normal.x).normalized;
         Vector3 faceCenter = center + offset;
 
@@ -184,12 +197,21 @@ public class FloorMeshPainter
         Vector3 topLeft     = faceCenter - right * 0.5f + Vector3.up * height;
 
         int i = buf.verts.Count;
-        buf.verts.Add(bottomLeft);   // 0
-        buf.verts.Add(bottomRight);  // 1
-        buf.verts.Add(topRight);     // 2
-        buf.verts.Add(topLeft);      // 3
+        buf.verts.Add(bottomLeft);
+        buf.verts.Add(bottomRight);
+        buf.verts.Add(topRight);
+        buf.verts.Add(topLeft);
         buf.normals.Add(normal); buf.normals.Add(normal); buf.normals.Add(normal); buf.normals.Add(normal);
-        buf.uvs.Add(new Vector2(0, 0)); buf.uvs.Add(new Vector2(1, 0)); buf.uvs.Add(new Vector2(1, 1)); buf.uvs.Add(new Vector2(0, 1));
+
+        float uLeft = Vector3.Dot(bottomLeft, right) * uvScale;
+        float uRight = Vector3.Dot(bottomRight, right) * uvScale;
+        float vBottom = bottomLeft.y * uvScale;
+        float vTop = topLeft.y * uvScale;
+
+        buf.uvs.Add(new Vector2(uLeft, vBottom));
+        buf.uvs.Add(new Vector2(uRight, vBottom));
+        buf.uvs.Add(new Vector2(uRight, vTop));
+        buf.uvs.Add(new Vector2(uLeft, vTop));
 
         buf.tris.Add(i + 0); buf.tris.Add(i + 1); buf.tris.Add(i + 2);
         buf.tris.Add(i + 0); buf.tris.Add(i + 2); buf.tris.Add(i + 3);
@@ -237,6 +259,7 @@ public class FloorMeshPainter
         MeshRenderer mr = go.AddComponent<MeshRenderer>();
         mr.sharedMaterials = materials.ToArray();
         mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        mr.renderingLayerMask = 2;
 
         return go;
     }
