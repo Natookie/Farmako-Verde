@@ -3,6 +3,8 @@ using UnityEngine.InputSystem;
 using NaughtyAttributes;
 using System.Collections;
 
+public enum HealthChangeKind { Damage, Heal, Regen, MaxChanged, Load }
+
 public class PlayerCombat : MonoBehaviour, IDamageable
 {
     [Header("RUNTIME STATS")]
@@ -31,7 +33,7 @@ public class PlayerCombat : MonoBehaviour, IDamageable
 
     private bool iframe;
     private PlayerStats stats;
-    public event System.Action<float, float> OnHealthChanged;
+    public event System.Action<float, float, HealthChangeKind> OnHealthChanged;
     public event System.Action OnDied;
 
     void Awake(){
@@ -49,7 +51,7 @@ public class PlayerCombat : MonoBehaviour, IDamageable
 
         if(stats != null){
             health = stats.maxHealth;
-            OnHealthChanged?.Invoke(health, stats.maxHealth);
+            OnHealthChanged?.Invoke(health, stats.maxHealth, HealthChangeKind.Load);
         }
     }
 
@@ -61,7 +63,7 @@ public class PlayerCombat : MonoBehaviour, IDamageable
     void HandleStatsChanged(){
         stats = PlayerStatsProvider.Instance.Stats;
         health = Mathf.Min(health, stats.maxHealth);
-        OnHealthChanged?.Invoke(health, stats.maxHealth);
+        OnHealthChanged?.Invoke(health, stats.maxHealth, HealthChangeKind.MaxChanged);
     }
 
     void Update(){
@@ -88,7 +90,7 @@ public class PlayerCombat : MonoBehaviour, IDamageable
 
         float regenAmount = stats.maxHealth * regenPercentPerSecond * Time.deltaTime;
         health = Mathf.Min(stats.maxHealth, health + regenAmount);
-        OnHealthChanged?.Invoke(health, stats.maxHealth);
+        OnHealthChanged?.Invoke(health, stats.maxHealth, HealthChangeKind.Regen);
     }
 
     void HandleAim(){
@@ -173,14 +175,15 @@ public class PlayerCombat : MonoBehaviour, IDamageable
         if(stats == null) return;
 
         StartCoroutine(IFrame(.75f));
-        amount *= 1f - (stats.defend / 100f);
+        float defendClamped = Mathf.Clamp(stats.defend, 0f, 90f);
+        amount *= 1f - (defendClamped / 100f);
         health = Mathf.Max(0f, health - amount);
         timeSinceLastDamage = 0f;
 
         if(CaveRunStats.Instance != null)
             CaveRunStats.Instance.AddDamageTaken(amount);
 
-        OnHealthChanged?.Invoke(health, stats.maxHealth);
+        OnHealthChanged?.Invoke(health, stats.maxHealth, HealthChangeKind.Damage);
 
         if(health <= 0f) Die();
     }
@@ -197,7 +200,7 @@ public class PlayerCombat : MonoBehaviour, IDamageable
         if(isDead) return;
         if(stats == null) return;
         health = Mathf.Min(stats.maxHealth, health + amount);
-        OnHealthChanged?.Invoke(health, stats.maxHealth);
+        OnHealthChanged?.Invoke(health, stats.maxHealth, HealthChangeKind.Heal);
     }
     public void MaxHeal() => Heal(MaxHealth);
 

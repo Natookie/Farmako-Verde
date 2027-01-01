@@ -9,6 +9,9 @@ public class SaveData
     public Vector3 playerPosition;
     public string region;
 
+    [Header("EXP")]
+    public PlayerExpSave playerExp = new PlayerExpSave();
+
     [Header("ORDER BOARD")]
     public int orderBoardUpgradeLevel;
     public List<OrderSlotSave> orderSlots = new List<OrderSlotSave>();
@@ -49,6 +52,13 @@ public class SaveData
 
     [Header("TIMESTAMP")]
     public string lastSaveTime;
+}
+
+[System.Serializable]
+public class PlayerExpSave
+{
+    public int level;
+    public float currentExp;
 }
 
 [System.Serializable]

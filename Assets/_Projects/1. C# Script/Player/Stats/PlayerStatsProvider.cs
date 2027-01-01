@@ -18,6 +18,7 @@ public class PlayerStatsProvider : MonoBehaviour
     private List<PlayerStatModifier> activeModifiers = new List<PlayerStatModifier>();
     private PlayerStatModifier petModifier;
     private string petModifierItemName;
+    private PlayerExp playerExp;
 
     void Awake(){
         if(Instance == null) Instance = this;
@@ -26,6 +27,7 @@ public class PlayerStatsProvider : MonoBehaviour
             return;
         }
 
+        playerExp = GetComponent<PlayerExp>();
         runtimeStats = ScriptableObject.CreateInstance<PlayerStats>();
         Recalculate();
     }
@@ -77,9 +79,13 @@ public class PlayerStatsProvider : MonoBehaviour
             flatRegenDelay += mod.flatRegenDelay;          percentRegenDelay += mod.percentRegenDelay;
         }
 
-        runtimeStats.maxHealth = (baseStats.maxHealth + flatMaxHealth) * (1f + percentMaxHealth);
-        runtimeStats.defend = (baseStats.defend + flatDefend) * (1f + percentDefend);
-        runtimeStats.damage = (baseStats.damage + flatDamage) * (1f + percentDamage);
+        float levelMaxHealth = playerExp != null ? playerExp.LevelHealthPercentBonus : 0f;
+        float levelDefend = playerExp != null ? playerExp.LevelDefendPercentBonus : 0f;
+        float levelDamage = playerExp != null ? playerExp.LevelDamagePercentBonus : 0f;
+
+        runtimeStats.maxHealth = (baseStats.maxHealth + flatMaxHealth) * (1f + percentMaxHealth + levelMaxHealth);
+        runtimeStats.defend = (baseStats.defend + flatDefend) * (1f + percentDefend + levelDefend);
+        runtimeStats.damage = (baseStats.damage + flatDamage) * (1f + percentDamage + levelDamage);
         runtimeStats.attackSpeed = (baseStats.attackSpeed + flatAttackSpeed) * (1f + percentAttackSpeed);
         runtimeStats.critRate = (baseStats.critRate + flatCritRate) * (1f + percentCritRate);
         runtimeStats.critDamage = (baseStats.critDamage + flatCritDamage) * (1f + percentCritDamage);

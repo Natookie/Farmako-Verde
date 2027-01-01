@@ -31,11 +31,17 @@ public class SaveManager : MonoBehaviour
     [Button("Save Game")]
     public void SaveGame(){
         SaveData data = new SaveData();
+        data.lastSaveTime = System.DateTime.Now.ToString();
 
         if(GameManager.Instance != null){
             data.bicol = GameManager.Instance.bicol;
             data.playerPosition = GameManager.Instance.Player.transform.position;
             data.region = GameManager.Instance.region;
+
+            if(GameManager.Instance.Player != null){
+                PlayerExp exp = GameManager.Instance.Player.GetComponent<PlayerExp>();
+                if(exp != null) data.playerExp = exp.ToSave();
+            }
         }
 
         if(OrderBoardManager.Instance != null){
@@ -45,7 +51,6 @@ public class SaveManager : MonoBehaviour
 
         if(InventoryManager.Instance != null){
             data.inventoryItems = InventoryManager.Instance.GetInventoryForSave();
-            data.lastSaveTime = System.DateTime.Now.ToString();
         }
 
         if(InventoryUI.Instance != null){
@@ -111,6 +116,11 @@ public class SaveManager : MonoBehaviour
         }
 
         if(GameManager.Instance) GameManager.Instance.SetBicol(data.bicol);
+
+        if(GameManager.Instance != null && GameManager.Instance.Player != null){
+            PlayerExp exp = GameManager.Instance.Player.GetComponent<PlayerExp>();
+            if(exp != null) exp.FromSave(data.playerExp);
+        }
 
         if(InventoryManager.Instance) InventoryManager.Instance.LoadFromSave(data.inventoryItems);
 

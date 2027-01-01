@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(PlayerMovement))]
 [RequireComponent(typeof(PlayerStamina))]
 [RequireComponent(typeof(PlayerInteractor))]
+[RequireComponent(typeof(PlayerExp))]
 public class PlayerLogic : MonoBehaviour
 {
     [Header("REFERENCES")]
@@ -16,6 +17,7 @@ public class PlayerLogic : MonoBehaviour
     private PlayerStamina stamina;
     private PlayerInteractor interactor;
     private PlayerCombat combat;
+    private PlayerExp exp;
 
     void Awake(){
         input = GetComponent<PlayerInputHandler>();
@@ -23,9 +25,12 @@ public class PlayerLogic : MonoBehaviour
         stamina = GetComponent<PlayerStamina>();
         interactor = GetComponent<PlayerInteractor>();
         combat = GetComponent<PlayerCombat>();
+        exp = GetComponent<PlayerExp>();
 
         stamina.OnStaminaChanged += (s, m) => playerUI.UpdateStamina(s, m);
-        combat.OnHealthChanged += (s, m) => playerUI.UpdateHealth(s, m);
+        combat.OnHealthChanged += (h, m, k) => playerUI.UpdateHealth(h, m, k);
+        exp.OnExpChanged += (c, r, k) => playerUI.UpdateExp(c, r, k);
+        exp.OnLevelChanged += l => playerUI.UpdateLevel(l);
     }
 
     void Update(){
