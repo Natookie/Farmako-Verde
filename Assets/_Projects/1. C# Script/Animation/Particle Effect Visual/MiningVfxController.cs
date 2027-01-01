@@ -18,7 +18,6 @@ public class MiningVfxController : MonoBehaviour
         if(didHit){
             if(sparks != null) sparks.Play();
             if(stoneHit != null) stoneHit.Play();
-            Debug.Log("dk");
         }
         else{
             if(sparks != null) sparks.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -35,8 +34,7 @@ public class MiningVfxController : MonoBehaviour
         timer += Time.deltaTime;
         if(timer >= lifetime){
             active = false;
-            if(UniversalPool.Instance != null)
-                UniversalPool.Instance.Release(this);
+            if(UniversalPool.Instance != null) UniversalPool.Instance.Release(this);
         }
     }
 

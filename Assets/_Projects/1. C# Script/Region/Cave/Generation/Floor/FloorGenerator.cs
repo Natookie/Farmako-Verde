@@ -40,6 +40,7 @@ public class FloorGenerator : MonoBehaviour
 
         //8. Player
         SpawnPlayer(player, rooms[0].Center, config, worldOrigin);
+        if(VfxManager.Instance != null) VfxManager.Instance.PlayFloorTransition(player.transform.position);
 
         //9. Minerals
         Transform mineralParent = new GameObject("Minerals").transform;

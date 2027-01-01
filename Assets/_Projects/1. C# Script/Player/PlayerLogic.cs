@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System;
 
 [RequireComponent(typeof(PlayerInputHandler))]
 [RequireComponent(typeof(PlayerMovement))]
@@ -11,6 +12,8 @@ public class PlayerLogic : MonoBehaviour
     [Header("REFERENCES")]
     [SerializeField] private PlayerUI playerUI;
     [SerializeField] private HUDUI hudUI;
+    [Space(10)]
+    [SerializeField] private GameObject playerLight;
 
     private PlayerInputHandler input;
     private PlayerMovement movement;
@@ -31,6 +34,9 @@ public class PlayerLogic : MonoBehaviour
         combat.OnHealthChanged += (h, m, k) => playerUI.UpdateHealth(h, m, k);
         exp.OnExpChanged += (c, r, k) => playerUI.UpdateExp(c, r, k);
         exp.OnLevelChanged += l => playerUI.UpdateLevel(l);
+        movement.OnLanded += (distance, point) => {
+            VfxManager.Instance.PlayDirtPuff(point);
+        };
     }
 
     void Update(){

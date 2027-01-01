@@ -44,7 +44,9 @@ public class PlayerUI : MonoBehaviour
     public void UpdateStamina(float stamina, float maxStamina){
         float fillAmount = Mathf.Clamp01(stamina / maxStamina);
         staminaContainer.SetActive(fillAmount < 1);
-        staminaFill.Size.X.Percent = fillAmount;
+
+        float fillAngle = Mathf.Lerp(-150f, -360f, fillAmount);
+        staminaFill.RadialFill.FillAngle = fillAngle;
     }
 
     public void UpdateHealth(float health, float maxHealth, HealthChangeKind kind){

@@ -15,6 +15,12 @@ public class PlayerMovement : MonoBehaviour, ISpeedProvider
     [SerializeField] private float dashTransitionTime = 0.15f;
     [SerializeField] private float decelerationTime = 0.2f;
 
+    [Header("GROUND")]
+    [SerializeField] private LayerMask groundMask = ~0;
+    [SerializeField] private float groundRayHeight = 0.1f;
+    [SerializeField] private float groundRayDistance = 0.3f;
+    [SerializeField] private float minFallDistanceForPuff = 0.5f;
+
     [Header("REFERENCES")]
     [SerializeField] private Transform cameraTransform;
 
@@ -24,6 +30,10 @@ public class PlayerMovement : MonoBehaviour, ISpeedProvider
     [ReadOnly] public bool isTransitioningFromDash;
     [ReadOnly] public bool isDecelerating;
     [ReadOnly] public float currentSpeed;
+    [ReadOnly] public bool isGrounded;
+    [ReadOnly] public float lastFallDistance;
+
+    public event System.Action<float, Vector3> OnLanded;
 
     private Rigidbody rb;
     private Vector3 movementInput;
@@ -34,6 +44,8 @@ public class PlayerMovement : MonoBehaviour, ISpeedProvider
     private float sprintTransitionTimer;
     private float dashTransitionTimer;
     private float decelerationTimer;
+    private bool wasGrounded;
+    private float fallStartY;
 
     public bool IsInvincible => isDashing;
     public bool IsSprinting => isSprinting;
@@ -54,6 +66,7 @@ public class PlayerMovement : MonoBehaviour, ISpeedProvider
         if(cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
         LoadBaseStats();
         currentSpeed = runSpeed;
+        fallStartY = transform.position.y;
         CacheCameraBasis();
     }
 
@@ -111,6 +124,8 @@ public class PlayerMovement : MonoBehaviour, ISpeedProvider
     }
 
     public void Tick(float dt){
+        TickLanding();
+
         if(isDashing){
             dashTimer -= dt;
             if(dashTimer <= 0f){
@@ -154,6 +169,30 @@ public class PlayerMovement : MonoBehaviour, ISpeedProvider
                 decelerationTimer = 0f;
             }
         }
+    }
+
+    void TickLanding(){
+        bool grounded = Physics.Raycast(
+            transform.position + Vector3.up * groundRayHeight,
+            Vector3.down,
+            out RaycastHit hit,
+            groundRayHeight + groundRayDistance,
+            groundMask,
+            QueryTriggerInteraction.Ignore);
+
+        isGrounded = grounded;
+
+        if(!grounded){
+            if(wasGrounded) fallStartY = transform.position.y;
+        }
+        else if(!wasGrounded){
+            float fallDistance = fallStartY - hit.point.y;
+            lastFallDistance = fallDistance;
+            if(fallDistance >= minFallDistanceForPuff)
+                OnLanded?.Invoke(fallDistance, hit.point);
+        }
+
+        wasGrounded = grounded;
     }
 
     public void StopSprint(){
@@ -210,6 +249,21 @@ public class PlayerMovement : MonoBehaviour, ISpeedProvider
                 decelerationTimer = decelerationTime;
             }
             rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+        }
+    }
+
+    void OnDrawGizmosSelected(){
+        Vector3 origin = transform.position + Vector3.up * groundRayHeight;
+        Vector3 down = origin + Vector3.down * (groundRayHeight + groundRayDistance);
+
+        bool hit = Physics.Raycast(origin, Vector3.down, out RaycastHit hitInfo, groundRayHeight + groundRayDistance, groundMask, QueryTriggerInteraction.Ignore);
+
+        Gizmos.color = hit ? new Color(0.2f, 1f, 0.2f, 0.9f) : new Color(1f, 0.2f, 0.2f, 0.9f);
+        Gizmos.DrawLine(origin, down);
+
+        if(hit){
+            Gizmos.color = new Color(0.2f, 1f, 0.2f, 1f);
+            Gizmos.DrawWireSphere(hitInfo.point, 0.05f);
         }
     }
 

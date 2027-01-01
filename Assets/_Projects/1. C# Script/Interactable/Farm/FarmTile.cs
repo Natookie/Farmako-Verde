@@ -131,6 +131,8 @@ public class FarmTile : MonoBehaviour, IInteractable
         if(state != FarmTileState.Raw) return;
         state = FarmTileState.Tilled;
         RefreshVisual();
+
+        if(VfxManager.Instance != null) VfxManager.Instance.PlayTillDust(transform.position);
     }
 
     public void Plant(CropData cropData){
@@ -144,6 +146,8 @@ public class FarmTile : MonoBehaviour, IInteractable
         state = FarmTileState.Planted;
         RefreshVisual();
 
+        if(VfxManager.Instance != null) VfxManager.Instance.PlayPlantPuff(transform.position);
+
         QuestEvents.Planted(cropData);
         if(FarmManager.Instance != null) FarmManager.Instance.NotifyPlanted(this, cropData);
     }
@@ -155,6 +159,8 @@ public class FarmTile : MonoBehaviour, IInteractable
         isWatered = true;
         stageStartUnix = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         RefreshVisual();
+
+        if(VfxManager.Instance != null) VfxManager.Instance.PlayWaterSplash(transform.position);
     }
 
     public void Harvest(){
@@ -165,6 +171,8 @@ public class FarmTile : MonoBehaviour, IInteractable
         SpawnPickup(crop.harvestItem, yield, transform.position);
 
         QuestEvents.Harvested(crop.harvestItem, yield);
+
+        if(VfxManager.Instance != null) VfxManager.Instance.PlayHarvestBurst(transform.position);
 
         crop = null;
         currentStage = 0;

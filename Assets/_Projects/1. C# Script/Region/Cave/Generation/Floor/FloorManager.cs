@@ -41,8 +41,7 @@ public class FloorManager : MonoBehaviour
 
         currentDepth++;
 
-        if(CaveRunStats.Instance != null)
-            CaveRunStats.Instance.SetFloorLevel(currentDepth);
+        if(CaveRunStats.Instance != null) CaveRunStats.Instance.SetFloorLevel(currentDepth);
 
         currentFloor = new GameObject($"Floor_{currentDepth}");
         currentFloor.transform.SetParent(gridTransform, false);

@@ -10,9 +10,6 @@ public class PlayerMining : MonoBehaviour
     [SerializeField] private float miningRange = 1.2f;
     [SerializeField] private float miningRadius = 0.6f;
 
-    [Header("VISUAL")]
-    [SerializeField] private GameObject hitVfxPrefab;
-
     #pragma warning disable CS0414
     [Header("QUICK DEBUG")]
     [SerializeField] private bool enableDebugInfo = true;
@@ -60,7 +57,7 @@ public class PlayerMining : MonoBehaviour
 
         lastHit = didHit;
 
-        SpawnHitVfx(center, dir, didHit);
+        if(VfxManager.Instance != null) VfxManager.Instance.PlayMining(center, dir, didHit);
 
         cooldownTimer = miningCooldown;
     }
@@ -102,20 +99,6 @@ public class PlayerMining : MonoBehaviour
         }
 
         return fwd.normalized;
-    }
-
-    void SpawnHitVfx(Vector3 position, Vector3 dir, bool didHit){
-        if(hitVfxPrefab == null) return;
-        if(UniversalPool.Instance == null) return;
-
-        Quaternion rot = dir.sqrMagnitude > 0.0001f
-            ? Quaternion.LookRotation(dir, Vector3.up)
-            : Quaternion.identity;
-
-        MiningVfxController vfx = UniversalPool.Instance.Get<MiningVfxController>(hitVfxPrefab, position, rot);
-        if(vfx == null) return;
-
-        vfx.Play(dir, didHit);
     }
 
     void OnDrawGizmosSelected(){
