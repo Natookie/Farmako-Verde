@@ -12,6 +12,7 @@ public class RegionData
     [Header("CAMERA")]
     public bool resetCameraOnEnter = true;
     public bool freezeOrbit = false;
+    public bool useOcclusion = true;
     public Vector3 targetOffset = Vector3.zero;
 
     [Header("REGION OBJECTS")]
@@ -31,6 +32,7 @@ public class RegionManager : MonoBehaviour
 
     private bool pendingCameraReset;
     private bool pendingFreeze;
+    private bool pendingUseOcclusion;
     private Vector3 pendingTargetOffset;
     private int pendingResetFrames;
 
@@ -92,6 +94,7 @@ public class RegionManager : MonoBehaviour
 
         pendingCameraReset = true;
         pendingFreeze = entry.freezeOrbit;
+        pendingUseOcclusion = entry.useOcclusion;
         pendingTargetOffset = entry.targetOffset;
         pendingResetFrames = 3;
     }
@@ -109,6 +112,7 @@ public class RegionManager : MonoBehaviour
         cam.SetTargetOffsetInstant(pendingTargetOffset);
         cam.OrbitalCamera.ResetToDefault();
         cam.OrbitalCamera.SetOrbitFrozen(pendingFreeze);
+        cam.SetOcclusionCulling(pendingUseOcclusion);
 
         pendingResetFrames--;
         if(pendingResetFrames <= 0){

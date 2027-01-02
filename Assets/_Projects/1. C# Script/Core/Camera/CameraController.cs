@@ -24,6 +24,7 @@ public class CameraController : MonoBehaviour
     [SerializeField] private float defaultOffsetLerpSpeed = 5f;
 
     [Header("REFERENCES")]
+    [SerializeField] private Camera thisCamera;
     [SerializeField] private CinemachineCamera cinemachineCamera;
     [SerializeField] private CinemachineOrbitCameraControl orbitalCamera;
     [SerializeField] private CinemachineRotationComposer rotationComposer;
@@ -198,6 +199,12 @@ public class CameraController : MonoBehaviour
 
         overlay.alpha = 0f;
         flashCoroutine = null;
+    }
+    #endregion
+
+    #region OCCLUSION
+    public void SetOcclusionCulling(bool enabled){
+        if(thisCamera != null) thisCamera.useOcclusionCulling = enabled;
     }
     #endregion
 }
